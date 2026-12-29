@@ -43,6 +43,8 @@ public class MasumAccessibilityService extends AccessibilityService {
     private AccessibilityNodeInfo currentFocus;
     private int textIndex = -1;
     private boolean suspended;
+    private String lastEditedKey = "";
+    private String lastEditedText = "";
 
     @Override
     protected void onServiceConnected() {
@@ -101,6 +103,11 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
+        if (type == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED) {
+            announceTextChange(event);
+            return;
+        }
+
         if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             AccessibilityNodeInfo focused = findAccessibilityFocus(getRootInActiveWindow());
             if (focused != null) {
@@ -149,6 +156,61 @@ public class MasumAccessibilityService extends AccessibilityService {
         if (announceTitles && title != null) {
             speak(title, true);
         }
+    }
+
+    private void announceTextChange(AccessibilityEvent event) {
+        AccessibilityNodeInfo source = event.getSource();
+        if (source == null) {
+            return;
+        }
+
+        setFocus(source);
+        if (source.isPassword()) {
+            return;
+        }
+
+        String current = "";
+        for (CharSequence text : event.getText()) {
+            if (text != null) {
+                current = text.toString();
+                break;
+            }
+        }
+        if (current.isEmpty() && source.getText() != null) {
+            current = source.getText().toString();
+        }
+
+        String key = editedNodeKey(source);
+        if (!key.equals(lastEditedKey)) {
+            lastEditedKey = key;
+            lastEditedText = "";
+        }
+
+        String previous = lastEditedText;
+        lastEditedText = current;
+        if (current.equals(previous)) {
+            return;
+        }
+
+        if (current.length() > previous.length() && current.startsWith(previous)) {
+            speak(current.substring(previous.length()), true);
+        } else if (previous.length() > current.length() && previous.startsWith(current)) {
+            speak("মুছে ফেলা হয়েছে", true);
+        } else if (!current.isEmpty()) {
+            speak(String.valueOf(current.charAt(current.length() - 1)), true);
+        } else {
+            speak("খালি", true);
+        }
+    }
+
+    private String editedNodeKey(AccessibilityNodeInfo node) {
+        String viewId = node.getViewIdResourceName();
+        if (viewId == null) {
+            viewId = "";
+        }
+        Rect bounds = new Rect();
+        node.getBoundsInScreen(bounds);
+        return viewId + ":" + bounds.flattenToString();
     }
 
     @Override
