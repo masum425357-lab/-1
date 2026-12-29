@@ -43,6 +43,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     private SharedPreferences prefs;
     private String lastSpoken = "";
     private long lastSpokenAt;
+    private String lastAnnouncedKey = "";
     private AccessibilityNodeInfo currentFocus;
     private int textIndex = -1;
     private boolean suspended;
@@ -141,6 +142,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     private void announceWindow(AccessibilityEvent event) {
         currentFocus = null;
         textIndex = -1;
+        lastAnnouncedKey = "";
         boolean announceTitles = prefs == null
                 || prefs.getBoolean(SettingsActivity.KEY_ANNOUNCE_WINDOW_TITLES, true);
         String title = null;
@@ -356,6 +358,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         suspended = false;
         setTouchExplorationEnabled(true);
         speakControl("স্ক্রিন রিডার আবার চালু");
+        lastAnnouncedKey = "";
         if (currentFocus != null) {
             announceItem(currentFocus);
         }
@@ -626,7 +629,26 @@ public class MasumAccessibilityService extends AccessibilityService {
         if (item == null) {
             return;
         }
+
+        String key = nodeKey(item);
+        if (key.equals(lastAnnouncedKey)) {
+            return;
+        }
+        lastAnnouncedKey = key;
         announceLabel(item, itemLabel(item));
+    }
+
+    private String nodeKey(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return "";
+        }
+        String viewId = node.getViewIdResourceName();
+        if (viewId == null) {
+            viewId = "";
+        }
+        Rect bounds = new Rect();
+        node.getBoundsInScreen(bounds);
+        return viewId + ":" + bounds.flattenToString() + ":" + itemLabel(node);
     }
 
     private void announceLabel(AccessibilityNodeInfo node, String label) {
