@@ -26,6 +26,7 @@ import java.util.Locale;
 public class MasumAccessibilityService extends AccessibilityService {
     private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;
     private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;
+    private static final long REPEAT_WINDOW_MS = 2000L;
     private static final int MAX_NODES = 500;
     private static final int MAX_GROUP_DEPTH = 6;
     private static final int MAX_GROUP_ITEMS = 20;
@@ -44,6 +45,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     private String lastSpoken = "";
     private long lastSpokenAt;
     private String lastAnnouncedKey = "";
+    private long lastAnnouncedAt;
     private AccessibilityNodeInfo currentFocus;
     private int textIndex = -1;
     private boolean suspended;
@@ -631,10 +633,12 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         String key = nodeKey(item);
-        if (key.equals(lastAnnouncedKey)) {
+        long now = SystemClock.uptimeMillis();
+        if (key.equals(lastAnnouncedKey) && now - lastAnnouncedAt < REPEAT_WINDOW_MS) {
             return;
         }
         lastAnnouncedKey = key;
+        lastAnnouncedAt = now;
         announceLabel(item, itemLabel(item));
     }
 
