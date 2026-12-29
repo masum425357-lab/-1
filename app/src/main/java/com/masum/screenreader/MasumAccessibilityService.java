@@ -574,12 +574,36 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private void speak(String text, boolean interrupt) {
-        if (!ttsReady || tts == null || text == null || text.trim().length() == 0) {
-            return;
-        }
+    if (!ttsReady || tts == null || text == null || text.trim().length() == 0) {
+        return;
+    }
+
+    int max = Math.min(TextToSpeech.getMaxSpeechInputLength() - 100, 3500);
+    if (text.length() <= max) {
         tts.speak(text, interrupt ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
                 null, "masum-screen-reader");
+        return;
     }
+
+    int start = 0;
+    boolean first = true;
+    while (start < text.length()) {
+        int end = Math.min(text.length(), start + max);
+        if (end < text.length()) {
+            int split = Math.max(text.lastIndexOf(' ', end), text.lastIndexOf('\n', end));
+            if (split > start + max / 2) {
+                end = split + 1;
+            }
+        }
+        String chunk = text.substring(start, end).trim();
+        if (!chunk.isEmpty()) {
+            tts.speak(chunk, (interrupt && first) ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
+                    null, "masum-screen-reader-" + start);
+            first = false;
+        }
+        start = end;
+    }
+}
 
     @Override
     public void onInterrupt() {
