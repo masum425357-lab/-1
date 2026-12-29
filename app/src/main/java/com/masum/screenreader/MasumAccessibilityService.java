@@ -10,6 +10,7 @@ import android.graphics.Path;
 import android.graphics.Rect;
 import android.media.AudioAttributes;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -114,6 +115,11 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
+        if (type == AccessibilityEvent.TYPE_VIEW_TEXT_TRAVERSED_AT_MOVEMENT_GRANULARITY) {
+            announceTraversedText(event);
+            return;
+        }
+
         if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             return;
         }
@@ -205,6 +211,24 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
     }
 
+    private void announceTraversedText(AccessibilityEvent event) {
+        String text = "";
+        for (CharSequence value : event.getText()) {
+            if (value != null && value.length() > 0) {
+                text = value.toString();
+                break;
+            }
+        }
+
+        if (text.trim().isEmpty()) {
+            if (!text.isEmpty()) {
+                speak("স্পেস", true);
+            }
+            return;
+        }
+        speak(text.trim(), true);
+    }
+
     private String editedNodeKey(AccessibilityNodeInfo node) {
         String viewId = node.getViewIdResourceName();
         if (viewId == null) {
@@ -219,6 +243,23 @@ public class MasumAccessibilityService extends AccessibilityService {
     public boolean onGesture(AccessibilityGestureEvent gestureEvent) {
         if (suspended) {
             return super.onGesture(gestureEvent);
+        }
+
+        if (currentEditableNode() != null) {
+            switch (gestureEvent.getGestureId()) {
+                case AccessibilityService.GESTURE_SWIPE_LEFT:
+                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER, false);
+                case AccessibilityService.GESTURE_SWIPE_RIGHT:
+                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER, true);
+                case AccessibilityService.GESTURE_SWIPE_UP:
+                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD, false);
+                case AccessibilityService.GESTURE_SWIPE_DOWN:
+                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD, true);
+                case AccessibilityService.GESTURE_DOUBLE_TAP:
+                    return activateFocused();
+                default:
+                    break;
+            }
         }
 
         switch (gestureEvent.getGestureId()) {
@@ -333,6 +374,50 @@ public class MasumAccessibilityService extends AccessibilityService {
             }
         }
         return null;
+    }
+
+    private AccessibilityNodeInfo currentEditableNode() {
+        AccessibilityNodeInfo node = currentFocus;
+        while (node != null && !node.isEditable()) {
+            node = node.getParent();
+        }
+        if (node != null) {
+            return node;
+        }
+
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) {
+            return null;
+        }
+        AccessibilityNodeInfo focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+        if (focused != null && focused.isEditable()) {
+            return focused;
+        }
+        return null;
+    }
+
+    private boolean moveTextCursor(int granularity, boolean forward) {
+        AccessibilityNodeInfo node = currentEditableNode();
+        if (node == null) {
+            speak("আগে লেখার জায়গা নির্বাচন করুন", true);
+            return false;
+        }
+
+        Bundle arguments = new Bundle();
+        arguments.putInt(
+                AccessibilityNodeInfo.ACTION_ARGUMENT_MOVEMENT_GRANULARITY_INT,
+                granularity);
+
+        boolean moved = node.performAction(
+                forward
+                        ? AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY
+                        : AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY,
+                arguments);
+
+        if (!moved) {
+            speak(forward ? "লেখার শেষে পৌঁছেছে" : "লেখার শুরুতে পৌঁছেছে", true);
+        }
+        return moved;
     }
 
     private int shortcut(String prefKey) {
