@@ -17,7 +17,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;
 
     private final Handler safetyHandler = new Handler(Looper.getMainLooper());
-    private final Runnable safetyWarning = () -> speak("দশ সেকেন্ড পর স্ক্রিন রিডার বন্ধ হবে");
+    private final Runnable safetyWarning = () -> speak("দশ সেকেন্ড পর স্ক্রিন রিডার বন্ধ হবে", true);
     private final Runnable safetyShutdown = this::disableSelf;
 
     private TextToSpeech tts;
@@ -39,7 +39,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             }
             tts.setSpeechRate(0.95f);
             ttsReady = true;
-            speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে");
+            speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে", true);
         });
 
         safetyHandler.postDelayed(safetyWarning, SAFETY_WARNING_MS);
@@ -52,11 +52,31 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
-        if (event.getEventType() != AccessibilityEvent.TYPE_VIEW_HOVER_ENTER) {
+        int type = event.getEventType();
+        if (type != AccessibilityEvent.TYPE_VIEW_HOVER_ENTER
+                && type != AccessibilityEvent.TYPE_VIEW_FOCUSED
+                && type != AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
+                && type != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                && type != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            return;
+        }
+
+        if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            lastSpoken = "";
+            CharSequence title = event.getText().isEmpty() ? null : event.getText().get(0);
+            if (title != null && title.toString().trim().length() > 0) {
+                String message = title.toString().trim();
+                lastSpoken = message;
+                lastSpokenAt = System.currentTimeMillis();
+                speak(message, true);
+            }
             return;
         }
 
         AccessibilityNodeInfo node = event.getSource();
+        if (node == null) {
+            node = getRootInActiveWindow();
+        }
         if (node == null) {
             return;
         }
@@ -99,7 +119,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (node == null) {
-            speak("স্ক্রল করার মতো কিছু নেই");
+            speak("স্ক্রল করার মতো কিছু নেই", true);
             return false;
         }
 
@@ -107,7 +127,7 @@ public class MasumAccessibilityService extends AccessibilityService {
                 forward ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
                         : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
         if (!moved) {
-            speak(forward ? "শেষ পর্যন্ত পৌঁছেছে" : "শুরুতে পৌঁছেছে");
+            speak(forward ? "শেষ পর্যন্ত পৌঁছেছে" : "শুরুতে পৌঁছেছে", true);
         }
         return moved;
     }
@@ -155,7 +175,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (node == null) {
-            speak("কোনো বাটন নির্বাচিত নেই");
+            speak("কোনো বাটন নির্বাচিত নেই", true);
             return false;
         }
 
@@ -177,7 +197,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         lastSpoken = message;
         lastSpokenAt = now;
-        speak(message);
+        speak(message, false);
     }
 
     private void collectFocusableNodes(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> nodes) {
@@ -218,11 +238,12 @@ public class MasumAccessibilityService extends AccessibilityService {
         return null;
     }
 
-    private void speak(String text) {
+    private void speak(String text, boolean interrupt) {
         if (!ttsReady || tts == null) {
             return;
         }
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "masum-screen-reader");
+        tts.speak(text, interrupt ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
+                null, "masum-screen-reader");
     }
 
     @Override
