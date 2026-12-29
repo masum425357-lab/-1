@@ -2,14 +2,12 @@
 
 | Field | Value |
 |---|---|
-| State | succeeded |
-| Current step | completed |
-| Commit | `fdfa4c39dc115776242314a14b6ff675f5056142` |
+| State | running |
+| Current step | Building APK |
+| Commit | `fd8b296d4b0d22e72c8870597dba4cfd85b02dec` |
 | Ref | `main` |
-| Updated (UTC) | 2026-12-29T23:18:21Z |
-| APK | `app/build/outputs/apk/release/app-release.apk` |
-| Release | v1.0.31 |
-| Run | https://github.com/masum425357-lab/-1/actions/runs/52635276567 |
+| Started (UTC) | 2026-12-29T23:22:04Z |
+| Run | https://github.com/masum425357-lab/-1/actions/runs/52635937432 |
 
 ## What is happening
-Release APK built successfully and was published as a GitHub Release. Older releases were removed.
+The APK build is running. This file will update automatically.
