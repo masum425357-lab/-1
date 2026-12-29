@@ -14,6 +14,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.text.TextUtils;
+import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
@@ -41,6 +42,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     private long lastSpokenAt;
     private AccessibilityNodeInfo currentFocus;
     private int textIndex = -1;
+    private boolean suspended;
 
     @Override
     protected void onServiceConnected() {
@@ -88,7 +90,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
-        if (!ttsReady || event == null) {
+        if (!ttsReady || event == null || suspended) {
             return;
         }
 
@@ -170,6 +172,59 @@ public class MasumAccessibilityService extends AccessibilityService {
                 return navigateText(false, true);
             default:
                 return super.onGesture(gestureEvent);
+        }
+    }
+
+    @Override
+    public boolean onKeyEvent(KeyEvent event) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() > 0) {
+            return super.onKeyEvent(event);
+        }
+
+        int keyCode = event.getKeyCode();
+        if (keyCode == shortcut(SettingsActivity.KEY_SHORTCUT_SUSPEND)) {
+            suspendReading();
+            return true;
+        }
+        if (keyCode == shortcut(SettingsActivity.KEY_SHORTCUT_RESUME)) {
+            resumeReading();
+            return true;
+        }
+        if (suspended) {
+            return super.onKeyEvent(event);
+        }
+        if (keyCode == shortcut(SettingsActivity.KEY_SHORTCUT_NEXT)) {
+            moveFocus(true);
+            return true;
+        }
+        if (keyCode == shortcut(SettingsActivity.KEY_SHORTCUT_PREVIOUS)) {
+            moveFocus(false);
+            return true;
+        }
+        if (keyCode == shortcut(SettingsActivity.KEY_SHORTCUT_SCROLL)) {
+            scroll(true);
+            return true;
+        }
+        return super.onKeyEvent(event);
+    }
+
+    private int shortcut(String prefKey) {
+        return prefs == null ? -1 : prefs.getInt(prefKey, -1);
+    }
+
+    private void suspendReading() {
+        suspended = true;
+        if (tts != null) {
+            tts.stop();
+        }
+        speakControl("স্ক্রিন রিডার স্থগিত");
+    }
+
+    private void resumeReading() {
+        suspended = false;
+        speakControl("স্ক্রিন রিডার আবার চালু");
+        if (currentFocus != null) {
+            announceItem(currentFocus);
         }
     }
 
@@ -288,6 +343,11 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private boolean moveFocus(boolean forward) {
+        if (suspended) {
+            speakControl("স্ক্রিন রিডার স্থগিত আছে");
+            return false;
+        }
+
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) {
             return false;
@@ -426,10 +486,6 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
         announceLabel(item, itemLabel(item));
-    }
-
-    private void announceDirect(AccessibilityNodeInfo node) {
-        announceLabel(node, nodeOwnLabel(node));
     }
 
     private void announceLabel(AccessibilityNodeInfo node, String label) {
@@ -726,6 +782,17 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private void speak(String text, boolean interrupt) {
+        if (suspended) {
+            return;
+        }
+        speakInternal(text, interrupt);
+    }
+
+    private void speakControl(String text) {
+        speakInternal(text, true);
+    }
+
+    private void speakInternal(String text, boolean interrupt) {
         if (!ttsReady || tts == null || text == null || text.trim().length() == 0) {
             return;
         }

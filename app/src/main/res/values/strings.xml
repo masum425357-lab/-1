@@ -15,4 +15,16 @@
     <string name="save_settings">সংরক্ষণ করুন</string>
     <string name="reset_settings">ডিফল্টে ফিরুন</string>
     <string name="settings_saved">সেটিংস সংরক্ষিত হয়েছে</string>
+    <string name="shortcut_section_title">ফিজিক্যাল বাটন শর্টকাট</string>
+    <string name="shortcut_section_hint">কাজ বেছে নিয়ে \"সেট করুন\" চাপুন, তারপর পছন্দের ফিজিক্যাল বাটন চাপুন।</string>
+    <string name="shortcut_next_item">পরের আইটেম</string>
+    <string name="shortcut_previous_item">আগের আইটেম</string>
+    <string name="shortcut_scroll_forward">নিচে স্ক্রল / সামনে স্ক্রল</string>
+    <string name="shortcut_resume">রিজিউম</string>
+    <string name="shortcut_suspend">সাসপেন্ড</string>
+    <string name="shortcut_set">সেট করুন</string>
+    <string name="shortcut_press_now">বাটন চাপুন…</string>
+    <string name="shortcut_not_set">সেট করা নেই</string>
+    <string name="shortcut_saved">বাটন সংরক্ষিত হয়েছে</string>
+    <string name="shortcut_press_hint">এখন পছন্দের ফিজিক্যাল বাটন চাপুন</string>
 </resources>
