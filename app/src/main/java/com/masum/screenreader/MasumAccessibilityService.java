@@ -39,18 +39,23 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
+        int eventType = event.getEventType();
+        if (eventType != AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
+                && eventType != AccessibilityEvent.TYPE_VIEW_FOCUSED) {
+            return;
+        }
+
         AccessibilityNodeInfo node = event.getSource();
         if (node == null) {
             return;
         }
 
-        String label = firstNonEmpty(
-                node.getContentDescription(),
-                node.getText(),
-                event.getText().isEmpty() ? null : event.getText().get(0)
-        );
+        if (!node.isAccessibilityFocused() && !node.isFocused()) {
+            return;
+        }
 
-        if (label == null || label.trim().isEmpty()) {
+        String label = firstNonEmpty(node.getContentDescription(), node.getText());
+        if (label == null) {
             return;
         }
 
