@@ -133,7 +133,7 @@ public class TextEditorActivity extends Activity {
         }
         int from = Math.min(start, end);
         int to = Math.max(start, end);
-        String selected = editor.getText().substring(from, to);
+        String selected = editor.getText().toString().substring(from, to);
         ClipboardManager clipboard =
                 (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard == null) {

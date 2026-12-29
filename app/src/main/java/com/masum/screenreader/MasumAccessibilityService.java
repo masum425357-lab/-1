@@ -426,7 +426,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         ResultReceiver receiver = new ResultReceiver(new Handler(Looper.getMainLooper())) {
             @Override
             protected void onReceiveResult(int resultCode, Bundle resultData) {
-                if (resultCode != RESULT_OK || resultData == null) {
+                if (resultCode != android.app.Activity.RESULT_OK || resultData == null) {
                     return;
                 }
                 String updated = resultData.getString(TextEditorActivity.EXTRA_TEXT);
