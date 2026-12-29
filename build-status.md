@@ -2,10 +2,12 @@
 
 | Field | Value |
 |---|---|
-| State | waiting for first build |
-| Latest release | pending |
+| State | running |
+| Current step | Building APK |
+| Commit | `a6923e0c2c6bc6c9d9f940ec6833e4bc8f832a92` |
 | Ref | `main` |
+| Started (UTC) | 2026-12-29T22:45:45Z |
+| Run | https://github.com/masum425357-lab/-1/actions/runs/52630279548 |
 
-## Latest build
-
-প্রথম বিল্ড এখনো শুরু হয়নি।
+## What is happening
+The APK build is running. This file will update automatically.
