@@ -22,7 +22,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     private static final int MAX_NODES = 500;
     private static final int MAX_GROUP_DEPTH = 6;
     private static final int MAX_GROUP_ITEMS = 20;
-    private static final int MAX_GROUP_CHARS = 1200;
+    private static final int MAX_GROUP_CHARS = Integer.MAX_VALUE;
     private static final int MAX_GROUP_ANCESTORS = 4;
 
     private final Handler safetyHandler = new Handler(Looper.getMainLooper());
