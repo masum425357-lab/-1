@@ -71,8 +71,18 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         int type = event.getEventType();
+
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             announceWindow(event);
+            return;
+        }
+
+        if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
+            AccessibilityNodeInfo focused = findAccessibilityFocus(getRootInActiveWindow());
+            if (focused != null) {
+                currentFocus = focused;
+                announce(focused);
+            }
             return;
         }
 
@@ -134,6 +144,8 @@ public class MasumAccessibilityService extends AccessibilityService {
                 return moveFocus(false);
             case AccessibilityService.GESTURE_DOUBLE_TAP:
                 return activateFocused();
+            case AccessibilityService.GESTURE_DOUBLE_TAP_AND_HOLD:
+                return readFromTop();
             default:
                 return super.onGesture(gestureEvent);
         }
@@ -162,6 +174,27 @@ public class MasumAccessibilityService extends AccessibilityService {
             speak(forward ? "শেষ পর্যন্ত পৌঁছেছে" : "শুরুতে পৌঁছেছে", true);
         }
         return moved;
+    }
+
+    private boolean readFromTop() {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) {
+            return false;
+        }
+
+        List<AccessibilityNodeInfo> nodes = new ArrayList<>();
+        collectFocusableNodes(root, nodes);
+        if (nodes.isEmpty()) {
+            speak("পড়ার মতো কিছু পাওয়া যায়নি", true);
+            return false;
+        }
+
+        AccessibilityNodeInfo first = nodes.get(0);
+        currentFocus = first;
+        first.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+        speak("উপর থেকে পড়া শুরু", true);
+        announce(first);
+        return true;
     }
 
     private boolean moveFocus(boolean forward) {
@@ -263,6 +296,31 @@ public class MasumAccessibilityService extends AccessibilityService {
         for (int i = 0; i < node.getChildCount() && nodes.size() < MAX_NODES; i++) {
             collectFocusableNodes(node.getChild(i), nodes);
         }
+
+        nodes.sort((first, second) -> {
+            Rect firstBounds = new Rect();
+            Rect secondBounds = new Rect();
+            first.getBoundsInScreen(firstBounds);
+            second.getBoundsInScreen(secondBounds);
+            int topCompare = Integer.compare(firstBounds.top, secondBounds.top);
+            return topCompare != 0 ? topCompare : Integer.compare(firstBounds.left, secondBounds.left);
+        });
+    }
+
+    private AccessibilityNodeInfo findAccessibilityFocus(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return null;
+        }
+        if (node.isAccessibilityFocused()) {
+            return node;
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            AccessibilityNodeInfo focused = findAccessibilityFocus(node.getChild(i));
+            if (focused != null) {
+                return focused;
+            }
+        }
+        return null;
     }
 
     private boolean sameNode(AccessibilityNodeInfo first, AccessibilityNodeInfo second) {
