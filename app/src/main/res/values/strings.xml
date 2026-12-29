@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">মাসুম স্ক্রিন রিডার 1</string>
+    <string name="accessibility_service_label">মাসুম স্ক্রিন রিডার</string>
+    <string name="accessibility_service_description">স্ক্রিনের লেখা ও নিয়ন্ত্রণ পড়ে ব্যবহারকারীকে সহায়তা করে।</string>
+    <string name="welcome_message">মাসুম স্ক্রিন রিডার ১</string>
+    <string name="setup_instructions">স্ক্রিন রিডার চালু করতে অ্যাক্সেসিবিলিটি সেটিংসে গিয়ে মাসুম স্ক্রিন রিডার চালু করুন।</string>
+    <string name="open_accessibility_settings">অ্যাক্সেসিবিলিটি সেটিংস খুলুন</string>
+</resources>
