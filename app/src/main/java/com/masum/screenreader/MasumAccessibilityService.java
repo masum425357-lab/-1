@@ -1,6 +1,7 @@
 package com.masum.screenreader;
 
 import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.accessibilityservice.AccessibilityGestureEvent;
 import android.accessibilityservice.GestureDescription;
 import android.app.KeyguardManager;
@@ -217,6 +218,10 @@ public class MasumAccessibilityService extends AccessibilityService {
 
     @Override
     public boolean onGesture(AccessibilityGestureEvent gestureEvent) {
+        if (suspended) {
+            return super.onGesture(gestureEvent);
+        }
+
         switch (gestureEvent.getGestureId()) {
             case AccessibilityService.GESTURE_SWIPE_UP:
                 return scroll(true);
@@ -346,6 +351,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
     private void suspendReading() {
         suspended = true;
+        setTouchExplorationEnabled(false);
         if (tts != null) {
             tts.stop();
         }
@@ -354,10 +360,24 @@ public class MasumAccessibilityService extends AccessibilityService {
 
     private void resumeReading() {
         suspended = false;
+        setTouchExplorationEnabled(true);
         speakControl("স্ক্রিন রিডার আবার চালু");
         if (currentFocus != null) {
             announceItem(currentFocus);
         }
+    }
+
+    private void setTouchExplorationEnabled(boolean enabled) {
+        AccessibilityServiceInfo info = getServiceInfo();
+        if (info == null) {
+            return;
+        }
+        if (enabled) {
+            info.flags |= AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE;
+        } else {
+            info.flags &= ~AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE;
+        }
+        setServiceInfo(info);
     }
 
     private boolean longClickFocused() {
@@ -467,27 +487,6 @@ public class MasumAccessibilityService extends AccessibilityService {
                         path, SystemClock.uptimeMillis(), 280))
                 .build();
         return dispatchGesture(gesture, null, null);
-    }
-
-    private boolean readFromTop() {
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null) {
-            return false;
-        }
-
-        List<AccessibilityNodeInfo> nodes = new ArrayList<>();
-        collectFocusableNodes(root, nodes);
-        if (nodes.isEmpty()) {
-            speak("পড়ার মতো কিছু পাওয়া যায়নি", true);
-            return false;
-        }
-
-        AccessibilityNodeInfo first = nodes.get(0);
-        setFocus(first);
-        first.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
-        speak("উপর থেকে পড়া শুরু", true);
-        announceItem(first);
-        return true;
     }
 
     private boolean moveFocus(boolean forward) {
