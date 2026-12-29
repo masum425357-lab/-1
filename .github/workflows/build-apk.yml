@@ -22,6 +22,30 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Initialize build status
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cat > build-status.md <<EOF
+          # Build status
+
+          | Field | Value |
+          |---|---|
+          | State | running |
+          | Current step | Building APK |
+          | Commit | \`${GITHUB_SHA}\` |
+          | Ref | \`${GITHUB_REF_NAME}\` |
+          | Started (UTC) | $(date -u +%Y-%m-%dT%H:%M:%SZ) |
+          | Run | ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} |
+
+          ## What is happening
+          The APK build is running. This file will update automatically.
+          EOF
+          git add build-status.md
+          git diff --cached --quiet || git commit -m "ci: mark APK build as running [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -64,3 +88,62 @@ jobs:
           files: app/build/outputs/apk/release/app-release.apk
           make_latest: true
           generate_release_notes: true
+
+      - name: Mark build succeeded
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          APK="app/build/outputs/apk/release/app-release.apk"
+          cat > build-status.md <<EOF
+          # Build status
+
+          | Field | Value |
+          |---|---|
+          | State | succeeded |
+          | Current step | completed |
+          | Commit | \`${GITHUB_SHA}\` |
+          | Ref | \`${GITHUB_REF_NAME}\` |
+          | Updated (UTC) | $(date -u +%Y-%m-%dT%H:%M:%SZ) |
+          | APK | \`${APK}\` |
+          | Release | v1.0.$GITHUB_RUN_NUMBER |
+          | Run | ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} |
+
+          ## What is happening
+          Release APK built successfully and was published as a GitHub Release.
+          EOF
+          git add build-status.md
+          git diff --cached --quiet || git commit -m "ci: mark APK build as succeeded [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
+
+      - name: Mark build failed
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          LOG_FILE="$GITHUB_WORKSPACE/build.log"
+          {
+            echo "# Build status"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| State | failed |"
+            echo "| Current step | failed |"
+            echo "| Commit | \`$GITHUB_SHA\` |"
+            echo "| Ref | \`$GITHUB_REF_NAME\` |"
+            echo "| Updated (UTC) | $(date -u +%Y-%m-%dT%H:%M:%SZ) |"
+            echo "| Run | $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID |"
+            echo ""
+            echo "## What is happening"
+            echo "The APK build failed. See the log tail below."
+            echo ""
+            echo "## Build log tail (last 120 lines)"
+            echo '\`\`\`text'
+            tail -n 120 "$LOG_FILE" 2>/dev/null || echo "Log could not be read automatically."
+            echo '\`\`\`'
+          } > build-status.md
+          git add build-status.md
+          git diff --cached --quiet || git commit -m "ci: mark APK build as failed [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
