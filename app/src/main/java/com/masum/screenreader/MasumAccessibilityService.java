@@ -165,7 +165,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             case AccessibilityService.GESTURE_DOUBLE_TAP:
                 return activateFocused();
             case AccessibilityService.GESTURE_DOUBLE_TAP_AND_HOLD:
-                return readFromTop();
+                return longClickFocused();
             case AccessibilityService.GESTURE_2_FINGER_SWIPE_UP:
                 return navigateText(true, true);
             case AccessibilityService.GESTURE_2_FINGER_SWIPE_DOWN:
@@ -234,6 +234,22 @@ public class MasumAccessibilityService extends AccessibilityService {
         if (currentFocus != null) {
             announceItem(currentFocus);
         }
+    }
+
+    private boolean longClickFocused() {
+        AccessibilityNodeInfo node = currentFocus;
+        while (node != null && !node.isLongClickable()) {
+            node = node.getParent();
+        }
+        if (node == null) {
+            speak("এই আইটেমে লং প্রেস করা যায় না", true);
+            return false;
+        }
+        boolean clicked = node.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK);
+        if (!clicked) {
+            speak("লং প্রেস করা যায়নি", true);
+        }
+        return clicked;
     }
 
     private boolean scroll(boolean forward) {
