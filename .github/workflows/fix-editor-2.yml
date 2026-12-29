@@ -1,0 +1,78 @@
+name: Fix editor issues
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-editor-2.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          service = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
+          s = service.read_text()
+
+          guard = '''        CharSequence nodePackage = node.getPackageName();
+        if (nodePackage != null && getPackageName().contentEquals(nodePackage)) {
+            speak("এই স্ক্রিনে সম্পাদনা খোলা যাবে না", true);
+            return false;
+        }
+
+'''
+          old_password = '        if (node.isPassword()) {'
+          if 'এই স্ক্রিনে সম্পাদনা খোলা যাবে না' not in s:
+              s = s.replace(old_password, guard + old_password, 1)
+
+          old_apply = '''                boolean applied = node.performAction(
+                        AccessibilityNodeInfo.ACTION_SET_TEXT, arguments);
+                speak(applied ? "লেখা প্রয়োগ হয়েছে" : "লেখা প্রয়োগ করা যায়নি", true);'''
+          new_apply = '''                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    AccessibilityNodeInfo target = node;
+                    AccessibilityNodeInfo root = getRootInActiveWindow();
+                    if (root != null) {
+                        AccessibilityNodeInfo focused =
+                                root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+                        if (focused != null && focused.isEditable()) {
+                            target = focused;
+                        }
+                    }
+                    boolean applied = target.performAction(
+                            AccessibilityNodeInfo.ACTION_SET_TEXT, arguments);
+                    speak(applied ? "লেখা প্রয়োগ হয়েছে" : "লেখা প্রয়োগ করা যায়নি", true);
+                }, 500);'''
+          if old_apply in s:
+              s = s.replace(old_apply, new_apply, 1)
+          service.write_text(s)
+
+          manifest = Path('app/src/main/AndroidManifest.xml')
+          m = manifest.read_text()
+          m = m.replace(
+              'android:name=".TextEditorActivity"\n            android:exported="false"',
+              'android:name=".TextEditorActivity"\n            android:exported="false"\n            android:configChanges="orientation|screenSize|keyboardHidden"')
+          manifest.write_text(m)
+
+          gradle = Path('app/build.gradle.kts')
+          g = gradle.read_text()
+          g = g.replace('versionCode = 28', 'versionCode = 40')
+          g = g.replace('versionName = "1.0.28"', 'versionName = "1.0.40"')
+          gradle.write_text(g)
+          PY
+      - name: Commit fixes
+        run: |
+          git config user.name 'github-actions'
+          git config user.email 'github-actions@github.com'
+          git add app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java app/src/main/AndroidManifest.xml app/build.gradle.kts
+          git diff --cached --quiet && echo 'Already fixed' && exit 0
+          git commit -m 'Fix editor recursion, stale node apply, and version'
+          git push origin HEAD:main
