@@ -112,11 +112,6 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
-            AccessibilityNodeInfo focused = findAccessibilityFocus(getRootInActiveWindow());
-            if (focused != null) {
-                setFocus(focused);
-                announceItem(focused);
-            }
             return;
         }
 
@@ -295,8 +290,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
     private void schedulePhysicalFocusAnnouncement() {
         focusHandler.removeCallbacks(announcePhysicalFocus);
-        focusHandler.postDelayed(announcePhysicalFocus, 120);
-        focusHandler.postDelayed(announcePhysicalFocus, 350);
+        focusHandler.postDelayed(announcePhysicalFocus, 300);
     }
 
     private void announceCurrentFocus() {
@@ -313,7 +307,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         if (focused == null) {
             focused = findAccessibilityFocus(root);
         }
-        if (focused == null) {
+        if (focused == null || sameNode(focused, currentFocus)) {
             return;
         }
 
