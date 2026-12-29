@@ -182,12 +182,12 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         int keyCode = event.getKeyCode();
-        if (keyCode == shortcut(SettingsActivity.KEY_SHORTCUT_SUSPEND)) {
-            suspendReading();
-            return true;
+        int toggleKey = shortcut(SettingsActivity.KEY_SHORTCUT_SUSPEND);
+        if (toggleKey == -1) {
+            toggleKey = shortcut(SettingsActivity.KEY_SHORTCUT_RESUME);
         }
-        if (keyCode == shortcut(SettingsActivity.KEY_SHORTCUT_RESUME)) {
-            resumeReading();
+        if (keyCode == toggleKey) {
+            toggleSuspend();
             return true;
         }
         if (suspended) {
@@ -210,6 +210,14 @@ public class MasumAccessibilityService extends AccessibilityService {
 
     private int shortcut(String prefKey) {
         return prefs == null ? -1 : prefs.getInt(prefKey, -1);
+    }
+
+    private void toggleSuspend() {
+        if (suspended) {
+            resumeReading();
+        } else {
+            suspendReading();
+        }
     }
 
     private void suspendReading() {
