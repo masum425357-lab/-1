@@ -2,9 +2,13 @@ package com.masum.screenreader;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityGestureEvent;
+import android.graphics.Rect;
+import android.media.AudioAttributes;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.tts.TextToSpeech;
+import android.text.TextUtils;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
@@ -15,6 +19,7 @@ import java.util.Locale;
 public class MasumAccessibilityService extends AccessibilityService {
     private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;
     private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;
+    private static final int MAX_NODES = 500;
 
     private final Handler safetyHandler = new Handler(Looper.getMainLooper());
     private final Runnable safetyWarning = () -> speak("দশ সেকেন্ড পর স্ক্রিন রিডার বন্ধ হবে", true);
@@ -29,10 +34,17 @@ public class MasumAccessibilityService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+
         tts = new TextToSpeech(this, status -> {
-            if (status != TextToSpeech.SUCCESS) {
+            if (status != TextToSpeech.SUCCESS || tts == null) {
                 return;
             }
+
+            tts.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
+
             int result = tts.setLanguage(new Locale("bn", "BD"));
             if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
                 tts.setLanguage(Locale.getDefault());
@@ -42,6 +54,12 @@ public class MasumAccessibilityService extends AccessibilityService {
             speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে", true);
         });
 
+        scheduleSafetyShutdown();
+    }
+
+    private void scheduleSafetyShutdown() {
+        safetyHandler.removeCallbacks(safetyWarning);
+        safetyHandler.removeCallbacks(safetyShutdown);
         safetyHandler.postDelayed(safetyWarning, SAFETY_WARNING_MS);
         safetyHandler.postDelayed(safetyShutdown, SAFETY_TIMEOUT_MS);
     }
@@ -53,23 +71,15 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         int type = event.getEventType();
-        if (type != AccessibilityEvent.TYPE_VIEW_HOVER_ENTER
-                && type != AccessibilityEvent.TYPE_VIEW_FOCUSED
-                && type != AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
-                && type != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-                && type != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+        if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            announceWindow(event);
             return;
         }
 
-        if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            lastSpoken = "";
-            CharSequence title = event.getText().isEmpty() ? null : event.getText().get(0);
-            if (title != null && title.toString().trim().length() > 0) {
-                String message = title.toString().trim();
-                lastSpoken = message;
-                lastSpokenAt = System.currentTimeMillis();
-                speak(message, true);
-            }
+        if (type != AccessibilityEvent.TYPE_VIEW_HOVER_ENTER
+                && type != AccessibilityEvent.TYPE_VIEW_FOCUSED
+                && type != AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
+                && type != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             return;
         }
 
@@ -77,12 +87,38 @@ public class MasumAccessibilityService extends AccessibilityService {
         if (node == null) {
             node = getRootInActiveWindow();
         }
-        if (node == null) {
+        if (node == null || !node.isVisibleToUser()) {
+            return;
+        }
+
+        if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && currentFocus == null) {
+            announce(node);
             return;
         }
 
         currentFocus = node;
         announce(node);
+    }
+
+    private void announceWindow(AccessibilityEvent event) {
+        currentFocus = null;
+        String title = null;
+        for (CharSequence text : event.getText()) {
+            if (text != null && text.toString().trim().length() > 0) {
+                title = text.toString().trim();
+                break;
+            }
+        }
+
+        if (title != null) {
+            speak(title, true);
+            return;
+        }
+
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root != null) {
+            announce(root);
+        }
     }
 
     @Override
@@ -109,11 +145,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             return false;
         }
 
-        AccessibilityNodeInfo node = currentFocus;
-        if (node == null) {
-            node = root;
-        }
-
+        AccessibilityNodeInfo node = currentFocus != null ? currentFocus : root;
         while (node != null && !node.isScrollable()) {
             node = node.getParent();
         }
@@ -123,9 +155,9 @@ public class MasumAccessibilityService extends AccessibilityService {
             return false;
         }
 
-        boolean moved = node.performAction(
-                forward ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
-                        : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
+        boolean moved = node.performAction(forward
+                ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
         if (!moved) {
             speak(forward ? "শেষ পর্যন্ত পৌঁছেছে" : "শুরুতে পৌঁছেছে", true);
         }
@@ -141,25 +173,21 @@ public class MasumAccessibilityService extends AccessibilityService {
         List<AccessibilityNodeInfo> nodes = new ArrayList<>();
         collectFocusableNodes(root, nodes);
         if (nodes.isEmpty()) {
+            speak("পড়ার মতো কিছু পাওয়া যায়নি", true);
             return false;
         }
 
         int current = -1;
-        if (currentFocus != null) {
-            for (int i = 0; i < nodes.size(); i++) {
-                if (nodes.get(i).equals(currentFocus)) {
-                    current = i;
-                    break;
-                }
+        for (int i = 0; i < nodes.size(); i++) {
+            if (sameNode(nodes.get(i), currentFocus)) {
+                current = i;
+                break;
             }
         }
 
-        int targetIndex;
-        if (forward) {
-            targetIndex = current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1);
-        } else {
-            targetIndex = current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0);
-        }
+        int targetIndex = forward
+                ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
+                : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
 
         AccessibilityNodeInfo target = nodes.get(targetIndex);
         currentFocus = target;
@@ -179,54 +207,150 @@ public class MasumAccessibilityService extends AccessibilityService {
             return false;
         }
 
-        return node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        boolean clicked = node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        if (!clicked) {
+            speak("এটি চালু করা যায়নি", true);
+        }
+        return clicked;
     }
 
     private void announce(AccessibilityNodeInfo node) {
-        String label = firstNonEmpty(node.getContentDescription(), node.getText());
+        String label = nodeLabel(node);
         if (label == null) {
             return;
         }
 
         String role = describeRole(node);
-        String message = role.isEmpty() ? label : label + ", " + role;
+        String state = describeState(node);
+        StringBuilder message = new StringBuilder(label);
+        if (role.length() > 0) {
+            message.append(", ").append(role);
+        }
+        if (state.length() > 0) {
+            message.append(", ").append(state);
+        }
+
+        String spoken = message.toString();
         long now = System.currentTimeMillis();
-        if (message.equals(lastSpoken) && now - lastSpokenAt < 1200) {
+        if (spoken.equals(lastSpoken) && now - lastSpokenAt < 1200) {
             return;
         }
 
-        lastSpoken = message;
+        lastSpoken = spoken;
         lastSpokenAt = now;
-        speak(message, false);
+        speak(spoken, false);
     }
 
     private void collectFocusableNodes(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> nodes) {
-        if (node == null || !node.isVisibleToUser()) {
+        if (node == null || !node.isVisibleToUser() || nodes.size() >= MAX_NODES) {
             return;
         }
 
-        boolean hasLabel = firstNonEmpty(node.getContentDescription(), node.getText()) != null;
-        if (hasLabel || node.isFocusable() || node.isClickable()) {
-            nodes.add(node);
+        boolean hasLabel = nodeLabel(node) != null;
+        if (hasLabel || node.isFocusable() || node.isClickable() || node.isEditable()) {
+            boolean duplicate = false;
+            for (AccessibilityNodeInfo existing : nodes) {
+                if (sameNode(existing, node)) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (!duplicate) {
+                nodes.add(node);
+            }
         }
 
-        for (int i = 0; i < node.getChildCount(); i++) {
+        for (int i = 0; i < node.getChildCount() && nodes.size() < MAX_NODES; i++) {
             collectFocusableNodes(node.getChild(i), nodes);
         }
     }
 
+    private boolean sameNode(AccessibilityNodeInfo first, AccessibilityNodeInfo second) {
+        if (first == null || second == null) {
+            return false;
+        }
+
+        Rect firstBounds = new Rect();
+        Rect secondBounds = new Rect();
+        first.getBoundsInScreen(firstBounds);
+        second.getBoundsInScreen(secondBounds);
+
+        return TextUtils.equals(first.getViewIdResourceName(), second.getViewIdResourceName())
+                && firstBounds.equals(secondBounds)
+                && TextUtils.equals(nodeLabel(first), nodeLabel(second));
+    }
+
+    private String nodeLabel(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return null;
+        }
+        if (node.isPassword()) {
+            return "পাসওয়ার্ড";
+        }
+        return firstNonEmpty(node.getContentDescription(), node.getText(), node.getHintText());
+    }
+
     private String describeRole(AccessibilityNodeInfo node) {
-        CharSequence className = node.getClassName();
-        if (className != null && className.toString().contains("EditText")) {
+        CharSequence classNameValue = node.getClassName();
+        String className = classNameValue == null ? "" : classNameValue.toString();
+
+        if (className.contains("EditText")) {
             return "এডিট বক্স";
         }
-        if (node.isClickable()) {
-            return "বাটন";
-        }
-        if (node.isCheckable()) {
+        if (className.contains("CheckBox")) {
             return "চেক বক্স";
         }
+        if (className.contains("RadioButton")) {
+            return "রেডিও বাটন";
+        }
+        if (className.contains("Switch") || className.contains("ToggleButton")) {
+            return "সুইচ";
+        }
+        if (className.contains("SeekBar") || className.contains("ProgressBar")) {
+            return "স্লাইডার";
+        }
+        if (className.contains("Tab")) {
+            return "ট্যাব";
+        }
+        if (className.contains("Image")) {
+            return "ছবি";
+        }
+        if (className.contains("Button") || node.isClickable()) {
+            return "বাটন";
+        }
+        if (node.isEditable()) {
+            return "লেখার জায়গা";
+        }
         return "";
+    }
+
+    private String describeState(AccessibilityNodeInfo node) {
+        StringBuilder state = new StringBuilder();
+
+        if (node.isCheckable()) {
+            state.append(node.isChecked() ? "চেক করা" : "চেক করা নেই");
+        } else if (node.isSelected()) {
+            state.append("নির্বাচিত");
+        }
+
+        if (!node.isEnabled()) {
+            if (state.length() > 0) {
+                state.append(", ");
+            }
+            state.append("নিষ্ক্রিয়");
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            CharSequence description = node.getStateDescription();
+            if (description != null && description.toString().trim().length() > 0) {
+                if (state.length() > 0) {
+                    state.append(", ");
+                }
+                state.append(description.toString().trim());
+            }
+        }
+
+        return state.toString();
     }
 
     private String firstNonEmpty(CharSequence... values) {
@@ -239,7 +363,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private void speak(String text, boolean interrupt) {
-        if (!ttsReady || tts == null) {
+        if (!ttsReady || tts == null || text == null || text.trim().length() == 0) {
             return;
         }
         tts.speak(text, interrupt ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
