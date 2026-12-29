@@ -3,6 +3,7 @@ package com.masum.screenreader;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityGestureEvent;
 import android.accessibilityservice.GestureDescription;
+import android.app.KeyguardManager;
 import android.content.SharedPreferences;
 import android.graphics.Path;
 import android.graphics.Rect;
@@ -180,6 +181,10 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private boolean scroll(boolean forward) {
+        if (isKeyguardLocked()) {
+            return forward && unlockWithSwipe();
+        }
+
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) {
             return false;
@@ -206,6 +211,27 @@ public class MasumAccessibilityService extends AccessibilityService {
             speak(forward ? "শেষ পর্যন্ত পৌঁছেছে" : "শুরুতে পৌঁছেছে", true);
         }
         return moved;
+    }
+
+    private boolean isKeyguardLocked() {
+        KeyguardManager keyguardManager =
+                (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        return keyguardManager != null && keyguardManager.isKeyguardLocked();
+    }
+
+    private boolean unlockWithSwipe() {
+        int width = getResources().getDisplayMetrics().widthPixels;
+        int height = getResources().getDisplayMetrics().heightPixels;
+
+        Path path = new Path();
+        path.moveTo(width / 2f, height * 0.88f);
+        path.lineTo(width / 2f, height * 0.20f);
+
+        GestureDescription gesture = new GestureDescription.Builder()
+                .addStroke(new GestureDescription.StrokeDescription(
+                        path, SystemClock.uptimeMillis(), 240))
+                .build();
+        return dispatchGesture(gesture, null, null);
     }
 
     private boolean isYouTubePackage(AccessibilityNodeInfo root) {
