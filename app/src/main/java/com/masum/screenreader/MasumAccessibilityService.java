@@ -32,8 +32,10 @@ public class MasumAccessibilityService extends AccessibilityService {
     private static final int MAX_GROUP_ANCESTORS = 4;
 
     private final Handler safetyHandler = new Handler(Looper.getMainLooper());
+    private final Handler focusHandler = new Handler(Looper.getMainLooper());
     private final Runnable safetyWarning = () -> speak("দশ সেকেন্ড পর স্ক্রিন রিডার বন্ধ হবে", true);
     private final Runnable safetyShutdown = this::disableSelf;
+    private final Runnable announcePhysicalFocus = this::announceCurrentFocus;
 
     private TextToSpeech tts;
     private boolean ttsReady;
@@ -267,7 +269,67 @@ public class MasumAccessibilityService extends AccessibilityService {
             scroll(true);
             return true;
         }
+
+        if (isNavigationKey(keyCode)) {
+            schedulePhysicalFocusAnnouncement();
+        }
         return super.onKeyEvent(event);
+    }
+
+    private boolean isNavigationKey(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_DPAD_UP
+                || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+                || keyCode == KeyEvent.KEYCODE_DPAD_LEFT
+                || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+                || keyCode == KeyEvent.KEYCODE_TAB
+                || keyCode == KeyEvent.KEYCODE_MOVE_HOME
+                || keyCode == KeyEvent.KEYCODE_MOVE_END
+                || keyCode == KeyEvent.KEYCODE_PAGE_UP
+                || keyCode == KeyEvent.KEYCODE_PAGE_DOWN;
+    }
+
+    private void schedulePhysicalFocusAnnouncement() {
+        focusHandler.removeCallbacks(announcePhysicalFocus);
+        focusHandler.postDelayed(announcePhysicalFocus, 120);
+        focusHandler.postDelayed(announcePhysicalFocus, 350);
+    }
+
+    private void announceCurrentFocus() {
+        if (suspended) {
+            return;
+        }
+
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) {
+            return;
+        }
+
+        AccessibilityNodeInfo focused = findInputFocus(root);
+        if (focused == null) {
+            focused = findAccessibilityFocus(root);
+        }
+        if (focused == null) {
+            return;
+        }
+
+        setFocus(focused);
+        announceItem(focused);
+    }
+
+    private AccessibilityNodeInfo findInputFocus(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return null;
+        }
+        if (node.isFocused()) {
+            return node;
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            AccessibilityNodeInfo focused = findInputFocus(node.getChild(i));
+            if (focused != null) {
+                return focused;
+            }
+        }
+        return null;
     }
 
     private int shortcut(String prefKey) {
@@ -923,6 +985,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     public void onDestroy() {
         safetyHandler.removeCallbacks(safetyWarning);
         safetyHandler.removeCallbacks(safetyShutdown);
+        focusHandler.removeCallbacks(announcePhysicalFocus);
         if (tts != null) {
             tts.stop();
             tts.shutdown();
