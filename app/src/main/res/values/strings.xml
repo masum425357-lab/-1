@@ -20,8 +20,7 @@
     <string name="shortcut_next_item">পরের আইটেম</string>
     <string name="shortcut_previous_item">আগের আইটেম</string>
     <string name="shortcut_scroll_forward">নিচে স্ক্রল / সামনে স্ক্রল</string>
-    <string name="shortcut_resume">রিজিউম</string>
-    <string name="shortcut_suspend">সাসপেন্ড</string>
+    <string name="shortcut_suspend_toggle">সাসপেন্ড / রিজিউম (এক বাটন)</string>
     <string name="shortcut_set">সেট করুন</string>
     <string name="shortcut_press_now">বাটন চাপুন…</string>
     <string name="shortcut_not_set">সেট করা নেই</string>

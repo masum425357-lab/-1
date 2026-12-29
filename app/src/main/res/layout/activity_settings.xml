@@ -146,25 +146,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/shortcut_resume"
-            android:textSize="16sp" />
-        <Button
-            android:id="@+id/shortcut_resume_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/shortcut_set" />
-        <TextView
-            android:id="@+id/shortcut_resume_status"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/shortcut_not_set"
-            android:textSize="14sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/shortcut_suspend"
+            android:text="@string/shortcut_suspend_toggle"
             android:textSize="16sp" />
         <Button
             android:id="@+id/shortcut_suspend_button"
