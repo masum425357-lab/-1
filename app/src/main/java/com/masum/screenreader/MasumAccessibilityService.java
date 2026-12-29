@@ -5,6 +5,7 @@ import android.accessibilityservice.AccessibilityServiceInfo;
 import android.accessibilityservice.AccessibilityGestureEvent;
 import android.accessibilityservice.GestureDescription;
 import android.app.KeyguardManager;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Path;
 import android.graphics.Rect;
@@ -13,6 +14,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.ResultReceiver;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.text.TextUtils;
@@ -104,6 +106,16 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         int type = event.getEventType();
+
+        if (type == AccessibilityEvent.TYPE_ANNOUNCEMENT) {
+            for (CharSequence text : event.getText()) {
+                if (text != null && text.toString().trim().length() > 0) {
+                    speak(text.toString(), true);
+                    break;
+                }
+            }
+            return;
+        }
 
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             announceWindow(event);
@@ -257,6 +269,8 @@ public class MasumAccessibilityService extends AccessibilityService {
                     return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD, true);
                 case AccessibilityService.GESTURE_DOUBLE_TAP:
                     return activateFocused();
+                case AccessibilityService.GESTURE_DOUBLE_TAP_AND_HOLD:
+                    return openTextEditor();
                 default:
                     break;
             }
@@ -394,6 +408,47 @@ public class MasumAccessibilityService extends AccessibilityService {
             return focused;
         }
         return null;
+    }
+
+    private boolean openTextEditor() {
+        AccessibilityNodeInfo node = currentEditableNode();
+        if (node == null) {
+            speak("আগে লেখার জায়গা নির্বাচন করুন", true);
+            return false;
+        }
+        if (node.isPassword()) {
+            speak("পাসওয়ার্ড সম্পাদনা করা যাবে না", true);
+            return false;
+        }
+
+        CharSequence currentText = node.getText();
+        String text = currentText == null ? "" : currentText.toString();
+        ResultReceiver receiver = new ResultReceiver(new Handler(Looper.getMainLooper())) {
+            @Override
+            protected void onReceiveResult(int resultCode, Bundle resultData) {
+                if (resultCode != RESULT_OK || resultData == null) {
+                    return;
+                }
+                String updated = resultData.getString(TextEditorActivity.EXTRA_TEXT);
+                if (updated == null) {
+                    return;
+                }
+                Bundle arguments = new Bundle();
+                arguments.putCharSequence(
+                        AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
+                        updated);
+                boolean applied = node.performAction(
+                        AccessibilityNodeInfo.ACTION_SET_TEXT, arguments);
+                speak(applied ? "লেখা প্রয়োগ হয়েছে" : "লেখা প্রয়োগ করা যায়নি", true);
+            }
+        };
+
+        Intent intent = new Intent(this, TextEditorActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.putExtra(TextEditorActivity.EXTRA_TEXT, text);
+        intent.putExtra(TextEditorActivity.EXTRA_RECEIVER, receiver);
+        startActivity(intent);
+        return true;
     }
 
     private boolean moveTextCursor(int granularity, boolean forward) {
