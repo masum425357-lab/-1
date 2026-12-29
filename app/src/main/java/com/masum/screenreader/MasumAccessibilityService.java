@@ -124,7 +124,6 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && currentFocus == null) {
-            announceItem(node);
             return;
         }
 
@@ -147,12 +146,6 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         if (announceTitles && title != null) {
             speak(title, true);
-            return;
-        }
-
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root != null) {
-            announceDirect(root);
         }
     }
 
@@ -378,6 +371,10 @@ public class MasumAccessibilityService extends AccessibilityService {
             return null;
         }
 
+        if (source.isClickable() && nodeOwnLabel(source) != null) {
+            return source;
+        }
+
         AccessibilityNodeInfo best = source;
         AccessibilityNodeInfo candidate = source;
         int screenHeight = getResources().getDisplayMetrics().heightPixels;
@@ -450,7 +447,10 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         boolean hasLabel = nodeOwnLabel(node) != null;
-        if (hasLabel || node.isFocusable() || node.isClickable() || node.isEditable()) {
+        boolean screenReaderFocusable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                && node.isScreenReaderFocusable();
+        if (hasLabel || node.isFocusable() || node.isClickable() || node.isEditable()
+                || screenReaderFocusable) {
             boolean duplicate = false;
             for (AccessibilityNodeInfo existing : nodes) {
                 if (sameNode(existing, node)) {
@@ -523,7 +523,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
         collectDescendantLabels(node, parts, 0);
         if (parts.isEmpty()) {
-            return null;
+            return node.isClickable() ? "বাটন" : null;
         }
 
         StringBuilder grouped = new StringBuilder();
@@ -596,6 +596,9 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
         if (className.contains("Tab")) {
             return "ট্যাব";
+        }
+        if (className.contains("ImageButton")) {
+            return "বাটন";
         }
         if (className.contains("Image")) {
             return "ছবি";
