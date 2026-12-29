@@ -15,6 +15,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     private boolean ttsReady;
     private String lastSpoken = "";
     private long lastSpokenAt;
+    private AccessibilityNodeInfo currentFocus;
 
     @Override
     protected void onServiceConnected() {
@@ -39,9 +40,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
-        int eventType = event.getEventType();
-        if (eventType != AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
-                && eventType != AccessibilityEvent.TYPE_VIEW_FOCUSED) {
+        if (event.getEventType() != AccessibilityEvent.TYPE_VIEW_HOVER_ENTER) {
             return;
         }
 
@@ -50,25 +49,8 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
-        if (!node.isAccessibilityFocused() && !node.isFocused()) {
-            return;
-        }
-
-        String label = firstNonEmpty(node.getContentDescription(), node.getText());
-        if (label == null) {
-            return;
-        }
-
-        String role = describeRole(node);
-        String message = role.isEmpty() ? label : label + ", " + role;
-        long now = System.currentTimeMillis();
-        if (message.equals(lastSpoken) && now - lastSpokenAt < 1200) {
-            return;
-        }
-
-        lastSpoken = message;
-        lastSpokenAt = now;
-        speak(message);
+        currentFocus = node;
+        announce(node);
     }
 
     @Override
@@ -95,7 +77,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             return false;
         }
 
-        AccessibilityNodeInfo node = findAccessibilityFocused(root);
+        AccessibilityNodeInfo node = currentFocus;
         if (node == null) {
             node = root;
         }
@@ -130,11 +112,10 @@ public class MasumAccessibilityService extends AccessibilityService {
             return false;
         }
 
-        AccessibilityNodeInfo focused = findAccessibilityFocused(root);
         int current = -1;
-        if (focused != null) {
+        if (currentFocus != null) {
             for (int i = 0; i < nodes.size(); i++) {
-                if (nodes.get(i).equals(focused)) {
+                if (nodes.get(i).equals(currentFocus)) {
                     current = i;
                     break;
                 }
@@ -149,22 +130,14 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         AccessibilityNodeInfo target = nodes.get(targetIndex);
+        currentFocus = target;
         target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
-        String label = firstNonEmpty(target.getContentDescription(), target.getText());
-        if (label == null) {
-            label = "আইটেম " + (targetIndex + 1);
-        }
-        speak(describeRole(target).isEmpty() ? label : label + ", " + describeRole(target));
+        announce(target);
         return true;
     }
 
     private boolean activateFocused() {
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null) {
-            return false;
-        }
-
-        AccessibilityNodeInfo node = findAccessibilityFocused(root);
+        AccessibilityNodeInfo node = currentFocus;
         while (node != null && !node.isClickable()) {
             node = node.getParent();
         }
@@ -175,6 +148,24 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         return node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+    }
+
+    private void announce(AccessibilityNodeInfo node) {
+        String label = firstNonEmpty(node.getContentDescription(), node.getText());
+        if (label == null) {
+            return;
+        }
+
+        String role = describeRole(node);
+        String message = role.isEmpty() ? label : label + ", " + role;
+        long now = System.currentTimeMillis();
+        if (message.equals(lastSpoken) && now - lastSpokenAt < 1200) {
+            return;
+        }
+
+        lastSpoken = message;
+        lastSpokenAt = now;
+        speak(message);
     }
 
     private void collectFocusableNodes(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> nodes) {
@@ -190,22 +181,6 @@ public class MasumAccessibilityService extends AccessibilityService {
         for (int i = 0; i < node.getChildCount(); i++) {
             collectFocusableNodes(node.getChild(i), nodes);
         }
-    }
-
-    private AccessibilityNodeInfo findAccessibilityFocused(AccessibilityNodeInfo node) {
-        if (node == null) {
-            return null;
-        }
-        if (node.isAccessibilityFocused()) {
-            return node;
-        }
-        for (int i = 0; i < node.getChildCount(); i++) {
-            AccessibilityNodeInfo result = findAccessibilityFocused(node.getChild(i));
-            if (result != null) {
-                return result;
-            }
-        }
-        return null;
     }
 
     private String describeRole(AccessibilityNodeInfo node) {
