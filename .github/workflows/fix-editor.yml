@@ -1,0 +1,29 @@
+name: Fix editor compile errors
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-editor.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch source
+        run: |
+          sed -i 's/editor.getText().substring/editor.getText().toString().substring/' app/src/main/java/com/masum/screenreader/TextEditorActivity.java
+          sed -i 's/resultCode != RESULT_OK/resultCode != android.app.Activity.RESULT_OK/' app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
+      - name: Commit fix
+        run: |
+          git config user.name 'github-actions'
+          git config user.email 'github-actions@github.com'
+          git add app/src/main/java/com/masum/screenreader/TextEditorActivity.java app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
+          git diff --cached --quiet && echo 'Already fixed' && exit 0
+          git commit -m 'Fix text editor compile errors'
+          git push origin HEAD:main
