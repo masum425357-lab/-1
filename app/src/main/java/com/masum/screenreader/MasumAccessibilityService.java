@@ -2,6 +2,8 @@ package com.masum.screenreader;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityGestureEvent;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -11,6 +13,13 @@ import java.util.List;
 import java.util.Locale;
 
 public class MasumAccessibilityService extends AccessibilityService {
+    private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;
+    private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;
+
+    private final Handler safetyHandler = new Handler(Looper.getMainLooper());
+    private final Runnable safetyWarning = () -> speak("দশ সেকেন্ড পর স্ক্রিন রিডার বন্ধ হবে");
+    private final Runnable safetyShutdown = this::disableSelf;
+
     private TextToSpeech tts;
     private boolean ttsReady;
     private String lastSpoken = "";
@@ -30,8 +39,11 @@ public class MasumAccessibilityService extends AccessibilityService {
             }
             tts.setSpeechRate(0.95f);
             ttsReady = true;
-            speak("মাসুম স্ক্রিন রিডার চালু হয়েছে");
+            speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে");
         });
+
+        safetyHandler.postDelayed(safetyWarning, SAFETY_WARNING_MS);
+        safetyHandler.postDelayed(safetyShutdown, SAFETY_TIMEOUT_MS);
     }
 
     @Override
@@ -222,6 +234,8 @@ public class MasumAccessibilityService extends AccessibilityService {
 
     @Override
     public void onDestroy() {
+        safetyHandler.removeCallbacks(safetyWarning);
+        safetyHandler.removeCallbacks(safetyShutdown);
         if (tts != null) {
             tts.stop();
             tts.shutdown();
