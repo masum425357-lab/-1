@@ -595,7 +595,9 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private String describeRole(AccessibilityNodeInfo node) {
-        String translatedRole = translateRoleDescription(node.getRoleDescription());
+        CharSequence roleDescription = node.getExtras()
+                .getCharSequence("AccessibilityNodeInfo.roleDescription");
+        String translatedRole = translateRoleDescription(roleDescription);
         if (!translatedRole.isEmpty()) {
             return translatedRole;
         }
