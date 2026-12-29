@@ -233,6 +233,21 @@ public class MasumAccessibilityService extends AccessibilityService {
                 && packageName.toString().toLowerCase(Locale.US).contains("youtube");
     }
 
+    private boolean isBrowserPackage(AccessibilityNodeInfo node) {
+        CharSequence packageName = node.getPackageName();
+        if (packageName == null) {
+            return false;
+        }
+        String name = packageName.toString().toLowerCase(Locale.US);
+        return name.contains("chrome")
+                || name.contains("firefox")
+                || name.contains("browser")
+                || name.contains("brave")
+                || name.contains("opera")
+                || name.contains("edge")
+                || name.contains("sbrowser");
+    }
+
     private boolean swipeForYouTube(boolean forward) {
         int width = getResources().getDisplayMetrics().widthPixels;
         int height = getResources().getDisplayMetrics().heightPixels;
@@ -372,6 +387,10 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (source.isClickable() && nodeOwnLabel(source) != null) {
+            return source;
+        }
+
+        if (isBrowserPackage(source) && nodeOwnLabel(source) != null) {
             return source;
         }
 
@@ -576,6 +595,11 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private String describeRole(AccessibilityNodeInfo node) {
+        String translatedRole = translateRoleDescription(node.getRoleDescription());
+        if (!translatedRole.isEmpty()) {
+            return translatedRole;
+        }
+
         CharSequence classNameValue = node.getClassName();
         String className = classNameValue == null ? "" : classNameValue.toString();
 
@@ -597,6 +621,9 @@ public class MasumAccessibilityService extends AccessibilityService {
         if (className.contains("Tab")) {
             return "ট্যাব";
         }
+        if (className.contains("Link")) {
+            return "লিংক";
+        }
         if (className.contains("ImageButton")) {
             return "বাটন";
         }
@@ -608,6 +635,52 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
         if (node.isEditable()) {
             return "লেখার জায়গা";
+        }
+        return "";
+    }
+
+    private String translateRoleDescription(CharSequence value) {
+        if (value == null) {
+            return "";
+        }
+
+        String role = value.toString().trim().toLowerCase(Locale.US);
+        if (role.isEmpty()) {
+            return "";
+        }
+
+        if (role.contains("link")) {
+            return "লিংক";
+        }
+        if (role.contains("heading")) {
+            return "শিরোনাম";
+        }
+        if (role.contains("list item")) {
+            return "তালিকার আইটেম";
+        }
+        if (role.contains("list")) {
+            return "তালিকা";
+        }
+        if (role.contains("button")) {
+            return "বাটন";
+        }
+        if (role.contains("image")) {
+            return "ছবি";
+        }
+        if (role.contains("check box") || role.contains("checkbox")) {
+            return "চেক বক্স";
+        }
+        if (role.contains("radio")) {
+            return "রেডিও বাটন";
+        }
+        if (role.contains("text box") || role.contains("textbox") || role.contains("edit")) {
+            return "টেক্সট বক্স";
+        }
+        if (role.contains("combo") || role.contains("dropdown")) {
+            return "ড্রপডাউন";
+        }
+        if (role.contains("tab")) {
+            return "ট্যাব";
         }
         return "";
     }
