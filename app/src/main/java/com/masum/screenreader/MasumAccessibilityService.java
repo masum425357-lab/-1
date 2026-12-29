@@ -2,6 +2,7 @@ package com.masum.screenreader;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityGestureEvent;
+import android.content.SharedPreferences;
 import android.graphics.Rect;
 import android.media.AudioAttributes;
 import android.os.Build;
@@ -31,6 +32,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
     private TextToSpeech tts;
     private boolean ttsReady;
+    private SharedPreferences prefs;
     private String lastSpoken = "";
     private long lastSpokenAt;
     private AccessibilityNodeInfo currentFocus;
@@ -39,6 +41,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+        prefs = getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE);
 
         tts = new TextToSpeech(this, status -> {
             if (status != TextToSpeech.SUCCESS || tts == null) {
@@ -54,12 +57,22 @@ public class MasumAccessibilityService extends AccessibilityService {
             if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
                 tts.setLanguage(Locale.getDefault());
             }
-            tts.setSpeechRate(0.95f);
+            applySpeechSettings();
             ttsReady = true;
             speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে", true);
         });
 
         scheduleSafetyShutdown();
+    }
+
+    private void applySpeechSettings() {
+        if (tts == null) {
+            return;
+        }
+        int rate = prefs == null ? 95 : prefs.getInt(SettingsActivity.KEY_SPEECH_RATE, 95);
+        int pitch = prefs == null ? 100 : prefs.getInt(SettingsActivity.KEY_SPEECH_PITCH, 100);
+        tts.setSpeechRate(Math.max(0.5f, Math.min(2.0f, rate / 100f)));
+        tts.setPitch(Math.max(0.5f, Math.min(2.0f, pitch / 100f)));
     }
 
     private void scheduleSafetyShutdown() {
@@ -118,6 +131,8 @@ public class MasumAccessibilityService extends AccessibilityService {
     private void announceWindow(AccessibilityEvent event) {
         currentFocus = null;
         textIndex = -1;
+        boolean announceTitles = prefs == null
+                || prefs.getBoolean(SettingsActivity.KEY_ANNOUNCE_WINDOW_TITLES, true);
         String title = null;
         for (CharSequence text : event.getText()) {
             if (text != null && text.toString().trim().length() > 0) {
@@ -126,7 +141,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             }
         }
 
-        if (title != null) {
+        if (announceTitles && title != null) {
             speak(title, true);
             return;
         }
@@ -349,8 +364,10 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
-        String role = describeRole(node);
-        String state = describeState(node);
+        boolean verbose = prefs == null
+                || prefs.getBoolean(SettingsActivity.KEY_VERBOSE_DESCRIPTIONS, true);
+        String role = verbose ? describeRole(node) : "";
+        String state = verbose ? describeState(node) : "";
         StringBuilder message = new StringBuilder(label);
         if (role.length() > 0) {
             message.append(", ").append(role);
@@ -574,36 +591,38 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private void speak(String text, boolean interrupt) {
-    if (!ttsReady || tts == null || text == null || text.trim().length() == 0) {
-        return;
-    }
+        if (!ttsReady || tts == null || text == null || text.trim().length() == 0) {
+            return;
+        }
 
-    int max = Math.min(TextToSpeech.getMaxSpeechInputLength() - 100, 3500);
-    if (text.length() <= max) {
-        tts.speak(text, interrupt ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
-                null, "masum-screen-reader");
-        return;
-    }
+        applySpeechSettings();
 
-    int start = 0;
-    boolean first = true;
-    while (start < text.length()) {
-        int end = Math.min(text.length(), start + max);
-        if (end < text.length()) {
-            int split = Math.max(text.lastIndexOf(' ', end), text.lastIndexOf('\n', end));
-            if (split > start + max / 2) {
-                end = split + 1;
+        int max = Math.min(TextToSpeech.getMaxSpeechInputLength() - 100, 3500);
+        if (text.length() <= max) {
+            tts.speak(text, interrupt ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
+                    null, "masum-screen-reader");
+            return;
+        }
+
+        int start = 0;
+        boolean first = true;
+        while (start < text.length()) {
+            int end = Math.min(text.length(), start + max);
+            if (end < text.length()) {
+                int split = Math.max(text.lastIndexOf(' ', end), text.lastIndexOf('\n', end));
+                if (split > start + max / 2) {
+                    end = split + 1;
+                }
             }
+            String chunk = text.substring(start, end).trim();
+            if (!chunk.isEmpty()) {
+                tts.speak(chunk, (interrupt && first) ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
+                        null, "masum-screen-reader-" + start);
+                first = false;
+            }
+            start = end;
         }
-        String chunk = text.substring(start, end).trim();
-        if (!chunk.isEmpty()) {
-            tts.speak(chunk, (interrupt && first) ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
-                    null, "masum-screen-reader-" + start);
-            first = false;
-        }
-        start = end;
     }
-}
 
     @Override
     public void onInterrupt() {

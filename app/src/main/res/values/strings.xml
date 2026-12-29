@@ -6,4 +6,13 @@
     <string name="welcome_message">মাসুম স্ক্রিন রিডার ১</string>
     <string name="setup_instructions">স্ক্রিন রিডার চালু করতে অ্যাক্সেসিবিলিটি সেটিংসে গিয়ে মাসুম স্ক্রিন রিডার চালু করুন।</string>
     <string name="open_accessibility_settings">অ্যাক্সেসিবিলিটি সেটিংস খুলুন</string>
+    <string name="open_settings">সেটিংস</string>
+    <string name="settings_title">স্ক্রিন রিডার সেটিংস</string>
+    <string name="speech_rate">কথার গতি</string>
+    <string name="speech_pitch">কথার পিচ</string>
+    <string name="verbose_descriptions">বিস্তারিত বর্ণনা (বাটন, চেকবক্স ও অবস্থা)</string>
+    <string name="announce_window_titles">নতুন স্ক্রিনের শিরোনাম পড়ুন</string>
+    <string name="save_settings">সংরক্ষণ করুন</string>
+    <string name="reset_settings">ডিফল্টে ফিরুন</string>
+    <string name="settings_saved">সেটিংস সংরক্ষিত হয়েছে</string>
 </resources>

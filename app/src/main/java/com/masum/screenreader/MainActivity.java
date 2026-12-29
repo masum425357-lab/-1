@@ -14,5 +14,8 @@ public class MainActivity extends Activity {
 
         Button openSettings = findViewById(R.id.open_accessibility_settings);
         openSettings.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+
+        Button readerSettings = findViewById(R.id.open_reader_settings);
+        readerSettings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
     }
 }
