@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="লেখা সম্পাদনা"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="লেখা সম্পাদনা করে প্রয়োগ করুন। মেসেজ নিজে থেকে পাঠানো হবে না।"
+            android:textSize="16sp" />
+
+        <EditText
+            android:id="@+id/editor_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="top|start"
+            android:inputType="textMultiLine"
+            android:minHeight="180dp"
+            android:textSize="20sp" />
+
+        <Button
+            android:id="@+id/read_all"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="পুরো লেখা শোনো" />
+
+        <Button
+            android:id="@+id/previous_character"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="আগের অক্ষর" />
+
+        <Button
+            android:id="@+id/next_character"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="পরের অক্ষর" />
+
+        <Button
+            android:id="@+id/previous_word"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="আগের শব্দ" />
+
+        <Button
+            android:id="@+id/next_word"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="পরের শব্দ" />
+
+        <Button
+            android:id="@+id/select_all"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="সব লেখা নির্বাচন" />
+
+        <Button
+            android:id="@+id/copy_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="কপি" />
+
+        <Button
+            android:id="@+id/cut_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="কাট" />
+
+        <Button
+            android:id="@+id/paste_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="পেস্ট" />
+
+        <Button
+            android:id="@+id/apply_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="প্রয়োগ করুন" />
+
+        <Button
+            android:id="@+id/cancel_edit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="বাতিল" />
+
+    </LinearLayout>
+</ScrollView>

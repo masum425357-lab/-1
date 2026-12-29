@@ -17,6 +17,10 @@
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />
+        <activity
+            android:name=".TextEditorActivity"
+            android:exported="false"
+            android:label="লেখা সম্পাদনা" />
         <service
             android:name=".MasumAccessibilityService"
             android:exported="true"
