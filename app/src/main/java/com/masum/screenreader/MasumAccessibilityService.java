@@ -152,10 +152,6 @@ public class MasumAccessibilityService extends AccessibilityService {
                 return activateFocused();
             case AccessibilityService.GESTURE_DOUBLE_TAP_AND_HOLD:
                 return readFromTop();
-            case AccessibilityService.GESTURE_2_FINGER_SWIPE_LEFT:
-                return navigateText(true, false);
-            case AccessibilityService.GESTURE_2_FINGER_SWIPE_RIGHT:
-                return navigateText(false, false);
             case AccessibilityService.GESTURE_2_FINGER_SWIPE_UP:
                 return navigateText(true, true);
             case AccessibilityService.GESTURE_2_FINGER_SWIPE_DOWN:
@@ -255,7 +251,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             return false;
         }
 
-        List<String> units = sentenceMode ? splitSentences(text) : splitWords(text);
+        List<String> units = splitSentences(text);
         if (units.isEmpty()) {
             speak("এই উপাদানে পড়ার মতো লেখা নেই", true);
             return false;
@@ -270,16 +266,6 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         speak(units.get(textIndex), true);
         return true;
-    }
-
-    private List<String> splitWords(String text) {
-        List<String> words = new ArrayList<>();
-        for (String word : text.split("\\s+")) {
-            if (!word.trim().isEmpty()) {
-                words.add(word.trim());
-            }
-        }
-        return words;
     }
 
     private List<String> splitSentences(String text) {
