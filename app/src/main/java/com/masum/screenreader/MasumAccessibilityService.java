@@ -2,12 +2,15 @@ package com.masum.screenreader;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityGestureEvent;
+import android.accessibilityservice.GestureDescription;
 import android.content.SharedPreferences;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.text.TextUtils;
 import android.view.accessibility.AccessibilityEvent;
@@ -182,6 +185,10 @@ public class MasumAccessibilityService extends AccessibilityService {
             return false;
         }
 
+        if (isYouTubePackage(root)) {
+            return swipeForYouTube(forward);
+        }
+
         AccessibilityNodeInfo node = currentFocus != null ? currentFocus : root;
         while (node != null && !node.isScrollable()) {
             node = node.getParent();
@@ -199,6 +206,30 @@ public class MasumAccessibilityService extends AccessibilityService {
             speak(forward ? "শেষ পর্যন্ত পৌঁছেছে" : "শুরুতে পৌঁছেছে", true);
         }
         return moved;
+    }
+
+    private boolean isYouTubePackage(AccessibilityNodeInfo root) {
+        CharSequence packageName = root.getPackageName();
+        return packageName != null
+                && packageName.toString().toLowerCase(Locale.US).contains("youtube");
+    }
+
+    private boolean swipeForYouTube(boolean forward) {
+        int width = getResources().getDisplayMetrics().widthPixels;
+        int height = getResources().getDisplayMetrics().heightPixels;
+        float x = width / 2f;
+        float startY = forward ? height * 0.78f : height * 0.22f;
+        float endY = forward ? height * 0.22f : height * 0.78f;
+
+        Path path = new Path();
+        path.moveTo(x, startY);
+        path.lineTo(x, endY);
+
+        GestureDescription gesture = new GestureDescription.Builder()
+                .addStroke(new GestureDescription.StrokeDescription(
+                        path, SystemClock.uptimeMillis(), 280))
+                .build();
+        return dispatchGesture(gesture, null, null);
     }
 
     private boolean readFromTop() {
