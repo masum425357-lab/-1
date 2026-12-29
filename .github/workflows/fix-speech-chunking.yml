@@ -1,0 +1,61 @@
+name: Fix speech chunking
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-speech-chunking.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace speak method
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
+          source = path.read_text()
+          signature = '    private void speak(String text, boolean interrupt) {'
+          start = source.index(signature)
+          end = source.index('\n    }\n', start) + len('\n    }\n')
+          new_method = '''    private void speak(String text, boolean interrupt) {
+              if (!ttsReady || tts == null || text == null || text.trim().length() == 0) {
+                  return;
+              }
+
+              int max = Math.min(TextToSpeech.getMaxSpeechInputLength() - 100, 3500);
+              if (text.length() <= max) {
+                  tts.speak(text, interrupt ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
+                          null, "masum-screen-reader");
+                  return;
+              }
+
+              int start = 0;
+              boolean first = true;
+              while (start < text.length()) {
+                  int end = Math.min(text.length(), start + max);
+                  if (end < text.length()) {
+                      int split = Math.max(text.lastIndexOf(' ', end), text.lastIndexOf('\\n', end));
+                      if (split > start + max / 2) {
+                          end = split + 1;
+                      }
+                  }
+                  String chunk = text.substring(start, end).trim();
+                  if (!chunk.isEmpty()) {
+                      tts.speak(chunk, (interrupt && first) ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
+                              null, "masum-screen-reader-" + start);
+                      first = false;
+                  }
+                  start = end;
+              }
+          }
+          '''
+          path.write_text(source[:start] + new_method + source[end:])
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
+          git diff --cached --quiet || git commit -m "Split long focused messages into TTS-sized chunks"
+          git push
