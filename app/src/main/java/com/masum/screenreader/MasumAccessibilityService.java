@@ -30,6 +30,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     private String lastSpoken = "";
     private long lastSpokenAt;
     private AccessibilityNodeInfo currentFocus;
+    private int textIndex = -1;
 
     @Override
     protected void onServiceConnected() {
@@ -80,7 +81,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             AccessibilityNodeInfo focused = findAccessibilityFocus(getRootInActiveWindow());
             if (focused != null) {
-                currentFocus = focused;
+                setFocus(focused);
                 announce(focused);
             }
             return;
@@ -106,12 +107,13 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
-        currentFocus = node;
+        setFocus(node);
         announce(node);
     }
 
     private void announceWindow(AccessibilityEvent event) {
         currentFocus = null;
+        textIndex = -1;
         String title = null;
         for (CharSequence text : event.getText()) {
             if (text != null && text.toString().trim().length() > 0) {
@@ -146,6 +148,14 @@ public class MasumAccessibilityService extends AccessibilityService {
                 return activateFocused();
             case AccessibilityService.GESTURE_DOUBLE_TAP_AND_HOLD:
                 return readFromTop();
+            case AccessibilityService.GESTURE_2_FINGER_SWIPE_LEFT:
+                return navigateText(true, false);
+            case AccessibilityService.GESTURE_2_FINGER_SWIPE_RIGHT:
+                return navigateText(false, false);
+            case AccessibilityService.GESTURE_2_FINGER_SWIPE_UP:
+                return navigateText(true, true);
+            case AccessibilityService.GESTURE_2_FINGER_SWIPE_DOWN:
+                return navigateText(false, true);
             default:
                 return super.onGesture(gestureEvent);
         }
@@ -190,7 +200,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         AccessibilityNodeInfo first = nodes.get(0);
-        currentFocus = first;
+        setFocus(first);
         first.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
         speak("উপর থেকে পড়া শুরু", true);
         announce(first);
@@ -223,10 +233,59 @@ public class MasumAccessibilityService extends AccessibilityService {
                 : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
 
         AccessibilityNodeInfo target = nodes.get(targetIndex);
-        currentFocus = target;
+        setFocus(target);
         target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
         announce(target);
         return true;
+    }
+
+    private boolean navigateText(boolean forward, boolean sentenceMode) {
+        if (currentFocus == null) {
+            speak("আগে কোনো লেখা নির্বাচন করুন", true);
+            return false;
+        }
+
+        String text = nodeLabel(currentFocus);
+        if (text == null) {
+            speak("এই উপাদানে পড়ার মতো লেখা নেই", true);
+            return false;
+        }
+
+        List<String> units = sentenceMode ? splitSentences(text) : splitWords(text);
+        if (units.isEmpty()) {
+            speak("এই উপাদানে পড়ার মতো লেখা নেই", true);
+            return false;
+        }
+
+        if (textIndex < 0 || textIndex >= units.size()) {
+            textIndex = forward ? 0 : units.size() - 1;
+        } else {
+            textIndex = Math.max(0, Math.min(units.size() - 1,
+                    textIndex + (forward ? 1 : -1)));
+        }
+
+        speak(units.get(textIndex), true);
+        return true;
+    }
+
+    private List<String> splitWords(String text) {
+        List<String> words = new ArrayList<>();
+        for (String word : text.split("\\s+")) {
+            if (!word.trim().isEmpty()) {
+                words.add(word.trim());
+            }
+        }
+        return words;
+    }
+
+    private List<String> splitSentences(String text) {
+        List<String> sentences = new ArrayList<>();
+        for (String sentence : text.split("(?<=[।.!?])\\s+")) {
+            if (!sentence.trim().isEmpty()) {
+                sentences.add(sentence.trim());
+            }
+        }
+        return sentences;
     }
 
     private boolean activateFocused() {
@@ -245,6 +304,11 @@ public class MasumAccessibilityService extends AccessibilityService {
             speak("এটি চালু করা যায়নি", true);
         }
         return clicked;
+    }
+
+    private void setFocus(AccessibilityNodeInfo node) {
+        currentFocus = node;
+        textIndex = -1;
     }
 
     private void announce(AccessibilityNodeInfo node) {
