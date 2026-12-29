@@ -20,6 +20,10 @@ public class MasumAccessibilityService extends AccessibilityService {
     private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;
     private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;
     private static final int MAX_NODES = 500;
+    private static final int MAX_GROUP_DEPTH = 6;
+    private static final int MAX_GROUP_ITEMS = 20;
+    private static final int MAX_GROUP_CHARS = 1200;
+    private static final int MAX_GROUP_ANCESTORS = 4;
 
     private final Handler safetyHandler = new Handler(Looper.getMainLooper());
     private final Runnable safetyWarning = () -> speak("দশ সেকেন্ড পর স্ক্রিন রিডার বন্ধ হবে", true);
@@ -82,7 +86,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             AccessibilityNodeInfo focused = findAccessibilityFocus(getRootInActiveWindow());
             if (focused != null) {
                 setFocus(focused);
-                announce(focused);
+                announceItem(focused);
             }
             return;
         }
@@ -103,12 +107,12 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && currentFocus == null) {
-            announce(node);
+            announceItem(node);
             return;
         }
 
         setFocus(node);
-        announce(node);
+        announceItem(node);
     }
 
     private void announceWindow(AccessibilityEvent event) {
@@ -129,7 +133,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root != null) {
-            announce(root);
+            announceDirect(root);
         }
     }
 
@@ -203,7 +207,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         setFocus(first);
         first.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
         speak("উপর থেকে পড়া শুরু", true);
-        announce(first);
+        announceItem(first);
         return true;
     }
 
@@ -235,7 +239,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         AccessibilityNodeInfo target = nodes.get(targetIndex);
         setFocus(target);
         target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
-        announce(target);
+        announceItem(target);
         return true;
     }
 
@@ -245,7 +249,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             return false;
         }
 
-        String text = nodeLabel(currentFocus);
+        String text = itemLabel(resolveAnnouncementNode(currentFocus));
         if (text == null) {
             speak("এই উপাদানে পড়ার মতো লেখা নেই", true);
             return false;
@@ -311,9 +315,51 @@ public class MasumAccessibilityService extends AccessibilityService {
         textIndex = -1;
     }
 
-    private void announce(AccessibilityNodeInfo node) {
-        String label = nodeLabel(node);
-        if (label == null) {
+    private AccessibilityNodeInfo resolveAnnouncementNode(AccessibilityNodeInfo source) {
+        if (source == null) {
+            return null;
+        }
+
+        AccessibilityNodeInfo best = source;
+        AccessibilityNodeInfo candidate = source;
+        int screenHeight = getResources().getDisplayMetrics().heightPixels;
+
+        for (int level = 0; level < MAX_GROUP_ANCESTORS; level++) {
+            AccessibilityNodeInfo parent = candidate.getParent();
+            if (parent == null || parent.isScrollable()) {
+                break;
+            }
+
+            Rect bounds = new Rect();
+            parent.getBoundsInScreen(bounds);
+            if (bounds.height() <= 0 || bounds.height() > screenHeight * 0.5f) {
+                break;
+            }
+
+            boolean canGroup = parent.isClickable() || parent.isFocusable();
+            if (canGroup && countDescendantLabels(parent) >= 2) {
+                best = parent;
+            }
+            candidate = parent;
+        }
+
+        return best;
+    }
+
+    private void announceItem(AccessibilityNodeInfo source) {
+        AccessibilityNodeInfo item = resolveAnnouncementNode(source);
+        if (item == null) {
+            return;
+        }
+        announceLabel(item, itemLabel(item));
+    }
+
+    private void announceDirect(AccessibilityNodeInfo node) {
+        announceLabel(node, nodeOwnLabel(node));
+    }
+
+    private void announceLabel(AccessibilityNodeInfo node, String label) {
+        if (node == null || label == null) {
             return;
         }
 
@@ -343,7 +389,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
-        boolean hasLabel = nodeLabel(node) != null;
+        boolean hasLabel = nodeOwnLabel(node) != null;
         if (hasLabel || node.isFocusable() || node.isClickable() || node.isEditable()) {
             boolean duplicate = false;
             for (AccessibilityNodeInfo existing : nodes) {
@@ -399,17 +445,74 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         return TextUtils.equals(first.getViewIdResourceName(), second.getViewIdResourceName())
                 && firstBounds.equals(secondBounds)
-                && TextUtils.equals(nodeLabel(first), nodeLabel(second));
+                && TextUtils.equals(nodeOwnLabel(first), nodeOwnLabel(second));
     }
 
-    private String nodeLabel(AccessibilityNodeInfo node) {
+    private String itemLabel(AccessibilityNodeInfo node) {
         if (node == null) {
             return null;
         }
         if (node.isPassword()) {
             return "পাসওয়ার্ড";
         }
+
+        List<String> parts = new ArrayList<>();
+        String ownLabel = nodeOwnLabel(node);
+        if (ownLabel != null && !ownLabel.isEmpty()) {
+            parts.add(ownLabel);
+        }
+        collectDescendantLabels(node, parts, 0);
+        if (parts.isEmpty()) {
+            return null;
+        }
+
+        StringBuilder grouped = new StringBuilder();
+        for (String part : parts) {
+            if (grouped.length() > 0) {
+                grouped.append(". ");
+            }
+            if (grouped.length() + part.length() > MAX_GROUP_CHARS) {
+                break;
+            }
+            grouped.append(part);
+        }
+        return grouped.length() > 0 ? grouped.toString() : null;
+    }
+
+    private String nodeOwnLabel(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return null;
+        }
         return firstNonEmpty(node.getContentDescription(), node.getText(), node.getHintText());
+    }
+
+    private void collectDescendantLabels(AccessibilityNodeInfo node, List<String> labels, int depth) {
+        if (node == null || depth > MAX_GROUP_DEPTH || labels.size() >= MAX_GROUP_ITEMS) {
+            return;
+        }
+
+        for (int i = 0; i < node.getChildCount() && labels.size() < MAX_GROUP_ITEMS; i++) {
+            AccessibilityNodeInfo child = node.getChild(i);
+            if (child == null || !child.isVisibleToUser()) {
+                continue;
+            }
+
+            String label = firstNonEmpty(child.getContentDescription(), child.getText(), child.getHintText());
+            if (label != null) {
+                label = label.trim();
+                if (!label.isEmpty() && !labels.contains(label)) {
+                    labels.add(label);
+                }
+            }
+
+            collectDescendantLabels(child, labels, depth + 1);
+        }
+    }
+
+    private int countDescendantLabels(AccessibilityNodeInfo node) {
+        List<String> labels = new ArrayList<>();
+        collectDescendantLabels(node, labels, 0);
+        return labels.size();
     }
 
     private String describeRole(AccessibilityNodeInfo node) {
