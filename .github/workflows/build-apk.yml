@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths-ignore:
       - 'build-status.md'
+      - 'build-diagnostics.md'
   workflow_dispatch:
 
 permissions:
@@ -46,77 +47,10 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}" || true
           git push origin "HEAD:${GITHUB_REF_NAME}" || true
 
-      - name: Apply touch speech fix
+      - name: Set app version from run number
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
-          s = p.read_text()
-
-          if 'setTouchExplorationEnabled(true);\n\n        tts = new TextToSpeech' not in s:
-              s = s.replace(
-                  'super.onServiceConnected();\n',
-                  'super.onServiceConnected();\n        setTouchExplorationEnabled(true);\n',
-                  1,
-              )
-
-          start_marker = '    private AccessibilityNodeInfo resolveAnnouncementNode('
-          end_marker = '\n    private void announceItem('
-          start = s.find(start_marker)
-          end = s.find(end_marker, start)
-
-          new_method = '''    private AccessibilityNodeInfo resolveAnnouncementNode(AccessibilityNodeInfo source) {
-        if (source == null) {
-            return null;
-        }
-
-        if (nodeOwnLabel(source) != null) {
-            return source;
-        }
-
-        AccessibilityNodeInfo best = source;
-        AccessibilityNodeInfo candidate = source;
-        int screenHeight = getResources().getDisplayMetrics().heightPixels;
-
-        for (int level = 0; level < MAX_GROUP_ANCESTORS; level++) {
-            AccessibilityNodeInfo parent = candidate.getParent();
-            if (parent == null) {
-                break;
-            }
-
-            Rect bounds = new Rect();
-            parent.getBoundsInScreen(bounds);
-            if (bounds.height() <= 0 || bounds.height() > screenHeight * 0.5f) {
-                break;
-            }
-
-            if (nodeOwnLabel(parent) != null) {
-                return parent;
-            }
-
-            boolean canGroup = parent.isClickable() || parent.isFocusable();
-            if (canGroup && countDescendantLabels(parent) >= 2) {
-                best = parent;
-            }
-            candidate = parent;
-        }
-
-        return best;
-    }
-'''
-
-          if start != -1 and end != -1:
-              s = s[:start] + new_method + s[end:]
-
-          p.write_text(s)
-
-          g = Path('app/build.gradle.kts')
-          t = g.read_text()
-          t = t.replace('versionCode = 28', 'versionCode = 49')
-          t = t.replace('versionName = "1.0.28"', 'versionName = "1.0.49"')
-          g.write_text(t)
-          PY
+          sed -i 's/versionCode = [0-9]\+/versionCode = ${{ github.run_number }}/' app/build.gradle.kts
+          sed -i 's/versionName = "[0-9.]\+"/versionName = "1.0.${{ github.run_number }}"/' app/build.gradle.kts
 
       - name: Set up Java
         uses: actions/setup-java@v4
