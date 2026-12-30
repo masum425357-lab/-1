@@ -2,6 +2,8 @@ package com.masum.screenreader;
 
 import android.graphics.Rect;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -24,8 +26,10 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     private static final int API_30_TWO_FINGER_SWIPE_UP = 25;
     private static final int API_30_TWO_FINGER_SWIPE_DOWN = 26;
 
+    private final Handler focusHandler = new Handler(Looper.getMainLooper());
     private long lastHoverAt;
     private String lastHoverKey = "";
+    private boolean internalFocusMove;
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -45,7 +49,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             }
         }
 
-        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED && !internalFocusMove) {
             AccessibilityNodeInfo node = event.getSource();
             if (node == null || now - lastHoverAt > HOVER_FOCUS_WINDOW_MS
                     || !lastHoverKey.equals(nodeKey(node))) {
@@ -122,7 +126,10 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                 ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
                 : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
 
-        return nodes.get(next).performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+        internalFocusMove = true;
+        boolean moved = nodes.get(next).performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+        focusHandler.postDelayed(() -> internalFocusMove = false, 700L);
+        return moved;
     }
 
     private boolean clickAccessibilityFocus() {
@@ -144,9 +151,13 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         if (node == null) {
             return false;
         }
-        return node.performAction(forward
+        boolean moved = node.performAction(forward
                 ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
                 : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
+        if (moved) {
+            focusHandler.postDelayed(() -> moveAccessibilityFocus(forward), 180L);
+        }
+        return moved;
     }
 
     private void collectFocusableNodes(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> nodes) {

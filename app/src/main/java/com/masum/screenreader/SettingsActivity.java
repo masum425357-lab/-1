@@ -30,6 +30,8 @@ public class SettingsActivity extends Activity {
     public static final int READING_MODE_BUTTONS = 1;
     public static final int READING_MODE_LINKS = 2;
 
+    private static final int DEFAULT_PITCH = 118;
+
     private static final int ACTION_NEXT = 1;
     private static final int ACTION_PREVIOUS = 2;
     private static final int ACTION_SCROLL = 3;
@@ -81,7 +83,7 @@ public class SettingsActivity extends Activity {
         suspendStatus = findViewById(R.id.shortcut_suspend_status);
 
         rateSeek.setProgress(prefs.getInt(KEY_SPEECH_RATE, 95) - 50);
-        pitchSeek.setProgress(prefs.getInt(KEY_SPEECH_PITCH, 100) - 50);
+        pitchSeek.setProgress(prefs.getInt(KEY_SPEECH_PITCH, DEFAULT_PITCH) - 50);
         verboseDescriptions.setChecked(prefs.getBoolean(KEY_VERBOSE_DESCRIPTIONS, true));
         announceWindowTitles.setChecked(prefs.getBoolean(KEY_ANNOUNCE_WINDOW_TITLES, true));
 
@@ -271,7 +273,7 @@ public class SettingsActivity extends Activity {
 
     private void resetSettings() {
         rateSeek.setProgress(45);
-        pitchSeek.setProgress(50);
+        pitchSeek.setProgress(DEFAULT_PITCH - 50);
         verboseDescriptions.setChecked(true);
         announceWindowTitles.setChecked(true);
         prefs.edit()
