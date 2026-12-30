@@ -1,8 +1,8 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-30T10:21:47Z
-- latest commit: 36f9406 fix: handle Android 11+ double tap gesture (2026-12-30T16:21:32+06:00)
-- latest build run: 52729864022 (36f940684da6f3d1d5af0fa1cdcee8825307749a)
+- checked (UTC): 2026-12-30T10:38:24Z
+- latest commit: ed441de ci: track every build step and capture failure diagnostics (2026-12-30T16:38:10+06:00)
+- latest build run: 52732522319 (ed441deebed6c85f765f21f85ef601569847c67f)
 
 ## build-apk.yml state
 state: active
@@ -11,18 +11,18 @@ state: active
 job: build - in_progress/
 
 ## Check runs for latest build commit
-### watch [null]
+### build [null]
 null
 null
 
-### build [null]
+### watch [null]
 null
 null
 
 
 ## Recent Build APK runs
-2026-12-30T10:21:36Z in_progress/ 36f9406 #52729864022
+2026-12-30T10:38:15Z in_progress/ ed441de #52732522319
+2026-12-30T10:21:36Z completed/success 36f9406 #52729864022
 2026-12-30T10:17:33Z completed/success d8b24c3 #52729210968
 2026-12-30T10:15:44Z completed/failure f253de9 #52728918278
 2026-12-30T10:13:10Z completed/failure 16abc04 #52728496050
-2026-12-30T10:09:51Z completed/failure e329725 #52727949113
