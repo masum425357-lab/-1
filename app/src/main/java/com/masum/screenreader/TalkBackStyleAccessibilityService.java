@@ -1,13 +1,23 @@
 package com.masum.screenreader;
 
+import android.accessibilityservice.GestureDescription;
+import android.graphics.Path;
 import android.graphics.Rect;
+import android.media.AudioAttributes;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class TalkBackStyleAccessibilityService extends MasumAccessibilityService {
     private static final long HOVER_FOCUS_WINDOW_MS = 1200L;
@@ -24,8 +34,71 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     private static final int API_30_TWO_FINGER_SWIPE_UP = 25;
     private static final int API_30_TWO_FINGER_SWIPE_DOWN = 26;
 
+    private final Handler focusHandler = new Handler(Looper.getMainLooper());
     private long lastHoverAt;
     private String lastHoverKey = "";
+    private boolean internalFocusMove;
+
+    @Override
+    protected void onServiceConnected() {
+        super.onServiceConnected();
+        preferGoogleTts();
+    }
+
+    private void preferGoogleTts() {
+        try {
+            TextToSpeech google = new TextToSpeech(this, status -> {
+                if (status != TextToSpeech.SUCCESS) {
+                    return;
+                }
+                try {
+                    google.setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build());
+                    int result = google.setLanguage(new Locale("bn", "BD"));
+                    if (result == TextToSpeech.LANG_MISSING_DATA
+                            || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        google.setLanguage(Locale.getDefault());
+                    }
+                    selectFemaleVoice(google);
+
+                    Field ttsField = MasumAccessibilityService.class.getDeclaredField("tts");
+                    ttsField.setAccessible(true);
+                    Object oldEngine = ttsField.get(this);
+                    ttsField.set(this, google);
+
+                    Method apply = MasumAccessibilityService.class.getDeclaredMethod("applySpeechSettings");
+                    apply.setAccessible(true);
+                    apply.invoke(this);
+
+                    if (oldEngine instanceof TextToSpeech) {
+                        ((TextToSpeech) oldEngine).stop();
+                    }
+                } catch (Exception ignored) {
+                }
+            }, "com.google.android.tts");
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void selectFemaleVoice(TextToSpeech engine) {
+        try {
+            for (Voice voice : engine.getVoices()) {
+                Locale locale = voice.getLocale();
+                String name = voice.getName() == null
+                        ? ""
+                        : voice.getName().toLowerCase(Locale.US);
+                if ("bn".equals(locale.getLanguage())
+                        && name.contains("female")
+                        && !voice.isNetworkConnectionRequired()) {
+                    engine.setVoice(voice);
+                    return;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -45,7 +118,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             }
         }
 
-        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED && !internalFocusMove) {
             AccessibilityNodeInfo node = event.getSource();
             if (node == null || now - lastHoverAt > HOVER_FOCUS_WINDOW_MS
                     || !lastHoverKey.equals(nodeKey(node))) {
@@ -122,7 +195,10 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                 ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
                 : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
 
-        return nodes.get(next).performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+        internalFocusMove = true;
+        boolean moved = nodes.get(next).performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+        focusHandler.postDelayed(() -> internalFocusMove = false, 700L);
+        return moved;
     }
 
     private boolean clickAccessibilityFocus() {
@@ -134,9 +210,18 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     }
 
     private boolean scrollAccessibilityFocus(boolean forward) {
-        AccessibilityNodeInfo node = findAccessibilityFocus(getRootInActiveWindow());
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) {
+            return false;
+        }
+
+        if (isYouTubePackage(root)) {
+            return swipeForYouTube(forward);
+        }
+
+        AccessibilityNodeInfo node = findAccessibilityFocus(root);
         if (node == null) {
-            node = getRootInActiveWindow();
+            node = root;
         }
         while (node != null && !node.isScrollable()) {
             node = node.getParent();
@@ -144,9 +229,37 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         if (node == null) {
             return false;
         }
-        return node.performAction(forward
+        boolean moved = node.performAction(forward
                 ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
                 : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
+        if (moved) {
+            focusHandler.postDelayed(() -> moveAccessibilityFocus(forward), 180L);
+        }
+        return moved;
+    }
+
+    private boolean isYouTubePackage(AccessibilityNodeInfo root) {
+        CharSequence packageName = root.getPackageName();
+        return packageName != null
+                && packageName.toString().toLowerCase(Locale.US).contains("youtube");
+    }
+
+    private boolean swipeForYouTube(boolean forward) {
+        int width = getResources().getDisplayMetrics().widthPixels;
+        int height = getResources().getDisplayMetrics().heightPixels;
+        float x = width / 2f;
+        float startY = forward ? height * 0.78f : height * 0.22f;
+        float endY = forward ? height * 0.22f : height * 0.78f;
+
+        Path path = new Path();
+        path.moveTo(x, startY);
+        path.lineTo(x, endY);
+
+        GestureDescription gesture = new GestureDescription.Builder()
+                .addStroke(new GestureDescription.StrokeDescription(
+                        path, SystemClock.uptimeMillis(), 280))
+                .build();
+        return dispatchGesture(gesture, null, null);
     }
 
     private void collectFocusableNodes(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> nodes) {
