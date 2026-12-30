@@ -47,8 +47,10 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
 
     private void preferGoogleTts() {
         try {
-            TextToSpeech google = new TextToSpeech(this, status -> {
-                if (status != TextToSpeech.SUCCESS) {
+            final TextToSpeech[] holder = new TextToSpeech[1];
+            holder[0] = new TextToSpeech(this, status -> {
+                TextToSpeech google = holder[0];
+                if (status != TextToSpeech.SUCCESS || google == null) {
                     return;
                 }
                 try {
