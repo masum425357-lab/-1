@@ -1,14 +1,14 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-30T23:29:43Z
-- latest commit: eaa4629 Trigger build for Google TTS fallback (2026-12-31T05:29:24+06:00)
-- latest build run: 52862271864 (eaa4629de3a6e326b3fe717070a53cdf422a0d95)
+- checked (UTC): 2026-12-30T23:59:00Z
+- latest commit: 028c1a0 ci: status -> Build completed [skip ci] (2026-12-30T23:56:51Z)
+- latest build run: 52866040833 (babe90e1391a9cccf2a30a8360f5a65e28da44b7)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
+job: build - completed/success
 
 ## Check runs for latest build commit
 ### a [skipped]
@@ -19,18 +19,18 @@ null
 null
 null
 
-### watch [null]
+### build [success]
 null
 null
 
-### build [null]
+### watch [success]
 null
 null
 
 
 ## Recent Build APK runs
-2026-12-30T23:29:30Z in_progress/ eaa4629 #52862271864
+2026-12-30T23:55:45Z completed/success babe90e #52866040833
+2026-12-30T23:33:04Z completed/success 05bedae #52862814047
+2026-12-30T23:31:07Z completed/success 7264ada #52862521887
+2026-12-30T23:29:30Z completed/success eaa4629 #52862271864
 2026-12-30T23:25:53Z completed/success a09d1b4 #52861768618
-2026-12-30T23:18:16Z completed/success 31a27e4 #52860639839
-2026-12-30T23:17:24Z completed/cancelled 2e8a482 #52860513142
-2026-12-30T23:15:33Z completed/success dc76458 #52860238560
