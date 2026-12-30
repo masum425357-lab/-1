@@ -2,7 +2,6 @@ package com.masum.screenreader;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
-import android.accessibilityservice.AccessibilityGestureEvent;
 import android.accessibilityservice.GestureDescription;
 import android.app.KeyguardManager;
 import android.content.Intent;
@@ -249,53 +248,6 @@ public class MasumAccessibilityService extends AccessibilityService {
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
         return viewId + ":" + bounds.flattenToString();
-    }
-
-    @Override
-    public boolean onGesture(AccessibilityGestureEvent gestureEvent) {
-        if (suspended) {
-            return super.onGesture(gestureEvent);
-        }
-
-        if (currentEditableNode() != null) {
-            switch (gestureEvent.getGestureId()) {
-                case AccessibilityService.GESTURE_SWIPE_LEFT:
-                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER, false);
-                case AccessibilityService.GESTURE_SWIPE_RIGHT:
-                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER, true);
-                case AccessibilityService.GESTURE_SWIPE_UP:
-                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD, false);
-                case AccessibilityService.GESTURE_SWIPE_DOWN:
-                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD, true);
-                case AccessibilityService.GESTURE_DOUBLE_TAP:
-                    return activateFocused();
-                case AccessibilityService.GESTURE_DOUBLE_TAP_AND_HOLD:
-                    return openTextEditor();
-                default:
-                    break;
-            }
-        }
-
-        switch (gestureEvent.getGestureId()) {
-            case AccessibilityService.GESTURE_SWIPE_UP:
-                return scroll(true);
-            case AccessibilityService.GESTURE_SWIPE_DOWN:
-                return scroll(false);
-            case AccessibilityService.GESTURE_SWIPE_LEFT:
-                return moveFocus(true);
-            case AccessibilityService.GESTURE_SWIPE_RIGHT:
-                return moveFocus(false);
-            case AccessibilityService.GESTURE_DOUBLE_TAP:
-                return activateFocused();
-            case AccessibilityService.GESTURE_DOUBLE_TAP_AND_HOLD:
-                return longClickFocused();
-            case AccessibilityService.GESTURE_2_FINGER_SWIPE_UP:
-                return navigateText(true, true);
-            case AccessibilityService.GESTURE_2_FINGER_SWIPE_DOWN:
-                return navigateText(false, true);
-            default:
-                return super.onGesture(gestureEvent);
-        }
     }
 
     @Override
