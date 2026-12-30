@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   actions: read
+  checks: read
 concurrency:
   group: build-watchdog
   cancel-in-progress: false
@@ -23,28 +24,25 @@ jobs:
         run: |
           set +e
           RUN_ID=$(gh run list --workflow build-apk.yml --limit 1 --json databaseId --jq '.[0].databaseId')
+          RUN_SHA=$(gh run view "$RUN_ID" --json headSha --jq '.headSha' 2>/dev/null)
           {
             echo "# Build diagnostics"
             echo ""
             echo "- checked (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "- latest commit: $(git log -1 --format='%h %s (%cI)')"
+            echo "- latest build run: $RUN_ID ($RUN_SHA)"
             echo ""
             echo "## build-apk.yml state"
             gh api repos/$GITHUB_REPOSITORY/actions/workflows/build-apk.yml --jq '"state: " + .state' 2>&1
             echo ""
-            echo "## Recent Build APK runs"
-            gh run list --workflow build-apk.yml --limit 5 --json databaseId,status,conclusion,headSha,createdAt --jq '.[] | "\(.createdAt) \(.status)/\(.conclusion) \(.headSha[0:7]) #\(.databaseId)"' 2>&1
-            echo ""
-            echo "## Latest run jobs"
+            echo "## Latest build run jobs"
             gh run view "$RUN_ID" --json jobs --jq '.jobs[] | "job: \(.name) - \(.status)/\(.conclusion)"' 2>&1
             echo ""
-            echo "## Latest run failed log (last 80 lines)"
-            echo '```text'
-            gh run view "$RUN_ID" --log-failed 2>&1 | tail -n 80
-            echo '```'
+            echo "## Check runs for latest build commit"
+            gh api "repos/$GITHUB_REPOSITORY/commits/$RUN_SHA/check-runs" --jq '.check_runs[] | "### \(.name) [\(.conclusion)]\n\(.output.title)\n\(.output.summary)\n"' 2>&1
             echo ""
-            echo "## Actions permissions"
-            gh api repos/$GITHUB_REPOSITORY/actions/permissions 2>&1
+            echo "## Recent Build APK runs"
+            gh run list --workflow build-apk.yml --limit 5 --json databaseId,status,conclusion,headSha,createdAt --jq '.[] | "\(.createdAt) \(.status)/\(.conclusion) \(.headSha[0:7]) #\(.databaseId)"' 2>&1
           } > build-diagnostics.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
