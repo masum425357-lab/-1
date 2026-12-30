@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | State | running |
-| Current step | Setting up Gradle 9.3.1 |
+| Current step | Verifying Android SDK 36 |
 | Commit | `bd6a01bf0ea0b5a694fcfb2f4148c2d56e2c0603` |
 | Ref | `main` |
-| Updated (UTC) | 2026-12-30T22:56:43Z |
+| Updated (UTC) | 2026-12-30T22:56:52Z |
 | Run | https://github.com/masum425357-lab/-1/actions/runs/52857373879 |
 
 ## What is happening
-Now running: **Setting up Gradle 9.3.1**
+Now running: **Verifying Android SDK 36**
