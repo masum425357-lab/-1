@@ -1,6 +1,7 @@
 package com.masum.screenreader;
 
 import android.accessibilityservice.GestureDescription;
+import android.content.SharedPreferences;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.media.AudioAttributes;
@@ -22,6 +23,7 @@ import java.util.Locale;
 public class TalkBackStyleAccessibilityService extends MasumAccessibilityService {
     private static final long HOVER_FOCUS_WINDOW_MS = 1200L;
     private static final int MAX_LEGACY_NODES = 500;
+    private static final int DEFAULT_SPEECH_RATE = 115;
 
     private static final int LEGACY_SWIPE_UP = 1;
     private static final int LEGACY_SWIPE_DOWN = 2;
@@ -42,11 +44,43 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     private String lastSayKey = "";
     private long lastSayAt;
     private String lastFocusedKey = "";
+    private String lastSpokenBase = "";
+    private long lastSpokenBaseAt;
+    private SharedPreferences prefs;
+    private final SharedPreferences.OnSharedPreferenceChangeListener speechPrefListener =
+            (sharedPreferences, key) -> {
+                if (SettingsActivity.KEY_SPEECH_RATE.equals(key)
+                        || SettingsActivity.KEY_SPEECH_PITCH.equals(key)) {
+                    refreshSpeechSettings();
+                }
+            };
 
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+        prefs = getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE);
+        if (!prefs.contains(SettingsActivity.KEY_SPEECH_RATE)) {
+            prefs.edit().putInt(SettingsActivity.KEY_SPEECH_RATE, DEFAULT_SPEECH_RATE).apply();
+        }
+        prefs.registerOnSharedPreferenceChangeListener(speechPrefListener);
         preferGoogleTts();
+    }
+
+    @Override
+    public void onDestroy() {
+        if (prefs != null) {
+            prefs.unregisterOnSharedPreferenceChangeListener(speechPrefListener);
+        }
+        super.onDestroy();
+    }
+
+    private void refreshSpeechSettings() {
+        try {
+            Method apply = MasumAccessibilityService.class.getDeclaredMethod("applySpeechSettings");
+            apply.setAccessible(true);
+            apply.invoke(this);
+        } catch (Exception ignored) {
+        }
     }
 
     private void preferGoogleTts() {
@@ -176,7 +210,9 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             if (node != null) {
                 lastHoverKey = nodeKey(node);
                 lastFocusedKey = lastHoverKey;
+                internalFocusMove = true;
                 node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+                focusHandler.postDelayed(() -> internalFocusMove = false, 700L);
                 sayNode(node);
             }
             return;
@@ -184,6 +220,9 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
 
         if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
                 || type == AccessibilityEvent.TYPE_VIEW_FOCUSED) {
+            if (internalFocusMove) {
+                return;
+            }
             AccessibilityNodeInfo node = event.getSource();
             if (node != null && node.isVisibleToUser()) {
                 lastFocusedKey = nodeKey(node);
@@ -394,16 +433,61 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         if (label == null || label.trim().isEmpty()) {
             label = fallbackRole(node);
         }
+        label = label.trim();
+
+        String state = describeState(node);
+        if (state.length() > 0 && !hasStateSuffix(label)) {
+            label = label + ", " + state;
+        }
+
+        long now = SystemClock.uptimeMillis();
+        String base = normalizeForRepeat(label);
+        if (base.equals(lastSpokenBase) && now - lastSpokenBaseAt < 1000L) {
+            return;
+        }
 
         String key = nodeKey(node) + ":" + label;
-        long now = SystemClock.uptimeMillis();
         if (key.equals(lastSayKey) && now - lastSayAt < 1200L) {
             return;
         }
+
+        lastSpokenBase = base;
+        lastSpokenBaseAt = now;
         lastSayKey = key;
         lastSayAt = now;
 
         speakLabel(label);
+    }
+
+    private String describeState(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return "";
+        }
+
+        boolean toggle = node.isCheckable();
+        CharSequence className = node.getClassName();
+        if (className != null) {
+            String name = className.toString();
+            if (name.contains("Switch") || name.contains("ToggleButton")) {
+                toggle = true;
+            }
+        }
+
+        if (toggle) {
+            return node.isChecked() ? "চালু" : "বন্ধ";
+        }
+        return "";
+    }
+
+    private boolean hasStateSuffix(String label) {
+        return label.matches("(?i).*(off|on|বন্ধ|চালু)\\s*$");
+    }
+
+    private String normalizeForRepeat(String label) {
+        return label.toLowerCase(Locale.US)
+                .replaceAll("(?i)(,\\s*)?(off|on|বন্ধ|চালু)\\s*$", "")
+                .replaceAll("\\s+", " ")
+                .trim();
     }
 
     private String resolveSpokenLabel(AccessibilityNodeInfo node, int depth) {
