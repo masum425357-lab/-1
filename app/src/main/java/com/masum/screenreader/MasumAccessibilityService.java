@@ -154,6 +154,11 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
+        if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+                && !sameNode(node, currentFocus)) {
+            return;
+        }
+
         setFocus(node);
         announceItem(node);
     }
