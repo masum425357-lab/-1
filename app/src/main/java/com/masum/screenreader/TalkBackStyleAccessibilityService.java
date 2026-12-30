@@ -88,17 +88,59 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
 
     private void selectFemaleVoice(TextToSpeech engine) {
         try {
-            for (Voice voice : engine.getVoices()) {
+            java.util.Set<Voice> voices = engine.getVoices();
+            if (voices == null) {
+                return;
+            }
+
+            Voice offlineFemale = null;
+            Voice onlineFemale = null;
+            Voice neutralBengali = null;
+            Voice anyBengali = null;
+
+            for (Voice voice : voices) {
                 Locale locale = voice.getLocale();
+                if (locale == null || !"bn".equals(locale.getLanguage())) {
+                    continue;
+                }
+
                 String name = voice.getName() == null
                         ? ""
                         : voice.getName().toLowerCase(Locale.US);
-                if ("bn".equals(locale.getLanguage())
-                        && name.contains("female")
-                        && !voice.isNetworkConnectionRequired()) {
-                    engine.setVoice(voice);
-                    return;
+                boolean offline = !voice.isNetworkConnectionRequired();
+                boolean female = name.contains("female")
+                        || name.contains("nabanita")
+                        || name.contains("woman");
+                boolean male = !female
+                        && (name.contains("male") || name.contains("#male") || name.contains("man"));
+
+                if (anyBengali == null) {
+                    anyBengali = voice;
                 }
+                if (female && offline && offlineFemale == null) {
+                    offlineFemale = voice;
+                }
+                if (female && onlineFemale == null) {
+                    onlineFemale = voice;
+                }
+                if (!male && !female && offline && neutralBengali == null) {
+                    neutralBengali = voice;
+                }
+            }
+
+            Voice chosen = null;
+            if (offlineFemale != null) {
+                chosen = offlineFemale;
+            } else if (onlineFemale != null) {
+                chosen = onlineFemale;
+            } else if (neutralBengali != null) {
+                chosen = neutralBengali;
+            } else {
+                chosen = anyBengali;
+            }
+
+            if (chosen != null) {
+                engine.setVoice(chosen);
             }
         } catch (Exception ignored) {
         }
