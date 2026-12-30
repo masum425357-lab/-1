@@ -52,22 +52,22 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
 
     @Override
     public boolean onGesture(int gestureId) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            switch (gestureId) {
-                case LEGACY_SWIPE_RIGHT:
-                    return moveAccessibilityFocus(true);
-                case LEGACY_SWIPE_LEFT:
-                    return moveAccessibilityFocus(false);
-                case LEGACY_DOUBLE_TAP:
-                    return clickAccessibilityFocus();
-                case LEGACY_SWIPE_DOWN:
-                    return scrollAccessibilityFocus(true);
-                case LEGACY_SWIPE_UP:
-                    return scrollAccessibilityFocus(false);
-                default:
-                    break;
-            }
+        switch (gestureId) {
+            case LEGACY_SWIPE_RIGHT:
+                return moveAccessibilityFocus(true);
+            case LEGACY_SWIPE_LEFT:
+                return moveAccessibilityFocus(false);
+            case LEGACY_DOUBLE_TAP:
+                return clickAccessibilityFocus();
+            case LEGACY_SWIPE_DOWN:
+                return scrollAccessibilityFocus(true);
+            case LEGACY_SWIPE_UP:
+                return scrollAccessibilityFocus(false);
+            default:
+                break;
+        }
 
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             if (gestureId == API_30_DOUBLE_TAP
                     || gestureId == API_30_DOUBLE_TAP_AND_HOLD
                     || gestureId == API_30_TWO_FINGER_SWIPE_UP
