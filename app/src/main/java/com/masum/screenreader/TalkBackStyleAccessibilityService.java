@@ -38,6 +38,8 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     private long lastHoverAt;
     private String lastHoverKey = "";
     private boolean internalFocusMove;
+    private String lastSayKey = "";
+    private long lastSayAt;
 
     @Override
     protected void onServiceConnected() {
@@ -117,26 +119,13 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             if (node != null) {
                 lastHoverKey = nodeKey(node);
                 node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+                sayNode(node);
             }
+            return;
         }
 
-        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED && !internalFocusMove) {
-            AccessibilityNodeInfo node = event.getSource();
-            if (node == null || now - lastHoverAt > HOVER_FOCUS_WINDOW_MS
-                    || !lastHoverKey.equals(nodeKey(node))) {
-                return;
-            }
-        }
-
-        if (type == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED) {
-            AccessibilityNodeInfo source = event.getSource();
-            AccessibilityNodeInfo root = getRootInActiveWindow();
-            AccessibilityNodeInfo input = root == null
-                    ? null
-                    : root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
-            if (source == null || input == null || !sameNode(source, input)) {
-                return;
-            }
+        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+            return;
         }
 
         super.onAccessibilityEvent(event);
@@ -193,13 +182,20 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             }
         }
 
-        int next = forward
-                ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
-                : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
+        int next;
+        if (current < 0) {
+            next = forward ? 0 : nodes.size() - 1;
+        } else if (forward) {
+            next = Math.min(current + 1, nodes.size() - 1);
+        } else {
+            next = Math.max(current - 1, 0);
+        }
 
+        AccessibilityNodeInfo target = nodes.get(next);
         internalFocusMove = true;
-        boolean moved = nodes.get(next).performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+        boolean moved = target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
         focusHandler.postDelayed(() -> internalFocusMove = false, 700L);
+        sayNode(target);
         return moved;
     }
 
@@ -235,9 +231,83 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                 ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
                 : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
         if (moved) {
-            focusHandler.postDelayed(() -> moveAccessibilityFocus(forward), 180L);
+            focusHandler.postDelayed(this::announceCurrentItem, 250L);
         }
         return moved;
+    }
+
+    private void announceCurrentItem() {
+        AccessibilityNodeInfo focused = findAccessibilityFocus(getRootInActiveWindow());
+        if (focused == null) {
+            return;
+        }
+        sayNode(focused);
+    }
+
+    private void sayNode(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return;
+        }
+        String label = ownLabel(node);
+        if (label == null || label.length() == 0) {
+            return;
+        }
+
+        String key = nodeKey(node) + ":" + label;
+        long now = SystemClock.uptimeMillis();
+        if (key.equals(lastSayKey) && now - lastSayAt < 1500L) {
+            return;
+        }
+        lastSayKey = key;
+        lastSayAt = now;
+
+        speakLabel(label);
+    }
+
+    private String ownLabel(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return null;
+        }
+        try {
+            Method method = MasumAccessibilityService.class.getDeclaredMethod(
+                    "nodeOwnLabel", AccessibilityNodeInfo.class);
+            method.setAccessible(true);
+            Object result = method.invoke(this, node);
+            if (result instanceof CharSequence) {
+                String text = result.toString().trim();
+                if (text.length() > 0) {
+                    return text;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+
+        CharSequence description = node.getContentDescription();
+        if (description != null && description.toString().trim().length() > 0) {
+            return description.toString().trim();
+        }
+        CharSequence text = node.getText();
+        if (text != null && text.toString().trim().length() > 0) {
+            return text.toString().trim();
+        }
+        return null;
+    }
+
+    private void speakLabel(String text) {
+        if (text == null || text.trim().length() == 0) {
+            return;
+        }
+        try {
+            Field field = MasumAccessibilityService.class.getDeclaredField("tts");
+            field.setAccessible(true);
+            Object engine = field.get(this);
+            if (engine instanceof TextToSpeech) {
+                TextToSpeech tts = (TextToSpeech) engine;
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null,
+                        "masum-" + SystemClock.uptimeMillis());
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private boolean isYouTubePackage(AccessibilityNodeInfo root) {
