@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | State | running |
-| Current step | Building APK |
-| Commit | `36f940684da6f3d1d5af0fa1cdcee8825307749a` |
+| Current step | Initializing build |
+| Commit | `7df851ab2326984807670e339a39749af4fee033` |
 | Ref | `main` |
-| Started (UTC) | 2026-12-30T10:21:48Z |
-| Run | https://github.com/masum425357-lab/-1/actions/runs/52729864022 |
+| Updated (UTC) | 2026-12-30T10:52:27Z |
+| Run | https://github.com/masum425357-lab/-1/actions/runs/52734746010 |
 
 ## What is happening
-The APK build is running. This file will update automatically.
+Now running: **Initializing build**
