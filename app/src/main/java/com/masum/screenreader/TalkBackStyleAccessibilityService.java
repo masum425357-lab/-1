@@ -22,6 +22,7 @@ import java.util.Locale;
 
 public class TalkBackStyleAccessibilityService extends MasumAccessibilityService {
     private static final long HOVER_FOCUS_WINDOW_MS = 1200L;
+    private static final long SAME_ITEM_REPEAT_MS = 2200L;
     private static final int MAX_LEGACY_NODES = 500;
     private static final int DEFAULT_SPEECH_RATE = 100;
 
@@ -38,6 +39,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
 
     private final Handler focusHandler = new Handler(Looper.getMainLooper());
     private final Runnable scrollAnnounce = this::announceScrolledItem;
+    private final Runnable windowAnnounce = this::announceCurrentItem;
     private long lastHoverAt;
     private String lastHoverKey = "";
     private boolean internalFocusMove;
@@ -46,6 +48,8 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     private String lastFocusedKey = "";
     private String lastSpokenBase = "";
     private long lastSpokenBaseAt;
+    private String lastSpokenNodeKey = "";
+    private long lastSpokenNodeAt;
     private SharedPreferences prefs;
     private final SharedPreferences.OnSharedPreferenceChangeListener speechPrefListener =
             (sharedPreferences, key) -> {
@@ -144,9 +148,13 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                         ? ""
                         : voice.getName().toLowerCase(Locale.US);
                 boolean offline = !voice.isNetworkConnectionRequired();
-                boolean female = (voice.getFeatures()!=null && voice.getFeatures().contains("female")) || name.contains("female")
+                boolean female = (voice.getFeatures() != null
+                        && voice.getFeatures().contains("female"))
+                        || name.contains("female")
                         || name.contains("nabanita")
-                        || name.contains("woman");
+                        || name.contains("woman")
+                        || name.contains("bnf")
+                        || name.contains("-f-");
                 boolean male = !female
                         && (name.contains("male") || name.contains("#male") || name.contains("man"));
 
@@ -194,8 +202,9 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             lastFocusedKey = "";
             focusHandler.removeCallbacks(scrollAnnounce);
+            focusHandler.removeCallbacks(windowAnnounce);
             super.onAccessibilityEvent(event);
-            focusHandler.postDelayed(this::announceCurrentItem, 350L);
+            focusHandler.postDelayed(windowAnnounce, 450L);
             return;
         }
 
@@ -205,6 +214,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         }
 
         if (type == AccessibilityEvent.TYPE_VIEW_HOVER_ENTER) {
+            focusHandler.removeCallbacks(windowAnnounce);
             lastHoverAt = now;
             AccessibilityNodeInfo node = event.getSource();
             if (node != null) {
@@ -218,11 +228,11 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             return;
         }
 
-        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
-                || type == AccessibilityEvent.TYPE_VIEW_FOCUSED) {
+        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
             if (internalFocusMove) {
                 return;
             }
+            focusHandler.removeCallbacks(windowAnnounce);
             AccessibilityNodeInfo node = event.getSource();
             if (node != null && node.isVisibleToUser()) {
                 lastFocusedKey = nodeKey(node);
@@ -442,17 +452,24 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
 
         long now = SystemClock.uptimeMillis();
         String base = normalizeForRepeat(label);
-        if (base.equals(lastSpokenBase) && now - lastSpokenBaseAt < 1000L) {
+        if (base.equals(lastSpokenBase) && now - lastSpokenBaseAt < SAME_ITEM_REPEAT_MS) {
             return;
         }
 
-        String key = nodeKey(node) + ":" + label;
-        if (key.equals(lastSayKey) && now - lastSayAt < 1200L) {
+        String nodeKey = nodeKey(node);
+        if (nodeKey.equals(lastSpokenNodeKey) && now - lastSpokenNodeAt < SAME_ITEM_REPEAT_MS) {
+            return;
+        }
+
+        String key = nodeKey + ":" + label;
+        if (key.equals(lastSayKey) && now - lastSayAt < SAME_ITEM_REPEAT_MS) {
             return;
         }
 
         lastSpokenBase = base;
         lastSpokenBaseAt = now;
+        lastSpokenNodeKey = nodeKey;
+        lastSpokenNodeAt = now;
         lastSayKey = key;
         lastSayAt = now;
 
