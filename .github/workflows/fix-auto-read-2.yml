@@ -1,0 +1,53 @@
+name: Fix auto reading and touch speech
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-auto-read-2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          svc = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
+          s = svc.read_text()
+
+          needle = 'if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && currentFocus == null) {'
+          guard = ('!sameNode(node, currentFocus)')
+          if guard not in s and needle in s:
+              close = s.find('}', s.find(needle))
+              add = ('\n\n        if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED\n'
+                     '                && !sameNode(node, currentFocus)) {\n'
+                     '            return;\n        }')
+              s = s[:close + 1] + add + s[close + 1:]
+              svc.write_text(s)
+
+          assert guard in svc.read_text(), 'service patch failed'
+
+          xml = Path('app/src/main/res/xml/accessibility_service_config.xml')
+          x = xml.read_text()
+          x = x.replace('typeViewHoverEnter|typeViewAccessibilityFocused|', 'typeViewHoverEnter|')
+          xml.write_text(x)
+          assert 'typeViewAccessibilityFocused' not in xml.read_text(), 'config patch failed'
+
+          g = Path('app/build.gradle.kts')
+          t = g.read_text()
+          t = t.replace('versionCode = 28', 'versionCode = 30')
+          t = t.replace('versionName = "1.0.28"', 'versionName = "1.0.30"')
+          g.write_text(t)
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java app/src/main/res/xml/accessibility_service_config.xml app/build.gradle.kts
+          if git diff --cached --quiet; then echo 'nothing to commit'; exit 0; fi
+          git commit -m 'fix: stop unsolicited announcements and keep touch speech'
+          git push
