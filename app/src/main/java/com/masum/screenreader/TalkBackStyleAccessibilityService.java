@@ -76,6 +76,8 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                 return moveAccessibilityFocus(false);
             case LEGACY_DOUBLE_TAP:
                 return clickAccessibilityFocus();
+            case API_30_DOUBLE_TAP:
+                return clickAccessibilityFocus();
             case LEGACY_SWIPE_DOWN:
                 return scrollAccessibilityFocus(true);
             case LEGACY_SWIPE_UP:
