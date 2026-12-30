@@ -1,5 +1,6 @@
 package com.masum.screenreader;
 
+import android.graphics.Rect;
 import android.os.Build;
 import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
@@ -24,6 +25,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     private static final int API_30_TWO_FINGER_SWIPE_DOWN = 26;
 
     private long lastHoverAt;
+    private String lastHoverKey = "";
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -38,13 +40,28 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             lastHoverAt = now;
             AccessibilityNodeInfo node = event.getSource();
             if (node != null) {
+                lastHoverKey = nodeKey(node);
                 node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
             }
         }
 
-        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
-                && now - lastHoverAt > HOVER_FOCUS_WINDOW_MS) {
-            return;
+        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+            AccessibilityNodeInfo node = event.getSource();
+            if (node == null || now - lastHoverAt > HOVER_FOCUS_WINDOW_MS
+                    || !lastHoverKey.equals(nodeKey(node))) {
+                return;
+            }
+        }
+
+        if (type == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED) {
+            AccessibilityNodeInfo source = event.getSource();
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            AccessibilityNodeInfo input = root == null
+                    ? null
+                    : root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+            if (source == null || input == null || !sameNode(source, input)) {
+                return;
+            }
         }
 
         super.onAccessibilityEvent(event);
@@ -93,7 +110,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         AccessibilityNodeInfo focused = findAccessibilityFocus(root);
         int current = -1;
         for (int i = 0; i < nodes.size(); i++) {
-            if (focused != null && nodes.get(i).equals(focused)) {
+            if (focused != null && sameNode(nodes.get(i), focused)) {
                 current = i;
                 break;
             }
@@ -159,5 +176,22 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             }
         }
         return null;
+    }
+
+    private boolean sameNode(AccessibilityNodeInfo first, AccessibilityNodeInfo second) {
+        return first != null && second != null && nodeKey(first).equals(nodeKey(second));
+    }
+
+    private String nodeKey(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return "";
+        }
+        String viewId = node.getViewIdResourceName();
+        if (viewId == null) {
+            viewId = "";
+        }
+        Rect bounds = new Rect();
+        node.getBoundsInScreen(bounds);
+        return viewId + ":" + bounds.flattenToString();
     }
 }
