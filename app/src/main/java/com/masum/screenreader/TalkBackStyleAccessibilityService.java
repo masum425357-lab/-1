@@ -22,7 +22,6 @@ import java.util.Locale;
 
 public class TalkBackStyleAccessibilityService extends MasumAccessibilityService {
     private static final long HOVER_FOCUS_WINDOW_MS = 1200L;
-    private static final long SAME_ITEM_REPEAT_MS = 2200L;
     private static final int MAX_LEGACY_NODES = 500;
     private static final int DEFAULT_SPEECH_RATE = 100;
 
@@ -43,13 +42,9 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     private long lastHoverAt;
     private String lastHoverKey = "";
     private boolean internalFocusMove;
-    private String lastSayKey = "";
-    private long lastSayAt;
     private String lastFocusedKey = "";
     private String lastSpokenBase = "";
-    private long lastSpokenBaseAt;
     private String lastSpokenNodeKey = "";
-    private long lastSpokenNodeAt;
     private SharedPreferences prefs;
     private final SharedPreferences.OnSharedPreferenceChangeListener speechPrefListener =
             (sharedPreferences, key) -> {
@@ -450,29 +445,15 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             label = label + ", " + state;
         }
 
-        long now = SystemClock.uptimeMillis();
         String base = normalizeForRepeat(label);
-        if (base.equals(lastSpokenBase) && now - lastSpokenBaseAt < SAME_ITEM_REPEAT_MS) {
+        String currentKey = nodeKey(node);
+
+        if (currentKey.equals(lastSpokenNodeKey) && base.equals(lastSpokenBase)) {
             return;
         }
 
-        String nodeKey = nodeKey(node);
-        if (nodeKey.equals(lastSpokenNodeKey) && now - lastSpokenNodeAt < SAME_ITEM_REPEAT_MS) {
-            return;
-        }
-
-        String key = nodeKey + ":" + label;
-        if (key.equals(lastSayKey) && now - lastSayAt < SAME_ITEM_REPEAT_MS) {
-            return;
-        }
-
+        lastSpokenNodeKey = currentKey;
         lastSpokenBase = base;
-        lastSpokenBaseAt = now;
-        lastSpokenNodeKey = nodeKey;
-        lastSpokenNodeAt = now;
-        lastSayKey = key;
-        lastSayAt = now;
-
         speakLabel(label);
     }
 
