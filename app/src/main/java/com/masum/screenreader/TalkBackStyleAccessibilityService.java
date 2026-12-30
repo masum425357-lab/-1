@@ -166,7 +166,9 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             return;
         }
 
-        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+        if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
+                || type == AccessibilityEvent.TYPE_VIEW_FOCUSED
+                || type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             return;
         }
 
