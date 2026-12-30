@@ -1,0 +1,19 @@
+name: apply
+on: push
+permissions: {contents: write}
+jobs:
+  a:
+    if: contains(github.event.head_commit.message,'APPLY final')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('app/src/main/java/com/masum/screenreader/TalkBackStyleAccessibilityService.java');s=p.read_text().replace('DEFAULT_SPEECH_RATE = 115;','DEFAULT_SPEECH_RATE = 100;').replace('boolean female = name.contains("female")','boolean female = (voice.getFeatures()!=null && voice.getFeatures().contains("female")) || name.contains("female")');p.write_text(s)
+          p=Path('app/src/main/java/com/masum/screenreader/SettingsActivity.java');s=p.read_text().replace('KEY_SPEECH_RATE, 95','KEY_SPEECH_RATE, 100').replace('setProgress(45)','setProgress(50)').replace('শুধু বাটন','Buttons only').replace('শুধু লিংক','Links only').replace('সব আইটেম','All items');p.write_text(s)
+          p=Path('app/src/main/res/values/strings.xml');s=p.read_text().replace('মাসুম স্ক্রিন রিডার ১','Masum Screen Reader 1').replace('মাসুম স্ক্রিন রিডার','Masum Screen Reader').replace('সেটিংস','Settings').replace('স্পিচ রেট','Speech rate').replace('স্পিচ পিচ','Speech pitch');p.write_text(s)
+          p=Path('app/src/main/res/layout/activity_settings.xml');s=p.read_text().replace('progress="45"','progress="50"').replace('0.95x','1.00x').replace('রিডিং মোড','Reading mode').replace('কী ধরে এগোবেন, তা বেছে নিন','Choose what to move by');p.write_text(s)
+          PY
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A; git commit -m 'Set 1.00x default, female voice, English settings'; git push
