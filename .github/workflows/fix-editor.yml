@@ -1,4 +1,4 @@
-name: Fix editor compile errors
+name: Restore gestures via API 26 callback
 
 on:
   push:
@@ -9,21 +9,81 @@ permissions:
   contents: write
 
 jobs:
-  fix:
+  patch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Patch source
+      - name: Insert onGesture(int)
         run: |
-          sed -i 's/editor.getText().substring/editor.getText().toString().substring/' app/src/main/java/com/masum/screenreader/TextEditorActivity.java
-          sed -i 's/resultCode != RESULT_OK/resultCode != android.app.Activity.RESULT_OK/' app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
+          s = p.read_text()
+          if 'public boolean onGesture(int gestureId)' not in s:
+              marker = '    @Override\n    public boolean onKeyEvent('
+              method = '''    private static final int GESTURE_DOUBLE_TAP_ID = 17;
+    private static final int GESTURE_DOUBLE_TAP_AND_HOLD_ID = 18;
+    private static final int GESTURE_2_FINGER_SWIPE_UP_ID = 25;
+    private static final int GESTURE_2_FINGER_SWIPE_DOWN_ID = 26;
+
+    @Override
+    public boolean onGesture(int gestureId) {
+        if (suspended) {
+            return super.onGesture(gestureId);
+        }
+
+        if (currentEditableNode() != null) {
+            switch (gestureId) {
+                case AccessibilityService.GESTURE_SWIPE_LEFT:
+                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER, false);
+                case AccessibilityService.GESTURE_SWIPE_RIGHT:
+                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER, true);
+                case AccessibilityService.GESTURE_SWIPE_UP:
+                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD, false);
+                case AccessibilityService.GESTURE_SWIPE_DOWN:
+                    return moveTextCursor(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD, true);
+                case GESTURE_DOUBLE_TAP_ID:
+                    return activateFocused();
+                case GESTURE_DOUBLE_TAP_AND_HOLD_ID:
+                    return openTextEditor();
+                default:
+                    break;
+            }
+        }
+
+        switch (gestureId) {
+            case AccessibilityService.GESTURE_SWIPE_UP:
+                return scroll(true);
+            case AccessibilityService.GESTURE_SWIPE_DOWN:
+                return scroll(false);
+            case AccessibilityService.GESTURE_SWIPE_LEFT:
+                return moveFocus(true);
+            case AccessibilityService.GESTURE_SWIPE_RIGHT:
+                return moveFocus(false);
+            case GESTURE_DOUBLE_TAP_ID:
+                return activateFocused();
+            case GESTURE_DOUBLE_TAP_AND_HOLD_ID:
+                return longClickFocused();
+            case GESTURE_2_FINGER_SWIPE_UP_ID:
+                return navigateText(true, true);
+            case GESTURE_2_FINGER_SWIPE_DOWN_ID:
+                return navigateText(false, true);
+            default:
+                return super.onGesture(gestureId);
+        }
+    }
+
+'''
+              s = s.replace(marker, method + marker, 1)
+          p.write_text(s)
+          PY
       - name: Commit fix
         run: |
           git config user.name 'github-actions'
           git config user.email 'github-actions@github.com'
-          git add app/src/main/java/com/masum/screenreader/TextEditorActivity.java app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
+          git add app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
           git diff --cached --quiet && echo 'Already fixed' && exit 0
-          git commit -m 'Fix text editor compile errors'
+          git commit -m 'Restore gestures with API 26 onGesture(int) callback'
           git push origin HEAD:main
