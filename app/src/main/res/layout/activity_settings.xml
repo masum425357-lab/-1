@@ -29,13 +29,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:max="150"
-            android:progress="45" />
+            android:progress="50" />
 
         <TextView
             android:id="@+id/speech_rate_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="0.95x"
+            android:text="1.00x"
             android:textSize="16sp" />
 
         <TextView
@@ -78,13 +78,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="রিডিং মোড"
+            android:text="Reading mode"
             android:textSize="18sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="কী ধরে এগোবেন, তা বেছে নিন"
+            android:text="Choose what to move by"
             android:textSize="14sp" />
 
         <Button

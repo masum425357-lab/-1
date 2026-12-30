@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">মাসুম স্ক্রিন রিডার 1</string>
-    <string name="accessibility_service_label">মাসুম স্ক্রিন রিডার</string>
+    <string name="app_name">Masum Screen Reader 1</string>
+    <string name="accessibility_service_label">Masum Screen Reader</string>
     <string name="accessibility_service_description">স্ক্রিনের লেখা ও নিয়ন্ত্রণ পড়ে ব্যবহারকারীকে সহায়তা করে।</string>
-    <string name="welcome_message">মাসুম স্ক্রিন রিডার ১</string>
-    <string name="setup_instructions">স্ক্রিন রিডার চালু করতে অ্যাক্সেসিবিলিটি সেটিংসে গিয়ে মাসুম স্ক্রিন রিডার চালু করুন।</string>
-    <string name="open_accessibility_settings">অ্যাক্সেসিবিলিটি সেটিংস খুলুন</string>
-    <string name="open_settings">সেটিংস</string>
-    <string name="settings_title">স্ক্রিন রিডার সেটিংস</string>
+    <string name="welcome_message">Masum Screen Reader 1</string>
+    <string name="setup_instructions">স্ক্রিন রিডার চালু করতে অ্যাক্সেসিবিলিটি Settingsে গিয়ে Masum Screen Reader চালু করুন।</string>
+    <string name="open_accessibility_settings">অ্যাক্সেসিবিলিটি Settings খুলুন</string>
+    <string name="open_settings">Settings</string>
+    <string name="settings_title">স্ক্রিন রিডার Settings</string>
     <string name="speech_rate">কথার গতি</string>
     <string name="speech_pitch">কথার পিচ</string>
     <string name="verbose_descriptions">বিস্তারিত বর্ণনা (বাটন, চেকবক্স ও অবস্থা)</string>
     <string name="announce_window_titles">নতুন স্ক্রিনের শিরোনাম পড়ুন</string>
     <string name="save_settings">সংরক্ষণ করুন</string>
     <string name="reset_settings">ডিফল্টে ফিরুন</string>
-    <string name="settings_saved">সেটিংস সংরক্ষিত হয়েছে</string>
+    <string name="settings_saved">Settings সংরক্ষিত হয়েছে</string>
     <string name="shortcut_section_title">ফিজিক্যাল বাটন শর্টকাট</string>
     <string name="shortcut_section_hint">কাজ বেছে নিয়ে \"সেট করুন\" চাপুন, তারপর পছন্দের ফিজিক্যাল বাটন চাপুন।</string>
     <string name="shortcut_next_item">পরের আইটেম</string>

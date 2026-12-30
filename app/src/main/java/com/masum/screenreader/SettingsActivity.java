@@ -80,7 +80,7 @@ public class SettingsActivity extends Activity {
         scrollStatus = findViewById(R.id.shortcut_scroll_status);
         suspendStatus = findViewById(R.id.shortcut_suspend_status);
 
-        rateSeek.setProgress(prefs.getInt(KEY_SPEECH_RATE, 95) - 50);
+        rateSeek.setProgress(prefs.getInt(KEY_SPEECH_RATE, 100) - 50);
         pitchSeek.setProgress(prefs.getInt(KEY_SPEECH_PITCH, 100) - 50);
         verboseDescriptions.setChecked(prefs.getBoolean(KEY_VERBOSE_DESCRIPTIONS, true));
         announceWindowTitles.setChecked(prefs.getBoolean(KEY_ANNOUNCE_WINDOW_TITLES, true));
@@ -133,11 +133,11 @@ public class SettingsActivity extends Activity {
     private String readingModeLabel(int mode) {
         switch (mode) {
             case READING_MODE_BUTTONS:
-                return "শুধু বাটন";
+                return "Buttons only";
             case READING_MODE_LINKS:
-                return "শুধু লিংক";
+                return "Links only";
             default:
-                return "সব আইটেম";
+                return "All items";
         }
     }
 
@@ -270,7 +270,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void resetSettings() {
-        rateSeek.setProgress(45);
+        rateSeek.setProgress(50);
         pitchSeek.setProgress(50);
         verboseDescriptions.setChecked(true);
         announceWindowTitles.setChecked(true);

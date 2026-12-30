@@ -23,7 +23,7 @@ import java.util.Locale;
 public class TalkBackStyleAccessibilityService extends MasumAccessibilityService {
     private static final long HOVER_FOCUS_WINDOW_MS = 1200L;
     private static final int MAX_LEGACY_NODES = 500;
-    private static final int DEFAULT_SPEECH_RATE = 115;
+    private static final int DEFAULT_SPEECH_RATE = 100;
 
     private static final int LEGACY_SWIPE_UP = 1;
     private static final int LEGACY_SWIPE_DOWN = 2;
@@ -144,7 +144,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                         ? ""
                         : voice.getName().toLowerCase(Locale.US);
                 boolean offline = !voice.isNetworkConnectionRequired();
-                boolean female = name.contains("female")
+                boolean female = (voice.getFeatures()!=null && voice.getFeatures().contains("female")) || name.contains("female")
                         || name.contains("nabanita")
                         || name.contains("woman");
                 boolean male = !female
