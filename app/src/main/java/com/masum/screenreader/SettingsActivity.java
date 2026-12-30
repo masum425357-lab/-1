@@ -18,12 +18,17 @@ public class SettingsActivity extends Activity {
     public static final String KEY_SPEECH_PITCH = "speech_pitch";
     public static final String KEY_VERBOSE_DESCRIPTIONS = "verbose_descriptions";
     public static final String KEY_ANNOUNCE_WINDOW_TITLES = "announce_window_titles";
+    public static final String KEY_READING_MODE = "reading_mode";
 
     public static final String KEY_SHORTCUT_NEXT = "shortcut_next";
     public static final String KEY_SHORTCUT_PREVIOUS = "shortcut_previous";
     public static final String KEY_SHORTCUT_SCROLL = "shortcut_scroll";
     public static final String KEY_SHORTCUT_SUSPEND = "shortcut_suspend";
     public static final String KEY_SHORTCUT_RESUME = "shortcut_resume";
+
+    public static final int READING_MODE_ALL = 0;
+    public static final int READING_MODE_BUTTONS = 1;
+    public static final int READING_MODE_LINKS = 2;
 
     private static final int ACTION_NEXT = 1;
     private static final int ACTION_PREVIOUS = 2;
@@ -37,6 +42,8 @@ public class SettingsActivity extends Activity {
     private TextView pitchValue;
     private CheckBox verboseDescriptions;
     private CheckBox announceWindowTitles;
+    private Button readingModeButton;
+    private TextView readingModeStatus;
 
     private Button nextButton;
     private Button previousButton;
@@ -61,6 +68,8 @@ public class SettingsActivity extends Activity {
         pitchValue = findViewById(R.id.speech_pitch_value);
         verboseDescriptions = findViewById(R.id.verbose_descriptions);
         announceWindowTitles = findViewById(R.id.announce_window_titles);
+        readingModeButton = findViewById(R.id.reading_mode_button);
+        readingModeStatus = findViewById(R.id.reading_mode_status);
 
         nextButton = findViewById(R.id.shortcut_next_button);
         previousButton = findViewById(R.id.shortcut_previous_button);
@@ -78,6 +87,7 @@ public class SettingsActivity extends Activity {
 
         updateRateLabel(rateSeek.getProgress() + 50);
         updatePitchLabel(pitchSeek.getProgress() + 50);
+        updateReadingModeLabel();
 
         rateSeek.setOnSeekBarChangeListener(new SimpleSeekListener() {
             @Override
@@ -93,6 +103,7 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        readingModeButton.setOnClickListener(v -> cycleReadingMode());
         nextButton.setOnClickListener(v -> startCapture(ACTION_NEXT));
         previousButton.setOnClickListener(v -> startCapture(ACTION_PREVIOUS));
         scrollButton.setOnClickListener(v -> startCapture(ACTION_SCROLL));
@@ -105,6 +116,29 @@ public class SettingsActivity extends Activity {
         reset.setOnClickListener(v -> resetSettings());
 
         updateShortcutStatuses();
+    }
+
+    private void cycleReadingMode() {
+        int mode = (prefs.getInt(KEY_READING_MODE, READING_MODE_ALL) + 1) % 3;
+        prefs.edit().putInt(KEY_READING_MODE, mode).apply();
+        updateReadingModeLabel();
+        Toast.makeText(this, readingModeLabel(mode), Toast.LENGTH_SHORT).show();
+    }
+
+    private void updateReadingModeLabel() {
+        int mode = prefs.getInt(KEY_READING_MODE, READING_MODE_ALL);
+        readingModeStatus.setText(readingModeLabel(mode));
+    }
+
+    private String readingModeLabel(int mode) {
+        switch (mode) {
+            case READING_MODE_BUTTONS:
+                return "শুধু বাটন";
+            case READING_MODE_LINKS:
+                return "শুধু লিংক";
+            default:
+                return "সব আইটেম";
+        }
     }
 
     private void startCapture(int action) {
@@ -246,7 +280,9 @@ public class SettingsActivity extends Activity {
                 .remove(KEY_SHORTCUT_SCROLL)
                 .remove(KEY_SHORTCUT_SUSPEND)
                 .remove(KEY_SHORTCUT_RESUME)
+                .putInt(KEY_READING_MODE, READING_MODE_ALL)
                 .apply();
+        updateReadingModeLabel();
         saveSettings();
         updateShortcutStatuses();
     }

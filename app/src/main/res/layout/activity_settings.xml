@@ -77,6 +77,32 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="রিডিং মোড"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="কী ধরে এগোবেন, তা বেছে নিন"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/reading_mode_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="মোড পরিবর্তন করুন" />
+
+        <TextView
+            android:id="@+id/reading_mode_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="সব আইটেম"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:text="@string/shortcut_section_title"
             android:textSize="20sp"
