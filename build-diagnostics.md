@@ -1,14 +1,14 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T23:09:00Z
-- latest commit: 2182356 ci: drop obsolete click fix step causing push race (2027-01-01T05:08:45+06:00)
+- checked (UTC): 2026-12-31T23:10:52Z
+- latest commit: 2d2c3fb ci: status -> Build completed [skip ci] (2026-12-31T23:10:40Z)
 - latest build run: 53053262595 (2182356c751438ec1d808dca10c8bee19f993f2e)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
+job: build - completed/success
 
 ## Latest build run steps
 - build / Set up job: completed/success
@@ -20,28 +20,27 @@ job: build - in_progress/
 - build / Repair malformed newline literal: completed/success
 - build / Prepare status tracking: completed/success
 - build / Initialize build status: completed/success
-- build / Set app version from run number: in_progress/null
-- build / Set up Java: pending/null
-- build / Install Java 17: pending/null
-- build / Set up Gradle: pending/null
-- build / Install Gradle: pending/null
-- build / Verify Android SDK: pending/null
-- build / Build release APK: pending/null
-- build / Upload APK: pending/null
-- build / Upload artifact: pending/null
-- build / Upload build log on failure: pending/null
-- build / Publish GitHub Release: pending/null
-- build / Create release: pending/null
-- build / Delete older releases: pending/null
-- build / Mark build succeeded: pending/null
-- build / Mark build failed: pending/null
-- build / Post Run actions/checkout@v4: pending/null
+- build / Set app version from run number: completed/success
+- build / Set up Java: completed/success
+- build / Install Java 17: completed/success
+- build / Set up Gradle: completed/success
+- build / Install Gradle: completed/success
+- build / Verify Android SDK: completed/success
+- build / Build release APK: completed/success
+- build / Upload APK: completed/success
+- build / Upload artifact: completed/success
+- build / Upload build log on failure: completed/skipped
+- build / Publish GitHub Release: completed/success
+- build / Create release: completed/success
+- build / Delete older releases: completed/success
+- build / Mark build succeeded: completed/success
+- build / Mark build failed: completed/skipped
+- build / Post Install Java 17: completed/success
+- build / Post Run actions/checkout@v4: completed/success
+- build / Complete job: completed/success
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Install Java 17**
-- Runner assigned: yes (GitHub Actions 1000001375)
-- Current step: Install Java 17
-- Running for: 0 minutes
+- Diagnosis: **BUILD SUCCEEDED**
 
 ## Last failed run analysis
 - Failed run: #53052886394 (11d50dd9b1decd0cefad5d1802ab2d68b2effa32)
@@ -82,7 +81,7 @@ build	Apply click event and newline fix	2026-12-31T23:05:51.4523686Z ##[error]Pr
 ```
 
 ## Recent Build APK runs
-2026-12-31T23:08:53Z in_progress/ 2182356 #53053262595
+2026-12-31T23:08:53Z completed/success 2182356 #53053262595
 2026-12-31T23:05:40Z completed/failure 11d50dd #53052886394
 2026-12-31T23:03:33Z completed/success 4f6cc09 #53052628139
 2026-12-31T22:46:01Z completed/success 31a6ce6 #53050622918
