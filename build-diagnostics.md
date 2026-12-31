@@ -1,14 +1,14 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T23:49:22Z
-- latest commit: 090bfb5 ci: update build diagnostics [skip ci] (2026-12-31T23:47:39Z)
-- latest build run: 53057404585 (18d18e02b33de10a7d2823050fb031f571c25f18)
+- checked (UTC): 2026-12-31T23:52:01Z
+- latest commit: 3f16325 Add web reading modes and heading navigation (2027-01-01T05:51:34+06:00)
+- latest build run: 53058081710 (3f16325e92669a4a7e0ca07f1a690bfe493d43fc)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - completed/success
+job: build - in_progress/
 
 ## Latest build run steps
 - build / Set up job: completed/success
@@ -26,21 +26,23 @@ job: build - completed/success
 - build / Set up Gradle: completed/success
 - build / Install Gradle: completed/success
 - build / Verify Android SDK: completed/success
-- build / Build release APK: completed/success
-- build / Upload APK: completed/success
-- build / Upload artifact: completed/success
-- build / Upload build log on failure: completed/skipped
-- build / Publish GitHub Release: completed/success
-- build / Create release: completed/success
-- build / Delete older releases: completed/success
-- build / Mark build succeeded: completed/success
-- build / Mark build failed: completed/skipped
-- build / Post Install Java 17: completed/success
-- build / Post Run actions/checkout@v4: completed/success
-- build / Complete job: completed/success
+- build / Build release APK: in_progress/null
+- build / Upload APK: pending/null
+- build / Upload artifact: pending/null
+- build / Upload build log on failure: pending/null
+- build / Publish GitHub Release: pending/null
+- build / Create release: pending/null
+- build / Delete older releases: pending/null
+- build / Mark build succeeded: pending/null
+- build / Mark build failed: pending/null
+- build / Post Install Java 17: pending/null
+- build / Post Run actions/checkout@v4: pending/null
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD SUCCEEDED**
+- Diagnosis: **BUILD STUCK AT STEP — Build release APK**
+- Runner assigned: yes (GitHub Actions 1000001392)
+- Current step: Build release APK
+- Running for: 0 minutes
 
 ## Last failed run analysis
 - Failed run: #53052886394 (11d50dd9b1decd0cefad5d1802ab2d68b2effa32)
@@ -81,8 +83,8 @@ build	Apply click event and newline fix	2026-12-31T23:05:51.4523686Z ##[error]Pr
 ```
 
 ## Recent Build APK runs
+2026-12-31T23:51:43Z in_progress/ 3f16325 #53058081710
 2026-12-31T23:45:32Z completed/success 18d18e0 #53057404585
 2026-12-31T23:28:48Z completed/success a8ce5c3 #53055532614
 2026-12-31T23:23:20Z completed/success 4544ffa #53054933632
 2026-12-31T23:08:53Z completed/success 2182356 #53053262595
-2026-12-31T23:05:40Z completed/failure 11d50dd #53052886394
