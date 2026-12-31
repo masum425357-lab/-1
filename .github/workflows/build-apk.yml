@@ -46,9 +46,6 @@ jobs:
           p.write_text(s)
           PY
 
-      - name: Apply click event and newline fix
-        run: python3 scripts/fix-click-and-newline.py
-
       - name: Prepare status tracking
         run: |
           git config user.name "github-actions[bot]"
