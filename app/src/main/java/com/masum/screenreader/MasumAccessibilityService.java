@@ -66,40 +66,73 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private void initializeTts(String engine) {
-    if (tts != null) {
-        tts.shutdown();
-        tts = null;
-    }
-    ttsReady = false;
-    tts = new TextToSpeech(this, status -> {
-        if (status != TextToSpeech.SUCCESS || tts == null) {
-            if (engine != null) {
-                initializeTts(null);
+        if (tts != null) {
+            tts.shutdown();
+            tts = null;
+        }
+        ttsReady = false;
+        lastTtsLanguage = "";
+        tts = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS || tts == null) {
+                if (engine != null) {
+                    initializeTts(null);
+                }
+                return;
             }
+            tts.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
+            applyIndianBengaliVoice();
+            applySpeechSettings();
+            ttsReady = true;
+            speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে", true);
+        }, engine);
+    }
+
+    private void applyIndianBengaliVoice() {
+        if (tts == null || "bn-IN".equals(lastTtsLanguage)) {
             return;
         }
-        tts.setAudioAttributes(new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build());
-        String language = android.provider.Settings.Secure.getString(
-                getContentResolver(), android.provider.Settings.Secure.TTS_DEFAULT_LANG);
-        if (!"bn".equals(language)) {
-            int result = tts.setLanguage(Locale.ENGLISH);
-            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                tts.setLanguage(Locale.getDefault());
+        int result = tts.setLanguage(new Locale("bn", "IN"));
+        if (result == TextToSpeech.LANG_MISSING_DATA
+                || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            return;
+        }
+        android.speech.tts.Voice fallback = null;
+        android.speech.tts.Voice female = null;
+        android.speech.tts.Voice femaleOffline = null;
+        java.util.Set<android.speech.tts.Voice> voices = tts.getVoices();
+        if (voices != null) {
+            for (android.speech.tts.Voice voice : voices) {
+                Locale locale = voice.getLocale();
+                if (!"bn".equals(locale.getLanguage()) || !"IN".equals(locale.getCountry())) {
+                    continue;
+                }
+                String name = voice.getName() == null
+                        ? "" : voice.getName().toLowerCase(Locale.US);
+                boolean isFemale = name.contains("female")
+                        || name.contains("bnf")
+                        || name.contains("bn-in-x-bnf");
+                if (isFemale && !voice.isNetworkConnectionRequired()) {
+                    femaleOffline = voice;
+                    break;
+                }
+                if (isFemale && female == null) {
+                    female = voice;
+                }
+                if (!isFemale && fallback == null) {
+                    fallback = voice;
+                }
             }
         }
-        applySpeechSettings();
-        ttsReady = true;
-        if ("bn".equals(language)) {
-            speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে", true);
-        } else {
-            speak("Masum Screen Reader is on. It will stop after three minutes.", true);
+        android.speech.tts.Voice best = femaleOffline != null
+                ? femaleOffline : (female != null ? female : fallback);
+        if (best != null) {
+            tts.setVoice(best);
         }
-    }, engine);
-}
-
+        lastTtsLanguage = "bn-IN";
+    }
 
     private boolean isBengaliText(String text) {
         if (text == null) {
@@ -115,27 +148,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private void applyLanguageForText(String text) {
-        if (tts == null) {
-            return;
-        }
-        boolean bengali = isBengaliText(text);
-        String languageTag = bengali ? "bn" : "en";
-        if (languageTag.equals(lastTtsLanguage)) {
-            return;
-        }
-        Locale desired = bengali ? new Locale("bn", "BD") : Locale.ENGLISH;
-        int result = tts.setLanguage(desired);
-        if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED) {
-            lastTtsLanguage = languageTag;
-        }
-        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-            if (bengali) {
-                result = tts.setLanguage(new Locale("bn", "IN"));
-            }
-            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                tts.setLanguage(Locale.getDefault());
-            }
-        }
+        applyIndianBengaliVoice();
     }
 
     private void applySpeechSettings() {
@@ -226,6 +239,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (announceTitles && title != null) {
+            applyLanguageForText(title);
             applyLanguageForText(title);
             applyLanguageForText(title);
             applyLanguageForText(title);
@@ -906,6 +920,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         lastSpoken = spoken;
         lastSpokenAt = now;
+        applyLanguageForText(spoken);
         applyLanguageForText(spoken);
         applyLanguageForText(spoken);
         applyLanguageForText(spoken);
