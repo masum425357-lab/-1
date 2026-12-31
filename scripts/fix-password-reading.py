@@ -1,3 +1,4 @@
+# v2: apply the password-character patch directly to the base service.
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,24 +10,20 @@ STRINGS = ROOT / 'app/src/main/res/values/strings.xml'
 
 def patch_base():
     text = BASE.read_text()
-    if 'KEY_READ_PASSWORD_CHARS' in text:
+    if 'private void announcePasswordChange' in text:
         return False
 
-    old = '''        setFocus(source);
-        if (source.isPassword()) {
+    old_gate = '''        if (source.isPassword()) {
             return;
-        }
-'''
-    new = '''        setFocus(source);
-        boolean passwordField = source.isPassword();
+        }'''
+    new_gate = '''        boolean passwordField = source.isPassword();
         if (passwordField && (prefs == null
                 || !prefs.getBoolean(SettingsActivity.KEY_READ_PASSWORD_CHARS, false))) {
             return;
-        }
-'''
-    if old not in text:
+        }'''
+    if old_gate not in text:
         raise SystemExit('Could not find password guard in base service')
-    text = text.replace(old, new, 1)
+    text = text.replace(old_gate, new_gate, 1)
 
     old_flow = '''        if (current.equals(previous)) {
             return;
@@ -163,88 +160,5 @@ def patch_base():
     return True
 
 
-def patch_settings():
-    text = SETTINGS.read_text()
-    if 'KEY_READ_PASSWORD_CHARS' in text:
-        return False
-
-    text = text.replace(
-        '    public static final String KEY_NAVIGATION_SOUND = "navigation_sound";\n',
-        '    public static final String KEY_NAVIGATION_SOUND = "navigation_sound";\n'
-        '    public static final String KEY_READ_PASSWORD_CHARS = "read_password_chars";\n',
-        1)
-    text = text.replace(
-        '    private CheckBox navigationSound;\n',
-        '    private CheckBox navigationSound;\n'
-        '    private CheckBox readPasswordChars;\n',
-        1)
-    text = text.replace(
-        '        navigationSound = findViewById(R.id.navigation_sound);\n',
-        '        navigationSound = findViewById(R.id.navigation_sound);\n'
-        '        readPasswordChars = findViewById(R.id.read_password_chars);\n',
-        1)
-    text = text.replace(
-        '        navigationSound.setChecked(prefs.getBoolean(KEY_NAVIGATION_SOUND, true));\n',
-        '        navigationSound.setChecked(prefs.getBoolean(KEY_NAVIGATION_SOUND, true));\n'
-        '        readPasswordChars.setChecked(prefs.getBoolean(KEY_READ_PASSWORD_CHARS, false));\n',
-        1)
-    text = text.replace(
-        '                .putBoolean(KEY_NAVIGATION_SOUND, navigationSound.isChecked())\n',
-        '                .putBoolean(KEY_NAVIGATION_SOUND, navigationSound.isChecked())\n'
-        '                .putBoolean(KEY_READ_PASSWORD_CHARS, readPasswordChars.isChecked())\n',
-        1)
-    text = text.replace(
-        '        navigationSound.setChecked(true);\n',
-        '        navigationSound.setChecked(true);\n'
-        '        readPasswordChars.setChecked(false);\n',
-        1)
-    SETTINGS.write_text(text)
-    return True
-
-
-def patch_layout():
-    text = LAYOUT.read_text()
-    if 'read_password_chars' in text:
-        return False
-    anchor = '''        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/navigation_sound_hint"
-            android:textSize="14sp" />
-'''
-    addition = anchor + '''
-        <CheckBox
-            android:id="@+id/read_password_chars"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/read_password_chars"
-            android:textSize="18sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/read_password_chars_hint"
-            android:textSize="14sp" />
-'''
-    if anchor not in text:
-        raise SystemExit('Could not find password settings layout anchor')
-    LAYOUT.write_text(text.replace(anchor, addition, 1))
-    return True
-
-
-def patch_strings():
-    text = STRINGS.read_text()
-    if 'name="read_password_chars"' in text:
-        return False
-    addition = '''    <string name="read_password_chars">পাসওয়ার্ডের অক্ষর পড়ুন</string>
-    <string name="read_password_chars_hint">চালু করলে টাইপ করা অক্ষর শোনা যাবে। পাশে কেউ থাকলে সতর্ক থাকুন।</string>
-</resources>'''
-    if '</resources>' not in text:
-        raise SystemExit('Could not find strings closing tag')
-    STRINGS.write_text(text.replace('</resources>', addition, 1))
-    return True
-
-
-changed = [patch_base(), patch_settings(), patch_layout(), patch_strings()]
-print('Applied optional password character reading' if any(changed) else 'Password fix already present')
+changed = patch_base()
+print('Applied password character reading to base service' if changed else 'Base password fix already present')
