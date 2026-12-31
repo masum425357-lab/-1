@@ -1,4 +1,4 @@
-# Applies the optional spoken-password-character fix.
+# v2 trigger: applies the optional spoken-password-character fix.
 from pathlib import Path
 import runpy
 
