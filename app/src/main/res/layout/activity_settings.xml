@@ -88,6 +88,20 @@
             android:text="@string/navigation_sound_hint"
             android:textSize="14sp" />
 
+        <CheckBox
+            android:id="@+id/read_password_chars"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/read_password_chars"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/read_password_chars_hint"
+            android:textSize="14sp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

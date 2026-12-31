@@ -20,6 +20,7 @@ public class SettingsActivity extends Activity {
     public static final String KEY_ANNOUNCE_WINDOW_TITLES = "announce_window_titles";
     public static final String KEY_READING_MODE = "reading_mode";
     public static final String KEY_NAVIGATION_SOUND = "navigation_sound";
+    public static final String KEY_READ_PASSWORD_CHARS = "read_password_chars";
 
     public static final String KEY_SHORTCUT_NEXT = "shortcut_next";
     public static final String KEY_SHORTCUT_PREVIOUS = "shortcut_previous";
@@ -44,6 +45,7 @@ public class SettingsActivity extends Activity {
     private CheckBox verboseDescriptions;
     private CheckBox announceWindowTitles;
     private CheckBox navigationSound;
+    private CheckBox readPasswordChars;
     private Button readingModeButton;
     private TextView readingModeStatus;
 
@@ -71,6 +73,7 @@ public class SettingsActivity extends Activity {
         verboseDescriptions = findViewById(R.id.verbose_descriptions);
         announceWindowTitles = findViewById(R.id.announce_window_titles);
         navigationSound = findViewById(R.id.navigation_sound);
+        readPasswordChars = findViewById(R.id.read_password_chars);
         readingModeButton = findViewById(R.id.reading_mode_button);
         readingModeStatus = findViewById(R.id.reading_mode_status);
 
@@ -88,6 +91,7 @@ public class SettingsActivity extends Activity {
         verboseDescriptions.setChecked(prefs.getBoolean(KEY_VERBOSE_DESCRIPTIONS, true));
         announceWindowTitles.setChecked(prefs.getBoolean(KEY_ANNOUNCE_WINDOW_TITLES, true));
         navigationSound.setChecked(prefs.getBoolean(KEY_NAVIGATION_SOUND, true));
+        readPasswordChars.setChecked(prefs.getBoolean(KEY_READ_PASSWORD_CHARS, false));
 
         updateRateLabel(rateSeek.getProgress() + 50);
         updatePitchLabel(pitchSeek.getProgress() + 50);
@@ -270,6 +274,7 @@ public class SettingsActivity extends Activity {
                 .putBoolean(KEY_VERBOSE_DESCRIPTIONS, verboseDescriptions.isChecked())
                 .putBoolean(KEY_ANNOUNCE_WINDOW_TITLES, announceWindowTitles.isChecked())
                 .putBoolean(KEY_NAVIGATION_SOUND, navigationSound.isChecked())
+                .putBoolean(KEY_READ_PASSWORD_CHARS, readPasswordChars.isChecked())
                 .apply();
         Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
     }
@@ -280,6 +285,7 @@ public class SettingsActivity extends Activity {
         verboseDescriptions.setChecked(true);
         announceWindowTitles.setChecked(true);
         navigationSound.setChecked(true);
+        readPasswordChars.setChecked(false);
         prefs.edit()
                 .remove(KEY_SHORTCUT_NEXT)
                 .remove(KEY_SHORTCUT_PREVIOUS)

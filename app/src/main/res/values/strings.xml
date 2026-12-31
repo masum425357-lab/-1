@@ -27,4 +27,6 @@
 <string name="shortcut_press_hint">Press the physical button now</string>
     <string name="navigation_sound">সাউন্ড</string>
     <string name="navigation_sound_hint">পরের বা আগের আইটেমে গেলে টিক শব্দ হবে</string>
+    <string name="read_password_chars">পাসওয়ার্ডের অক্ষর পড়ুন</string>
+    <string name="read_password_chars_hint">চালু করলে টাইপ করা অক্ষর শোনা যাবে। পাশে কেউ থাকলে সতর্ক থাকুন।</string>
 </resources>
