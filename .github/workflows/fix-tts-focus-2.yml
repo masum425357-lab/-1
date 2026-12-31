@@ -1,0 +1,78 @@
+name: Apply TTS and focus fixes
+on:
+  push:
+    paths:
+      - .github/workflows/fix-tts-focus-2.yml
+permissions:
+  contents: write
+jobs:
+  fix:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
+          s = p.read_text()
+          def sub(old, new):
+              global s
+              if old not in s:
+                  raise SystemExit('missing pattern: ' + old[:70])
+              s = s.replace(old, new, 1)
+
+          sub('''            int result = tts.setLanguage(new Locale("bn", "BD"));
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts.setLanguage(Locale.getDefault());
+            }
+''', '''            Locale bengali = new Locale("bn", "IN");
+            int result = tts.setLanguage(bengali);
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                result = tts.setLanguage(new Locale("bn", "BD"));
+            }
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                speakControl("বাংলা টিটিএস ভয়েস পাওয়া যায়নি");
+            }
+''')
+
+          sub('''        currentFocus = null;
+        textIndex = -1;
+        lastAnnouncedKey = "";
+''', '''        textIndex = -1;
+        lastAnnouncedKey = "";
+''')
+
+          sub('''        int targetIndex = forward
+                ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
+                : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
+
+        AccessibilityNodeInfo target = nodes.get(targetIndex);
+''', '''        if (current < 0 && lastAnnouncedKey != null && !lastAnnouncedKey.isEmpty()) {
+            for (int i = 0; i < nodes.size(); i++) {
+                if (lastAnnouncedKey.equals(nodeKey(nodes.get(i)))) {
+                    current = i;
+                    break;
+                }
+            }
+        }
+
+        int targetIndex = forward
+                ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
+                : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
+
+        AccessibilityNodeInfo target = nodes.get(targetIndex);
+''')
+
+          p.write_text(s)
+          print('patched')
+          PY
+      - name: Commit fix
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/fix-tts-focus-2.yml
+          git add app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
+          git commit -m 'Fix Bengali TTS fallback and focus reset'
+          git push
