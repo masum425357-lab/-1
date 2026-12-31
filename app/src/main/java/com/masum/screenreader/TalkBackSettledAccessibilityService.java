@@ -9,7 +9,7 @@ import android.view.accessibility.AccessibilityEvent;
  * focused item is spoken once instead of being interrupted by delayed events.
  */
 public class TalkBackSettledAccessibilityService extends TalkBackStyleAccessibilityService {
-    private static final long FOCUS_SETTLE_MS = 700L;
+    private static final long FOCUS_SETTLE_MS = 150L;
 
     private long lastFocusEventAt;
 
