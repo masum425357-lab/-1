@@ -256,7 +256,9 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         setFocus(source);
-        if (source.isPassword()) {
+        boolean passwordField = source.isPassword();
+        if (passwordField && (prefs == null
+                || !prefs.getBoolean(SettingsActivity.KEY_READ_PASSWORD_CHARS, false))) {
             return;
         }
 
@@ -283,6 +285,11 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
+        if (passwordField) {
+            announcePasswordChange(previous, current);
+            return;
+        }
+
         if (current.length() > previous.length() && current.startsWith(previous)) {
             speak(current.substring(previous.length()), true);
         } else if (previous.length() > current.length() && previous.startsWith(current)) {
@@ -292,6 +299,114 @@ public class MasumAccessibilityService extends AccessibilityService {
         } else {
             speak("খালি", true);
         }
+    }
+
+    private void announcePasswordChange(String previous, String current) {
+        if (current == null) {
+            current = "";
+        }
+        if (previous == null) {
+            previous = "";
+        }
+
+        if (isMaskedPasswordText(current)) {
+            speak("পাসওয়ার্ড, " + current.length() + " অক্ষর", true);
+            return;
+        }
+
+        if (current.length() > previous.length() && current.startsWith(previous)) {
+            StringBuilder spoken = new StringBuilder();
+            String added = current.substring(previous.length());
+            for (int i = 0; i < added.length(); i++) {
+                if (spoken.length() > 0) {
+                    spoken.append(", ");
+                }
+                spoken.append(passwordCharLabel(added.charAt(i)));
+            }
+            if (spoken.length() > 0) {
+                speak(spoken.toString(), true);
+            }
+            return;
+        }
+
+        if (previous.length() > current.length() && previous.startsWith(current)) {
+            speak("মুছে ফেলা হয়েছে, " + current.length() + " অক্ষর", true);
+            return;
+        }
+
+        if (current.isEmpty()) {
+            speak("খালি", true);
+            return;
+        }
+
+        speak(passwordCharLabel(current.charAt(current.length() - 1)), true);
+    }
+
+    private boolean isMaskedPasswordText(String text) {
+        if (text == null || text.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c != '•' && c != '*' && c != '●') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private String passwordCharLabel(char c) {
+        if (Character.isDigit(c)) {
+            return "সংখ্যা " + c;
+        }
+        if (c == ' ') {
+            return "স্পেস";
+        }
+        if (c == '
+') {
+            return "এন্টার";
+        }
+        if (c == '@') {
+            return "অ্যাট";
+        }
+        if (c == '.') {
+            return "ডট";
+        }
+        if (c == '_') {
+            return "আন্ডারস্কোর";
+        }
+        if (c == '-') {
+            return "হাইফেন";
+        }
+        if (c == '!') {
+            return "বিস্ময় চিহ্ন";
+        }
+        if (c == '#') {
+            return "হ্যাশ";
+        }
+        if (c == '$') {
+            return "ডলার";
+        }
+        if (c == '%') {
+            return "শতাংশ";
+        }
+        if (c == '&') {
+            return "অ্যাম্পারস্যান্ড";
+        }
+
+        String letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        String[] names = {
+                "এ", "বি", "সি", "ডি", "ই", "এফ", "জি",
+                "এইচ", "আই", "জে", "কে", "এল", "এম", "এন",
+                "ও", "পি", "কিউ", "আর", "এস", "টি", "ইউ",
+                "ভি", "ডব্লিউ", "এক্স", "ওয়াই", "জেড"
+        };
+        int index = letters.indexOf(Character.toUpperCase(c));
+        if (index >= 0) {
+            String name = names[index];
+            return Character.isUpperCase(c) ? "বড় হাতের " + name : name;
+        }
+        return String.valueOf(c);
     }
 
     private void announceTraversedText(AccessibilityEvent event) {
