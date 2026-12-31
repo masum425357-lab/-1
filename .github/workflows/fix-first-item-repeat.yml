@@ -1,0 +1,24 @@
+name: Fix first item repeat and touch tick
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-first-item-repeat.yml'
+      - 'scripts/fix_first_item_repeat.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply fix
+        run: python3 scripts/fix_first_item_repeat.py
+      - name: Commit changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/src/main/java/com/masum/screenreader/TalkBackStyleAccessibilityService.java app/build.gradle.kts
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'fix: stop first-item repeat and add touch tick'
+          git push
