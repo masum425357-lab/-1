@@ -86,4 +86,48 @@ language = '''    private void applyLanguageForText(String text) {
 '''
 s = s[:start] + language + s[end:]
 p.write_text(s)
-print('Indian Bengali female voice applied')
+
+p2 = Path('app/src/main/java/com/masum/screenreader/TalkBackStyleAccessibilityService.java')
+s2 = p2.read_text()
+
+old_lang = '''    private void applyPreferredLanguage(TextToSpeech engine) {
+        int result = engine.setLanguage(new Locale("bn", "IN"));
+        if (result == TextToSpeech.LANG_MISSING_DATA
+                || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            result = engine.setLanguage(new Locale("bn", "BD"));
+        }
+        if (result == TextToSpeech.LANG_MISSING_DATA
+                || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            engine.setLanguage(Locale.getDefault());
+            return;
+        }
+        selectFemaleVoice(engine);
+    }
+'''
+new_lang = '''    private void applyPreferredLanguage(TextToSpeech engine) {
+        int result = engine.setLanguage(new Locale("bn", "IN"));
+        if (result == TextToSpeech.LANG_MISSING_DATA
+                || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            engine.setLanguage(Locale.getDefault());
+            return;
+        }
+        selectFemaleVoice(engine);
+    }
+'''
+s2 = s2.replace(old_lang, new_lang, 1)
+
+old_voice = '''                Locale locale = voice.getLocale();
+                if (locale == null || !"bn".equals(locale.getLanguage())) {
+                    continue;
+                }
+'''
+new_voice = '''                Locale locale = voice.getLocale();
+                if (locale == null
+                        || !"bn".equals(locale.getLanguage())
+                        || !"IN".equals(locale.getCountry())) {
+                    continue;
+                }
+'''
+s2 = s2.replace(old_voice, new_voice, 1)
+p2.write_text(s2)
+print('Indian Bengali female voice applied (bn-IN only)')
