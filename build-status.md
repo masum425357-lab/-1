@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| State | running |
-| Current step | Deleting older releases |
+| State | succeeded |
+| Current step | Build completed |
 | Commit | `fcc76ed79af0be28684a5035df691bedfc346419` |
 | Ref | `main` |
-| Updated (UTC) | 2026-12-31T22:32:29Z |
+| Updated (UTC) | 2026-12-31T22:32:33Z |
 | Run | https://github.com/masum425357-lab/-1/actions/runs/53048772031 |
 
 ## What is happening
-Now running: **Deleting older releases**
+APK built and published successfully.
