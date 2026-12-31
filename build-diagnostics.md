@@ -1,19 +1,45 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T22:27:16Z
-- latest commit: 0414c06 Apply click event and newline fixes before build (2027-01-01T04:27:01+06:00)
+- checked (UTC): 2026-12-31T22:29:41Z
+- latest commit: 1b7f8e5 ci: status -> Build completed [skip ci] (2026-12-31T22:29:29Z)
 - latest build run: 53048393131 (0414c069321a160bcf5be404644c4c2979c6ff49)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
+job: build - completed/success
 
 ## Latest build run steps
-No build steps have started yet.
+- build / Set up job: completed/success
+- build / Run actions/checkout@v4: completed/success
+- build / Apply Bengali TTS and focus fixes: completed/success
+- build / Prefer Indian Bengali female voice: completed/success
+- build / Repair malformed newline literal: completed/success
+- build / Apply click event and newline fix: completed/success
+- build / Prepare status tracking: completed/success
+- build / Initialize build status: completed/success
+- build / Set app version from run number: completed/success
+- build / Set up Java: completed/success
+- build / Install Java 17: completed/success
+- build / Set up Gradle: completed/success
+- build / Install Gradle: completed/success
+- build / Verify Android SDK: completed/success
+- build / Build release APK: completed/success
+- build / Upload APK: completed/success
+- build / Upload artifact: completed/success
+- build / Upload build log on failure: completed/skipped
+- build / Publish GitHub Release: completed/success
+- build / Create release: completed/success
+- build / Delete older releases: completed/success
+- build / Mark build succeeded: completed/success
+- build / Mark build failed: completed/skipped
+- build / Post Install Java 17: completed/success
+- build / Post Run actions/checkout@v4: completed/success
+- build / Complete job: completed/success
 
 ## Where and why it is stuck
-- Diagnosis: **UNKNOWN** (status: pending/none)
+- Diagnosis: **BUILD SUCCEEDED**
 
 ## Last failed run analysis
 - Failed run: #53047833703 (c1d25888f84d448bcf228bf38f78c942ffcb1630)
@@ -148,7 +174,7 @@ build	Build release APK	2026-12-31T22:23:37.9483711Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
-2026-12-31T22:27:10Z pending/ 0414c06 #53048393131
+2026-12-31T22:27:10Z completed/success 0414c06 #53048393131
 2026-12-31T22:26:34Z completed/cancelled 291c45d #53048326467
 2026-12-31T22:22:27Z completed/failure c1d2588 #53047833703
 2026-12-31T22:20:34Z completed/cancelled f4332e8 #53047599486
