@@ -1,14 +1,14 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T22:41:27Z
-- latest commit: b94e368 ci: status -> Building APK (gradle assembleRelease) [skip ci] (2026-12-31T22:40:00Z)
+- checked (UTC): 2026-12-31T22:41:53Z
+- latest commit: f4e9d85 ci: status -> Build completed [skip ci] (2026-12-31T22:41:37Z)
 - latest build run: 53049870927 (156af88788f1b9261194c9713141d417e9e17c78)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
+job: build - completed/success
 
 ## Latest build run steps
 - build / Set up job: completed/success
@@ -30,19 +30,17 @@ job: build - in_progress/
 - build / Upload APK: completed/success
 - build / Upload artifact: completed/success
 - build / Upload build log on failure: completed/skipped
-- build / Publish GitHub Release: in_progress/null
-- build / Create release: pending/null
-- build / Delete older releases: pending/null
-- build / Mark build succeeded: pending/null
-- build / Mark build failed: pending/null
-- build / Post Install Java 17: pending/null
-- build / Post Run actions/checkout@v4: pending/null
+- build / Publish GitHub Release: completed/success
+- build / Create release: completed/success
+- build / Delete older releases: completed/success
+- build / Mark build succeeded: completed/success
+- build / Mark build failed: completed/skipped
+- build / Post Install Java 17: completed/success
+- build / Post Run actions/checkout@v4: completed/success
+- build / Complete job: completed/success
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Create release**
-- Runner assigned: yes (GitHub Actions 1000001356)
-- Current step: Create release
-- Running for: 0 minutes
+- Diagnosis: **BUILD SUCCEEDED**
 
 ## Last failed run analysis
 - Failed run: #53047833703 (c1d25888f84d448bcf228bf38f78c942ffcb1630)
@@ -177,7 +175,7 @@ build	Build release APK	2026-12-31T22:23:37.9483711Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
-2026-12-31T22:39:39Z in_progress/ 156af88 #53049870927
+2026-12-31T22:39:39Z completed/success 156af88 #53049870927
 2026-12-31T22:33:11Z completed/success 1fea003 #53049106891
 2026-12-31T22:30:29Z completed/success fcc76ed #53048772031
 2026-12-31T22:27:10Z completed/success 0414c06 #53048393131
