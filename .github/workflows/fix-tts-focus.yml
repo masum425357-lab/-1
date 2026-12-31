@@ -1,0 +1,127 @@
+name: Fix TTS and focus
+on:
+  push:
+    paths:
+      - .github/workflows/fix-tts-focus.yml
+permissions:
+  contents: write
+jobs:
+  fix:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
+          s = p.read_text()
+          def sub(old, new):
+              global s
+              if old not in s:
+                  raise SystemExit('missing pattern: ' + old[:70])
+              s = s.replace(old, new, 1)
+
+          sub('''            int result = tts.setLanguage(new Locale("bn", "BD"));
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts.setLanguage(Locale.getDefault());
+            }
+''', '''            configureBengaliTts();
+''')
+
+          sub('''    private void applySpeechSettings() {''', '''    private void configureBengaliTts() {
+        if (tts == null) return;
+        Locale bengali = null;
+        try {
+            for (android.speech.tts.Voice voice : tts.getVoices()) {
+                Locale locale = voice.getLocale();
+                if ("bn".equals(locale.getLanguage())) {
+                    if ("BD".equalsIgnoreCase(locale.getCountry())) {
+                        bengali = locale;
+                        break;
+                    }
+                    if (bengali == null) bengali = locale;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        if (bengali == null) bengali = new Locale("bn", "IN");
+        int result = tts.setLanguage(bengali);
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            result = tts.setLanguage(new Locale("bn", "BD"));
+        }
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            speakControl("বাংলা টিটিএস ভয়েস পাওয়া যায়নি");
+        }
+    }
+
+    private void applySpeechSettings() {''')
+
+          sub('''    private AccessibilityNodeInfo currentFocus;
+''', '''    private AccessibilityNodeInfo currentFocus;
+    private String lastFocusKey = "";
+    private int lastFocusIndex = -1;
+''')
+
+          sub('''        currentFocus = null;
+        textIndex = -1;
+        lastAnnouncedKey = "";
+''', '''        textIndex = -1;
+        lastAnnouncedKey = "";
+''')
+
+          sub('''    private void setFocus(AccessibilityNodeInfo node) {
+        currentFocus = node;
+        textIndex = -1;
+    }
+''', '''    private void setFocus(AccessibilityNodeInfo node) {
+        currentFocus = node;
+        lastFocusKey = stableFocusKey(node);
+        textIndex = -1;
+    }
+''')
+
+          sub('''        int targetIndex = forward
+                ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
+                : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
+''', '''        if (current < 0 && lastFocusKey != null && !lastFocusKey.isEmpty()) {
+            for (int i = 0; i < nodes.size(); i++) {
+                if (lastFocusKey.equals(stableFocusKey(nodes.get(i)))) {
+                    current = i;
+                    break;
+                }
+            }
+        }
+        if (current < 0 && lastFocusIndex >= 0) {
+            current = Math.min(lastFocusIndex, nodes.size() - 1);
+        }
+
+        int targetIndex = forward
+                ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
+                : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
+        lastFocusIndex = targetIndex;
+''')
+
+          sub('''    private String nodeKey(AccessibilityNodeInfo node) {''', '''    private String stableFocusKey(AccessibilityNodeInfo node) {
+        if (node == null) return "";
+        String viewId = node.getViewIdResourceName();
+        if (viewId == null) viewId = "";
+        String label = itemLabel(node);
+        if (label == null) label = "";
+        return viewId + ":" + label;
+    }
+
+    private String nodeKey(AccessibilityNodeInfo node) {''')
+
+          p.write_text(s)
+          print('patched')
+          PY
+      - name: Commit fix
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/fix-tts-focus.yml
+          git add app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
+          git commit -m 'Fix Bengali TTS selection and focus reset'
+          git push
