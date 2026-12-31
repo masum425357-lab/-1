@@ -23,6 +23,7 @@ import java.util.Locale;
 
 public class TalkBackStyleAccessibilityService extends MasumAccessibilityService {
     private static final long HOVER_FOCUS_WINDOW_MS = 1200L;
+    private static final long CONTENT_ANNOUNCE_DELAY_MS = 500L;
     private static final int MAX_LEGACY_NODES = 500;
     private static final int DEFAULT_SPEECH_RATE = 100;
 
@@ -40,6 +41,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     private final Handler focusHandler = new Handler(Looper.getMainLooper());
     private final Runnable scrollAnnounce = this::announceScrolledItem;
     private final Runnable windowAnnounce = this::announceCurrentItem;
+    private final Runnable contentAnnounce = this::announceChangedContent;
     private long lastHoverAt;
     private String lastHoverKey = "";
     private boolean internalFocusMove;
@@ -199,6 +201,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             lastFocusedKey = "";
             focusHandler.removeCallbacks(scrollAnnounce);
             focusHandler.removeCallbacks(windowAnnounce);
+            focusHandler.removeCallbacks(contentAnnounce);
             super.onAccessibilityEvent(event);
             focusHandler.postDelayed(windowAnnounce, 450L);
             return;
@@ -211,6 +214,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
 
         if (type == AccessibilityEvent.TYPE_VIEW_HOVER_ENTER) {
             focusHandler.removeCallbacks(windowAnnounce);
+            focusHandler.removeCallbacks(contentAnnounce);
             lastHoverAt = now;
             AccessibilityNodeInfo node = event.getSource();
             if (node != null) {
@@ -229,6 +233,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                 return;
             }
             focusHandler.removeCallbacks(windowAnnounce);
+            focusHandler.removeCallbacks(contentAnnounce);
             AccessibilityNodeInfo node = event.getSource();
             if (node != null && node.isVisibleToUser()) {
                 lastFocusedKey = nodeKey(node);
@@ -238,6 +243,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         }
 
         if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            scheduleContentAnnouncement();
             return;
         }
 
@@ -407,6 +413,26 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         focusHandler.postDelayed(scrollAnnounce, 220L);
     }
 
+    private void scheduleContentAnnouncement() {
+        focusHandler.removeCallbacks(contentAnnounce);
+        focusHandler.postDelayed(contentAnnounce, CONTENT_ANNOUNCE_DELAY_MS);
+    }
+
+    private void announceChangedContent() {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null || findAccessibilityFocus(root) != null) {
+            return;
+        }
+
+        AccessibilityNodeInfo first = findFirstVisibleItem(root);
+        if (first == null) {
+            return;
+        }
+
+        lastFocusedKey = nodeKey(first);
+        sayNode(first);
+    }
+
     private void announceScrolledItem() {
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) {
@@ -429,7 +455,6 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         sortByPosition(nodes);
 
         int screenHeight = getResources().getDisplayMetrics().heightPixels;
-        int screenWidth = getResources().getDisplayMetrics().widthPixels;
 
         for (AccessibilityNodeInfo node : nodes) {
             if (!node.isVisibleToUser()) {
@@ -444,8 +469,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             if (bounds.height() <= 0 || bounds.width() <= 0) {
                 continue;
             }
-            if (bounds.height() > screenHeight * 0.6f
-                    || bounds.width() > screenWidth * 0.95f) {
+            if (bounds.height() > screenHeight * 0.6f) {
                 continue;
             }
             if (bounds.bottom <= 0 || bounds.top >= screenHeight) {
@@ -634,6 +658,23 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         return null;
     }
 
+    private boolean isCompactReadableGroup(AccessibilityNodeInfo node) {
+        if (node == null || ownLabel(node) != null
+                || node.getChildCount() == 0 || node.getChildCount() > 12) {
+            return false;
+        }
+
+        Rect bounds = new Rect();
+        node.getBoundsInScreen(bounds);
+        int screenHeight = getResources().getDisplayMetrics().heightPixels;
+        if (bounds.height() <= 0 || bounds.width() <= 0
+                || bounds.height() > screenHeight * 0.30f) {
+            return false;
+        }
+
+        return resolveSpokenLabel(node, 1) != null;
+    }
+
     private void speakLabel(String text) {
         if (text == null || text.trim().length() == 0) {
             return;
@@ -681,6 +722,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         }
 
         if (ownLabel(node) != null
+                || isCompactReadableGroup(node)
                 || node.isFocusable()
                 || node.isClickable()
                 || node.isEditable()

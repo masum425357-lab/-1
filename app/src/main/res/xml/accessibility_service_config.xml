@@ -2,7 +2,7 @@
     android:settingsActivity="com.masum.screenreader.SettingsActivity"
     android:accessibilityEventTypes="typeViewHoverEnter|typeViewFocused|typeViewAccessibilityFocused|typeViewTextChanged|typeViewTextTraversedAtMovementGranularity|typeAnnouncement|typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
     android:accessibilityFeedbackType="feedbackAllMask"
-    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagRequestTouchExplorationMode|flagRequestFilterKeyEvents"
+    android:accessibilityFlags="flagDefault|flagIncludeNotImportantViews|flagReportViewIds|flagRetrieveInteractiveWindows|flagRequestTouchExplorationMode|flagRequestFilterKeyEvents"
     android:canRequestTouchExplorationMode="true"
     android:canRequestFilterKeyEvents="true"
     android:canRetrieveWindowContent="true"
