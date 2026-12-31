@@ -1,0 +1,68 @@
+name: Fix Bengali TTS and focus jump
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-tts-focus-final.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
+          s = p.read_text()
+
+          s = s.replace('tts.setLanguage(new Locale("bn", "BD"));', 'tts.setLanguage(new Locale("bn", "IN"));', 1)
+          s = s.replace('tts.setLanguage(Locale.getDefault());', 'tts.setLanguage(new Locale("bn", "BD"));', 1)
+
+          old_window = '''        currentFocus = null;
+        textIndex = -1;
+        lastAnnouncedKey = "";
+'''
+          new_window = '''        textIndex = -1;
+        lastAnnouncedKey = "";
+'''
+          s = s.replace(old_window, new_window, 1)
+
+          if 'lastAnnouncedKey.equals(nodeKey(nodes.get(i)))' not in s:
+              old_target = '''        int targetIndex = forward
+                ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
+                : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
+
+        AccessibilityNodeInfo target = nodes.get(targetIndex);
+'''
+              new_target = '''        if (current < 0 && lastAnnouncedKey != null && !lastAnnouncedKey.isEmpty()) {
+            for (int i = 0; i < nodes.size(); i++) {
+                if (lastAnnouncedKey.equals(nodeKey(nodes.get(i)))) {
+                    current = i;
+                    break;
+                }
+            }
+        }
+
+        int targetIndex = forward
+                ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
+                : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
+
+        AccessibilityNodeInfo target = nodes.get(targetIndex);
+'''
+              s = s.replace(old_target, new_target, 1)
+
+          p.write_text(s)
+          print('patched TTS and focus')
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'fix: Bengali TTS fallback and focus jump'
+          git push
