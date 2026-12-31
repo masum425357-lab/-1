@@ -33,6 +33,9 @@ jobs:
       - name: Announce item type and state
         run: python3 scripts/fix-announcements.py
 
+      - name: Recover missing button labels
+        run: python3 scripts/fix-button-names.py
+
       - name: Repair malformed newline literal
         run: |
           python3 - <<'PY'
