@@ -2,12 +2,17 @@
 
 | Field | Value |
 |---|---|
-| State | succeeded |
-| Current step | Build completed |
-| Commit | `4f6cc09d238c2da7145d0082b1e42cd76aa409b8` |
+| State | failed |
+| Current step | unknown |
+| Commit | `11d50dd9b1decd0cefad5d1802ab2d68b2effa32` |
 | Ref | `main` |
-| Updated (UTC) | 2026-12-31T23:05:18Z |
-| Run | https://github.com/masum425357-lab/-1/actions/runs/53052628139 |
+| Updated (UTC) | 2026-12-31T23:05:51Z |
+| Run | https://github.com/masum425357-lab/-1/actions/runs/53052886394 |
 
 ## What is happening
-APK built and published successfully.
+Build failed during: **unknown**
+
+## Build log tail (last 150 lines)
+```text
+build.log not available.
+```
