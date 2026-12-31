@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| State | succeeded |
-| Current step | Build completed |
-| Commit | `5a024297588e38f6c740a3149252ba281ce14915` |
+| State | running |
+| Current step | Initializing build |
+| Commit | `d3f329f77cdc2807f78d8c1c17b5388ddf4c5f67` |
 | Ref | `main` |
-| Updated (UTC) | 2026-12-31T13:48:35Z |
-| Run | https://github.com/masum425357-lab/-1/actions/runs/52975880033 |
+| Updated (UTC) | 2026-12-31T13:49:53Z |
+| Run | https://github.com/masum425357-lab/-1/actions/runs/52976192442 |
 
 ## What is happening
-APK built and published successfully.
+Now running: **Initializing build**
