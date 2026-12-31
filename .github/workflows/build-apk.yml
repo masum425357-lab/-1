@@ -30,6 +30,9 @@ jobs:
       - name: Prefer Indian Bengali female voice
         run: python3 scripts/fix-indian-bengali-voice.py
 
+      - name: Announce item type and state
+        run: python3 scripts/fix-announcements.py
+
       - name: Repair malformed newline literal
         run: |
           python3 - <<'PY'
