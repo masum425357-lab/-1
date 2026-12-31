@@ -102,6 +102,7 @@ public class SettingsActivity extends Activity {
         updateRateLabel(rateSeek.getProgress() + 50);
         updatePitchLabel(pitchSeek.getProgress() + 50);
         updateReadingModeLabel();
+        setShortcutButtonDescriptions();
 
         rateSeek.setOnSeekBarChangeListener(new SimpleSeekListener() {
             @Override
@@ -143,6 +144,8 @@ public class SettingsActivity extends Activity {
     private void updateReadingModeLabel() {
         int mode = prefs.getInt(KEY_READING_MODE, READING_MODE_ALL);
         readingModeStatus.setText(readingModeLabel(mode));
+        readingModeStatus.setContentDescription(
+                "Current reading mode: " + readingModeLabel(mode));
     }
 
     private String readingModeLabel(int mode) {
@@ -167,6 +170,8 @@ public class SettingsActivity extends Activity {
         Button active = buttonForAction(action);
         if (active != null) {
             active.setText(R.string.shortcut_press_now);
+            active.setContentDescription(
+                    "Press a physical button now for " + actionDescription(action));
         }
         Toast.makeText(this, R.string.shortcut_press_hint, Toast.LENGTH_LONG).show();
     }
@@ -208,11 +213,23 @@ public class SettingsActivity extends Activity {
     }
 
     private void updateShortcutStatuses() {
-        nextStatus.setText(statusFor(KEY_SHORTCUT_NEXT));
-        previousStatus.setText(statusFor(KEY_SHORTCUT_PREVIOUS));
-        clickStatus.setText(statusFor(KEY_SHORTCUT_CLICK));
-        scrollStatus.setText(statusFor(KEY_SHORTCUT_SCROLL));
-        suspendStatus.setText(statusFor(KEY_SHORTCUT_SUSPEND));
+        String next = statusFor(KEY_SHORTCUT_NEXT);
+        String previous = statusFor(KEY_SHORTCUT_PREVIOUS);
+        String click = statusFor(KEY_SHORTCUT_CLICK);
+        String scroll = statusFor(KEY_SHORTCUT_SCROLL);
+        String suspend = statusFor(KEY_SHORTCUT_SUSPEND);
+
+        nextStatus.setText(next);
+        previousStatus.setText(previous);
+        clickStatus.setText(click);
+        scrollStatus.setText(scroll);
+        suspendStatus.setText(suspend);
+
+        nextStatus.setContentDescription("Next item shortcut: " + next);
+        previousStatus.setContentDescription("Previous item shortcut: " + previous);
+        clickStatus.setContentDescription("Click shortcut: " + click);
+        scrollStatus.setContentDescription("Scroll shortcut: " + scroll);
+        suspendStatus.setContentDescription("Suspend or resume shortcut: " + suspend);
     }
 
     private String statusFor(String prefKey) {
@@ -265,20 +282,48 @@ public class SettingsActivity extends Activity {
         }
     }
 
+    private String actionDescription(int action) {
+        switch (action) {
+            case ACTION_NEXT:
+                return "next item";
+            case ACTION_PREVIOUS:
+                return "previous item";
+            case ACTION_CLICK:
+                return "click";
+            case ACTION_SCROLL:
+                return "scroll";
+            case ACTION_SUSPEND:
+                return "suspend or resume";
+            default:
+                return "this shortcut";
+        }
+    }
+
+    private void setShortcutButtonDescriptions() {
+        nextButton.setContentDescription("Set shortcut for next item");
+        previousButton.setContentDescription("Set shortcut for previous item");
+        clickButton.setContentDescription("Set shortcut for click");
+        scrollButton.setContentDescription("Set shortcut for scroll");
+        suspendButton.setContentDescription("Set shortcut for suspend or resume");
+    }
+
     private void resetShortcutButtons() {
         nextButton.setText(R.string.shortcut_set);
         previousButton.setText(R.string.shortcut_set);
         clickButton.setText(R.string.shortcut_set);
         scrollButton.setText(R.string.shortcut_set);
         suspendButton.setText(R.string.shortcut_set);
+        setShortcutButtonDescriptions();
     }
 
     private void updateRateLabel(int value) {
         rateValue.setText(String.format(Locale.US, "%.2fx", value / 100f));
+        rateSeek.setContentDescription("Speech rate, " + value + " percent");
     }
 
     private void updatePitchLabel(int value) {
         pitchValue.setText(String.format(Locale.US, "%.2fx", value / 100f));
+        pitchSeek.setContentDescription("Speech pitch, " + value + " percent");
     }
 
     private void saveSettings() {
