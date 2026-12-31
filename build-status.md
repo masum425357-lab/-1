@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | State | running |
-| Current step | Setting up Gradle 9.3.1 |
-| Commit | `f69863a9eee2df1b7910c70cbf2e404b80050081` |
+| Current step | Initializing build |
+| Commit | `5a024297588e38f6c740a3149252ba281ce14915` |
 | Ref | `main` |
-| Updated (UTC) | 2026-12-31T13:21:19Z |
-| Run | https://github.com/masum425357-lab/-1/actions/runs/52972090515 |
+| Updated (UTC) | 2026-12-31T13:47:42Z |
+| Run | https://github.com/masum425357-lab/-1/actions/runs/52975880033 |
 
 ## What is happening
-Now running: **Setting up Gradle 9.3.1**
+Now running: **Initializing build**
