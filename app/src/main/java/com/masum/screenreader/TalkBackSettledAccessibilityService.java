@@ -189,7 +189,6 @@ public class TalkBackSettledAccessibilityService extends TalkBackStyleAccessibil
                 ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
                 : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
         AccessibilityNodeInfo next = nodes.get(target);
-        next.performAction(AccessibilityNodeInfo.ACTION_SHOW_ON_SCREEN);
         next.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
         lastModeNodeKey = nodeKey(next);
         speakStatus(describeModeNode(next));
@@ -228,31 +227,19 @@ public class TalkBackSettledAccessibilityService extends TalkBackStyleAccessibil
     }
 
     private boolean isLink(AccessibilityNodeInfo node) {
-        CharSequence role = node.getRoleDescription();
-        if (role != null
-                && role.toString().toLowerCase(Locale.US).contains("link")) {
+        CharSequence className = node.getClassName();
+        if (className != null
+                && className.toString().toLowerCase(Locale.US).contains("link")) {
             return true;
         }
-        CharSequence className = node.getClassName();
-        return className != null
-                && className.toString().toLowerCase(Locale.US).contains("link");
+        CharSequence description = node.getContentDescription();
+        return description != null
+                && description.toString().toLowerCase(Locale.US).contains("link");
     }
 
     private boolean isControl(AccessibilityNodeInfo node) {
         if (node.isEditable() || node.isCheckable()) {
             return true;
-        }
-
-        CharSequence role = node.getRoleDescription();
-        if (role != null) {
-            String value = role.toString().toLowerCase(Locale.US);
-            if (value.contains("button")
-                    || value.contains("edit")
-                    || value.contains("checkbox")
-                    || value.contains("switch")
-                    || value.contains("combobox")) {
-                return true;
-            }
         }
 
         CharSequence className = node.getClassName();
