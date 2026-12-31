@@ -1,43 +1,19 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T20:20:18Z
-- latest commit: 5c73ab6 feat: default Indian Bengali voice and navigation sound setting (2027-01-01T02:20:04+06:00)
-- latest build run: 53032333403 (5c73ab693ad79eca97b890cf8b6104d30eac1c6d)
+- checked (UTC): 2026-12-31T20:21:11Z
+- latest commit: 6f99143 chore: trigger permanent Bengali voice and navigation sound patch (2027-01-01T02:20:52+06:00)
+- latest build run: 53032441377 (6f99143ad932407c48f090ef0a62203c0589f0e7)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
 
 ## Latest build run steps
-- build / Set up job: completed/success
-- build / Run actions/checkout@v4: in_progress/null
-- build / Apply Bengali TTS and focus fixes: pending/null
-- build / Prefer Indian Bengali female voice: pending/null
-- build / Prepare status tracking: pending/null
-- build / Initialize build status: pending/null
-- build / Set app version from run number: pending/null
-- build / Set up Java: pending/null
-- build / Install Java 17: pending/null
-- build / Set up Gradle: pending/null
-- build / Install Gradle: pending/null
-- build / Verify Android SDK: pending/null
-- build / Build release APK: pending/null
-- build / Upload APK: pending/null
-- build / Upload artifact: pending/null
-- build / Upload build log on failure: pending/null
-- build / Publish GitHub Release: pending/null
-- build / Create release: pending/null
-- build / Delete older releases: pending/null
-- build / Mark build succeeded: pending/null
-- build / Mark build failed: pending/null
+No build steps have started yet.
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Initialize build status**
-- Runner assigned: yes (GitHub Actions 1000001295)
-- Current step: Initialize build status
-- Running for: 0 minutes
+- Diagnosis: **UNKNOWN** (status: pending/none)
 
 ## Last failed run analysis
 - Failed run: #53025623690 (982fcdc1098fd2117ed91c36077fcff24ee82d5a)
@@ -86,8 +62,8 @@ build	Mark build failed	2026-12-31T19:30:08.5402739Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
-2026-12-31T20:20:13Z in_progress/ 5c73ab6 #53032333403
+2026-12-31T20:21:00Z pending/ 6f99143 #53032441377
+2026-12-31T20:20:13Z completed/cancelled 5c73ab6 #53032333403
 2026-12-31T20:03:17Z completed/success 1973ee6 #53030046992
 2026-12-31T20:02:25Z completed/cancelled 19988f5 #53029931899
 2026-12-31T19:58:04Z completed/success c3e1351 #53029348051
-2026-12-31T19:54:48Z completed/success bfb27eb #53028937730
