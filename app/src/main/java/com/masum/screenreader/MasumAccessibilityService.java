@@ -42,6 +42,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     private final Runnable announcePhysicalFocus = this::announceCurrentFocus;
 
     private TextToSpeech tts;
+    private String lastTtsLanguage = "";
     private boolean ttsReady;
     private SharedPreferences prefs;
     private String lastSpoken = "";
@@ -118,8 +119,15 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
         boolean bengali = isBengaliText(text);
+        String languageTag = bengali ? "bn" : "en";
+        if (languageTag.equals(lastTtsLanguage)) {
+            return;
+        }
         Locale desired = bengali ? new Locale("bn", "BD") : Locale.ENGLISH;
         int result = tts.setLanguage(desired);
+        if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED) {
+            lastTtsLanguage = languageTag;
+        }
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
             if (bengali) {
                 result = tts.setLanguage(new Locale("bn", "IN"));
@@ -199,14 +207,6 @@ public class MasumAccessibilityService extends AccessibilityService {
             return;
         }
 
-        if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && currentFocus == null) {
-            return;
-        }
-
-        if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-                && !sameNode(node, currentFocus)) {
-            return;
-        }
 
         setFocus(node);
         announceItem(node);
@@ -226,6 +226,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (announceTitles && title != null) {
+            applyLanguageForText(title);
             applyLanguageForText(title);
             applyLanguageForText(title);
             speak(title, true);
@@ -903,6 +904,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         lastSpoken = spoken;
         lastSpokenAt = now;
+        applyLanguageForText(spoken);
         applyLanguageForText(spoken);
         applyLanguageForText(spoken);
         speak(spoken, false);
