@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import android.view.KeyEvent;
@@ -98,12 +99,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                             .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                             .build());
-                    int result = google.setLanguage(new Locale("bn", "BD"));
-                    if (result == TextToSpeech.LANG_MISSING_DATA
-                            || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        google.setLanguage(Locale.getDefault());
-                    }
-                    selectFemaleVoice(google);
+                    applyPreferredLanguage(google);
 
                     Field ttsField = MasumAccessibilityService.class.getDeclaredField("tts");
                     ttsField.setAccessible(true);
@@ -121,6 +117,19 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                 }
             }, "com.google.android.tts");
         } catch (Exception ignored) {
+        }
+    }
+
+    private void applyPreferredLanguage(TextToSpeech engine) {
+        String language = Settings.Secure.getString(
+                getContentResolver(), Settings.Secure.TTS_DEFAULT_LANG);
+        if ("bn".equals(language)) {
+            return;
+        }
+        int result = engine.setLanguage(Locale.ENGLISH);
+        if (result == TextToSpeech.LANG_MISSING_DATA
+                || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            engine.setLanguage(Locale.getDefault());
         }
     }
 
@@ -309,7 +318,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         List<AccessibilityNodeInfo> nodes = new ArrayList<>();
         collectFocusableNodes(root, nodes);
         if (nodes.isEmpty()) {
-            speakLabel("পড়ার মতো কিছু পাওয়া যায়নি");
+            speakLabel("Nothing to read");
             return false;
         }
 
@@ -367,7 +376,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             return true;
         }
 
-        speakLabel(forward ? "শেষ আইটেম" : "প্রথম আইটেম");
+        speakLabel(forward ? "End of list" : "Start of list");
         return false;
     }
 
@@ -543,18 +552,18 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         }
 
         if (toggle) {
-            return node.isChecked() ? "চালু" : "বন্ধ";
+            return node.isChecked() ? "on" : "off";
         }
         return "";
     }
 
     private boolean hasStateSuffix(String label) {
-        return label.matches("(?i).*(off|on|বন্ধ|চালু)\\s*$");
+        return label.matches("(?i).*(off|on)\\s*$");
     }
 
     private String normalizeForRepeat(String label) {
         return label.toLowerCase(Locale.US)
-                .replaceAll("(?i)(,\\s*)?(off|on|বন্ধ|চালু)\\s*$", "")
+                .replaceAll("(?i)(,\\s*)?(off|on)\\s*$", "")
                 .replaceAll("\\s+", " ")
                 .trim();
     }
@@ -600,33 +609,33 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
 
     private String fallbackRole(AccessibilityNodeInfo node) {
         if (node.isEditable()) {
-            return "সম্পাদনা ক্ষেত্র";
+            return "edit field";
         }
         if (node.isCheckable()) {
-            return "চেকবক্স";
+            return "checkbox";
         }
         if (node.isClickable()) {
-            return "বাটন";
+            return "button";
         }
         if (node.isScrollable()) {
-            return "স্ক্রল এলাকা";
+            return "scroll area";
         }
 
         CharSequence className = node.getClassName();
         if (className != null) {
             String name = className.toString();
             if (name.contains("Button")) {
-                return "বাটন";
+                return "button";
             }
             if (name.contains("ImageView")) {
-                return "ছবি";
+                return "image";
             }
             if (name.contains("TextView")) {
-                return "লেখা";
+                return "text";
             }
         }
 
-        return "আইটেম";
+        return "item";
     }
 
     private String ownLabel(AccessibilityNodeInfo node) {

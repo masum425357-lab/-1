@@ -55,13 +55,21 @@ jobs:
                           .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
                           .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                           .build());
-                  int result = tts.setLanguage(new Locale("bn", "BD"));
-                  if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                      tts.setLanguage(Locale.getDefault());
+                  String language = android.provider.Settings.Secure.getString(
+                          getContentResolver(), android.provider.Settings.Secure.TTS_DEFAULT_LANG);
+                  if (!"bn".equals(language)) {
+                      int result = tts.setLanguage(Locale.ENGLISH);
+                      if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                          tts.setLanguage(Locale.getDefault());
+                      }
                   }
                   applySpeechSettings();
                   ttsReady = true;
-                  speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে", true);
+                  if ("bn".equals(language)) {
+                      speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে", true);
+                  } else {
+                      speak("Masum Screen Reader is on. It will stop after three minutes.", true);
+                  }
               }, engine);
           }
 
