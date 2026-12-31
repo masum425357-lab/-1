@@ -227,6 +227,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         if (announceTitles && title != null) {
             applyLanguageForText(title);
+            applyLanguageForText(title);
             speak(title, true);
         }
     }
@@ -647,6 +648,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         List<AccessibilityNodeInfo> nodes = new ArrayList<>();
         collectFocusableNodes(root, nodes);
+        addMissingClickableNodes(root, nodes);
         if (nodes.isEmpty()) {
             speak("পড়ার মতো কিছু পাওয়া যায়নি", true);
             return false;
@@ -794,7 +796,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
         lastAnnouncedKey = key;
         lastAnnouncedAt = now;
-        announceLabel(item, itemLabel(item));
+        announceLabel(item, bestButtonLabel(item));
     }
 
     private String nodeKey(AccessibilityNodeInfo node) {
@@ -808,6 +810,72 @@ public class MasumAccessibilityService extends AccessibilityService {
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
         return viewId + ":" + bounds.flattenToString() + ":" + itemLabel(node);
+    }
+
+
+    private String bestButtonLabel(AccessibilityNodeInfo node) {
+        String label = itemLabel(node);
+        if (label != null) {
+            String clean = label.trim();
+            if (clean.length() > 0
+                    && !"বাটন".equalsIgnoreCase(clean)
+                    && !"button".equalsIgnoreCase(clean)
+                    && !"নামহীন".equals(clean)
+                    && !"নামহীন বাটন".equals(clean)
+                    && !"unlabeled".equalsIgnoreCase(clean)) {
+                return clean;
+            }
+        }
+
+        String fallback = accessibleTextFallback(node);
+        if (fallback.length() > 0) {
+            return fallback;
+        }
+        if (node != null && (node.isClickable() || node.isCheckable()
+                || "android.widget.Button".equals(String.valueOf(node.getClassName())))) {
+            return "নামহীন";
+        }
+        return label == null ? "" : label;
+    }
+
+    private String accessibleTextFallback(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return "";
+        }
+        CharSequence text = node.getText();
+        if (text != null && text.toString().trim().length() > 0) {
+            return text.toString().trim();
+        }
+        CharSequence description = node.getContentDescription();
+        if (description != null && description.toString().trim().length() > 0) {
+            return description.toString().trim();
+        }
+        CharSequence hint = node.getHintText();
+        if (hint != null && hint.toString().trim().length() > 0) {
+            return hint.toString().trim();
+        }
+        return "";
+    }
+
+    private void addMissingClickableNodes(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> nodes) {
+        if (node == null || nodes.size() >= MAX_NODES) {
+            return;
+        }
+        if (node.isVisibleToUser() && (node.isClickable() || node.isCheckable())) {
+            boolean exists = false;
+            for (AccessibilityNodeInfo existing : nodes) {
+                if (sameNode(existing, node)) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) {
+                nodes.add(node);
+            }
+        }
+        for (int i = 0; i < node.getChildCount() && nodes.size() < MAX_NODES; i++) {
+            addMissingClickableNodes(node.getChild(i), nodes);
+        }
     }
 
     private void announceLabel(AccessibilityNodeInfo node, String label) {
@@ -835,6 +903,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         lastSpoken = spoken;
         lastSpokenAt = now;
+        applyLanguageForText(spoken);
         applyLanguageForText(spoken);
         speak(spoken, false);
     }
