@@ -30,6 +30,16 @@ jobs:
       - name: Prefer Indian Bengali female voice
         run: python3 scripts/fix-indian-bengali-voice.py
 
+      - name: Repair malformed newline literal
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
+          s = p.read_text()
+          s = s.replace("if (c == '" + chr(10) + "')", "if (c == '\\n')")
+          p.write_text(s)
+          PY
+
       - name: Prepare status tracking
         run: |
           git config user.name "github-actions[bot]"
