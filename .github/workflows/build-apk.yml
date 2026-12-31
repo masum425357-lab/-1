@@ -82,6 +82,9 @@ jobs:
       - name: Apply Bengali TTS and focus fixes
         run: python3 scripts/apply-fixes.py
 
+      - name: Prefer Indian Bengali female voice
+        run: python3 scripts/fix-indian-bengali-voice.py
+
       - name: Prepare status tracking
         run: |
           git config user.name "github-actions[bot]"
