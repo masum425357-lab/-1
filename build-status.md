@@ -2,17 +2,12 @@
 
 | Field | Value |
 |---|---|
-| State | failed |
-| Current step | unknown |
-| Commit | `11d50dd9b1decd0cefad5d1802ab2d68b2effa32` |
+| State | running |
+| Current step | Initializing build |
+| Commit | `2182356c751438ec1d808dca10c8bee19f993f2e` |
 | Ref | `main` |
-| Updated (UTC) | 2026-12-31T23:05:51Z |
-| Run | https://github.com/masum425357-lab/-1/actions/runs/53052886394 |
+| Updated (UTC) | 2026-12-31T23:08:59Z |
+| Run | https://github.com/masum425357-lab/-1/actions/runs/53053262595 |
 
 ## What is happening
-Build failed during: **unknown**
-
-## Build log tail (last 150 lines)
-```text
-build.log not available.
-```
+Now running: **Initializing build**
