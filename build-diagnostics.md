@@ -1,8 +1,8 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T20:02:33Z
-- latest commit: 19988f5 refactor: remove legacy English TTS injection from build (2027-01-01T02:02:16+06:00)
-- latest build run: 53029931899 (19988f589b1d1df194958d6bf127228ec11abd2a)
+- checked (UTC): 2026-12-31T20:03:27Z
+- latest commit: 1973ee6 chore: persist Indian Bengali voice into Java source (2027-01-01T02:03:08+06:00)
+- latest build run: 53030046992 (1973ee635dae6f6559b5c7462a0e253ace6d0961)
 
 ## build-apk.yml state
 state: active
@@ -36,7 +36,7 @@ job: build - in_progress/
 
 ## Where and why it is stuck
 - Diagnosis: **BUILD STUCK AT STEP — Set app version from run number**
-- Runner assigned: yes (GitHub Actions 1000001285)
+- Runner assigned: yes (GitHub Actions 1000001289)
 - Current step: Set app version from run number
 - Running for: 0 minutes
 
@@ -87,8 +87,8 @@ build	Mark build failed	2026-12-31T19:30:08.5402739Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
-2026-12-31T20:02:25Z in_progress/ 19988f5 #53029931899
+2026-12-31T20:03:17Z in_progress/ 1973ee6 #53030046992
+2026-12-31T20:02:25Z completed/cancelled 19988f5 #53029931899
 2026-12-31T19:58:04Z completed/success c3e1351 #53029348051
 2026-12-31T19:54:48Z completed/success bfb27eb #53028937730
 2026-12-31T19:39:08Z completed/success 8c35bbe #53026865184
-2026-12-31T19:30:00Z completed/failure 982fcdc #53025623690
