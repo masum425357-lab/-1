@@ -35,4 +35,13 @@ echo "$STEP" > .ci-step
 
 git add build-status.md
 git diff --cached --quiet || git commit -m "ci: status -> $STEP [skip ci]"
-git push origin "HEAD:${GITHUB_REF_NAME}" || true
+
+for attempt in 1 2 3 4 5; do
+  git pull --rebase --autostash origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 || true
+  if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+    exit 0
+  fi
+  sleep 2
+done
+
+exit 0

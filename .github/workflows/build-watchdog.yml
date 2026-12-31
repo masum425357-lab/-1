@@ -1,5 +1,8 @@
 name: Build watchdog
 on:
+  workflow_run:
+    workflows: [ "Build APK" ]
+    types: [ completed ]
   push:
     branches: [ main ]
     paths-ignore: [ 'build-status.md', 'build-diagnostics.md' ]
