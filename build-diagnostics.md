@@ -1,90 +1,23 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T23:52:51Z
-- latest commit: f7834e7 ci: status -> Building APK (gradle assembleRelease) [skip ci] (2026-12-31T23:52:38Z)
-- latest build run: 53058081710 (3f16325e92669a4a7e0ca07f1a690bfe493d43fc)
+- checked (UTC): 2026-12-31T23:58:02Z
+- latest commit: a150551 Fix reading mode build errors (2027-01-01T05:57:48+06:00)
+- latest build run: 53058744013 (a1505512907179f21a7f580834b9ed0dc17949b1)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - completed/failure
+job: build - in_progress/
 
 ## Latest build run steps
-- build / Set up job: completed/success
-- build / Run actions/checkout@v4: completed/success
-- build / Apply Bengali TTS and focus fixes: completed/success
-- build / Prefer Indian Bengali female voice: completed/success
-- build / Announce item type and state: completed/success
-- build / Recover missing button labels: completed/success
-- build / Repair malformed newline literal: completed/success
-- build / Prepare status tracking: completed/success
-- build / Initialize build status: completed/success
-- build / Set app version from run number: completed/success
-- build / Set up Java: completed/success
-- build / Install Java 17: completed/success
-- build / Set up Gradle: completed/success
-- build / Install Gradle: completed/success
-- build / Verify Android SDK: completed/success
-- build / Build release APK: completed/failure
-- build / Upload APK: completed/skipped
-- build / Upload artifact: completed/skipped
-- build / Upload build log on failure: completed/success
-- build / Publish GitHub Release: completed/skipped
-- build / Create release: completed/skipped
-- build / Delete older releases: completed/skipped
-- build / Mark build succeeded: completed/skipped
-- build / Mark build failed: completed/success
-- build / Post Install Java 17: completed/success
-- build / Post Run actions/checkout@v4: completed/success
-- build / Complete job: completed/success
+- build / Set up job: in_progress/null
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD FAILED**
-- Failed at: build / Build release APK
-- Error lines:
-```text
-build	Build release APK	2026-12-31T23:52:24.8638902Z Caching disabled for MergeInstrumentationAnalysisTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.2/c4a06a64e650562f30b7bf9aaec1bfed43aca12b/failureaccess-1.0.2.jar because:
-build	Build release APK	2026-12-31T23:52:24.9560829Z Caching disabled for ExternalDependencyInstrumentingArtifactTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.2/c4a06a64e650562f30b7bf9aaec1bfed43aca12b/failureaccess-1.0.2.jar because:
-build	Build release APK	2026-12-31T23:52:33.9606697Z file or directory '/home/runner/work/-1/-1/app/src/main/kotlin', not found
-build	Build release APK	2026-12-31T23:52:33.9636208Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T23:52:33.9666109Z file or directory '/home/runner/work/-1/-1/app/src/release/kotlin', not found
-build	Build release APK	2026-12-31T23:52:33.9666585Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T23:52:33.9696208Z file or directory '/home/runner/work/-1/-1/app/src/main/kotlin', not found
-build	Build release APK	2026-12-31T23:52:33.9698833Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T23:52:33.9726588Z file or directory '/home/runner/work/-1/-1/app/src/release/kotlin', not found
-build	Build release APK	2026-12-31T23:52:33.9756085Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T23:52:35.9557171Z Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
-build	Build release APK	2026-12-31T23:52:35.9558453Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T23:52:36.4529360Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:192: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.4547422Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:231: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.4549318Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:246: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.4551586Z 3 errors
-build	Build release APK	2026-12-31T23:52:36.5521665Z > Task :app:compileReleaseJavaWithJavac FAILED
-build	Build release APK	2026-12-31T23:52:36.5542332Z FAILURE: Build failed with an exception.
-build	Build release APK	2026-12-31T23:52:36.5542666Z Execution failed for task ':app:compileReleaseJavaWithJavac'.
-build	Build release APK	2026-12-31T23:52:36.5542894Z > Compilation failed; see the compiler output below.
-build	Build release APK	2026-12-31T23:52:36.5543524Z   /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:192: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5576029Z   /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:231: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5578153Z   /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:246: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5580511Z   3 errors
-build	Build release APK	2026-12-31T23:52:36.5581367Z > Check your code and dependencies to fix the compilation error(s)
-build	Build release APK	2026-12-31T23:52:36.5582575Z * Exception is:
-build	Build release APK	2026-12-31T23:52:36.5583290Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileReleaseJavaWithJavac'.
-build	Build release APK	2026-12-31T23:52:36.5584961Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
-build	Build release APK	2026-12-31T23:52:36.5599214Z 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-build	Build release APK	2026-12-31T23:52:36.5620020Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-build	Build release APK	2026-12-31T23:52:36.5621635Z Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-build	Build release APK	2026-12-31T23:52:36.5622589Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:192: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5625390Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:231: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5628200Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:246: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5631596Z 3 errors
-build	Build release APK	2026-12-31T23:52:36.5633612Z 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-build	Build release APK	2026-12-31T23:52:36.5686270Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
-build	Build release APK	2026-12-31T23:52:36.5686972Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
-build	Build release APK	2026-12-31T23:52:36.5742225Z BUILD FAILED in 36s
-build	Build release APK	2026-12-31T23:52:36.7916728Z ##[error]Process completed with exit code 1.
-```
+- Diagnosis: **BUILD STUCK AT STEP — Set app version from run number**
+- Runner assigned: yes (GitHub Actions 1000001397)
+- Current step: Set app version from run number
+- Running for: 0 minutes
 
 ## Last failed run analysis
 - Failed run: #53058081710 (3f16325e92669a4a7e0ca07f1a690bfe493d43fc)
@@ -219,8 +152,8 @@ build	Build release APK	2026-12-31T23:52:36.7916728Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
+2026-12-31T23:57:57Z in_progress/ a150551 #53058744013
 2026-12-31T23:51:43Z completed/failure 3f16325 #53058081710
 2026-12-31T23:45:32Z completed/success 18d18e0 #53057404585
 2026-12-31T23:28:48Z completed/success a8ce5c3 #53055532614
 2026-12-31T23:23:20Z completed/success 4544ffa #53054933632
-2026-12-31T23:08:53Z completed/success 2182356 #53053262595
