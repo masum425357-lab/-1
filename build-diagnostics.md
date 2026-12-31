@@ -1,8 +1,8 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T19:39:29Z
-- latest commit: 8c35bbe ci: trigger fresh build with step diagnostics (2027-01-01T01:38:59+06:00)
-- latest build run: 53026865184 (8c35bbe3c7a15667583f81246ddbe48c7e8ea239)
+- checked (UTC): 2026-12-31T19:58:14Z
+- latest commit: c3e1351 fix: reliable build status, diagnostics, and race-free patches (2027-01-01T01:57:55+06:00)
+- latest build run: 53029348051 (c3e1351e0e564f306f5a0f53b2c93044edd2c0e2)
 
 ## build-apk.yml state
 state: active
@@ -15,13 +15,14 @@ job: build - in_progress/
 - build / Run actions/checkout@v4: completed/success
 - build / Apply Google TTS startup with system fallback: completed/success
 - build / Apply Bengali TTS and focus fixes: completed/success
+- build / Prefer Indian Bengali female voice: completed/success
 - build / Prepare status tracking: completed/success
-- build / Initialize build status: completed/success
-- build / Set app version from run number: completed/success
-- build / Set up Java: completed/success
-- build / Install Java 17: completed/success
-- build / Set up Gradle: completed/success
-- build / Install Gradle: in_progress/null
+- build / Initialize build status: in_progress/null
+- build / Set app version from run number: pending/null
+- build / Set up Java: pending/null
+- build / Install Java 17: pending/null
+- build / Set up Gradle: pending/null
+- build / Install Gradle: pending/null
 - build / Verify Android SDK: pending/null
 - build / Build release APK: pending/null
 - build / Upload APK: pending/null
@@ -32,14 +33,12 @@ job: build - in_progress/
 - build / Delete older releases: pending/null
 - build / Mark build succeeded: pending/null
 - build / Mark build failed: pending/null
-- build / Post Install Gradle: pending/null
-- build / Post Install Java 17: pending/null
 - build / Post Run actions/checkout@v4: pending/null
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Install Gradle**
-- Runner assigned: yes (GitHub Actions 1000001277)
-- Current step: Install Gradle
+- Diagnosis: **BUILD STUCK AT STEP — Set app version from run number**
+- Runner assigned: yes (GitHub Actions 1000001283)
+- Current step: Set app version from run number
 - Running for: 0 minutes
 
 ## Last failed run analysis
@@ -89,8 +88,8 @@ build	Mark build failed	2026-12-31T19:30:08.5402739Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
-2026-12-31T19:39:08Z in_progress/ 8c35bbe #53026865184
+2026-12-31T19:58:04Z in_progress/ c3e1351 #53029348051
+2026-12-31T19:54:48Z completed/success bfb27eb #53028937730
+2026-12-31T19:39:08Z completed/success 8c35bbe #53026865184
 2026-12-31T19:30:00Z completed/failure 982fcdc #53025623690
 2026-12-31T19:26:09Z completed/failure 5ddd6ce #53025129309
-2026-12-31T19:11:54Z completed/failure 104204e #53023170720
-2026-12-31T19:04:09Z completed/failure 4b169fe #53022074128
