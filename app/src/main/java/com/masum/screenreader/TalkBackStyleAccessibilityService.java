@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
+import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
@@ -244,6 +245,26 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     }
 
     @Override
+    public boolean onKeyEvent(KeyEvent event) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() > 0) {
+            return super.onKeyEvent(event);
+        }
+        int keyCode = event.getKeyCode();
+        SharedPreferences p = getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE);
+        int next = p.getInt(SettingsActivity.KEY_SHORTCUT_NEXT, -1);
+        int previous = p.getInt(SettingsActivity.KEY_SHORTCUT_PREVIOUS, -1);
+        if (next != -1 && keyCode == next) {
+            moveAccessibilityFocus(true);
+            return true;
+        }
+        if (previous != -1 && keyCode == previous) {
+            moveAccessibilityFocus(false);
+            return true;
+        }
+        return super.onKeyEvent(event);
+    }
+
+    @Override
     public boolean onGesture(int gestureId) {
         switch (gestureId) {
             case LEGACY_SWIPE_RIGHT:
@@ -282,6 +303,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         List<AccessibilityNodeInfo> nodes = new ArrayList<>();
         collectFocusableNodes(root, nodes);
         if (nodes.isEmpty()) {
+            speakLabel("পড়ার মতো কিছু পাওয়া যায়নি");
             return false;
         }
 
@@ -294,28 +316,53 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                 current = i;
                 break;
             }
-            if (current < 0 && !lastFocusedKey.isEmpty()
+            if (current < 0 && focused == null && !lastFocusedKey.isEmpty()
                     && nodeKey(nodes.get(i)).equals(lastFocusedKey)) {
                 current = i;
             }
         }
 
-        int next;
-        if (current < 0) {
-            next = forward ? 0 : nodes.size() - 1;
-        } else if (forward) {
-            next = Math.min(current + 1, nodes.size() - 1);
-        } else {
-            next = Math.max(current - 1, 0);
+        int step = forward ? 1 : -1;
+        int index = current < 0 ? (forward ? 0 : nodes.size() - 1) : current + step;
+
+        while (index >= 0 && index < nodes.size()) {
+            AccessibilityNodeInfo target = nodes.get(index);
+            if (target.isVisibleToUser()) {
+                internalFocusMove = true;
+                boolean moved = target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+                if (moved) {
+                    focusHandler.postDelayed(() -> internalFocusMove = false, 700L);
+                    lastFocusedKey = nodeKey(target);
+                    lastSpokenBase = "";
+                    lastSpokenNodeKey = "";
+                    sayNode(target);
+                    return true;
+                }
+                internalFocusMove = false;
+            }
+            index += step;
         }
 
-        AccessibilityNodeInfo target = nodes.get(next);
-        internalFocusMove = true;
-        boolean moved = target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
-        focusHandler.postDelayed(() -> internalFocusMove = false, 700L);
-        lastFocusedKey = nodeKey(target);
-        sayNode(target);
-        return moved;
+        if (scrollAccessibilityFocus(forward)) {
+            focusHandler.postDelayed(() -> {
+                AccessibilityNodeInfo r = getRootInActiveWindow();
+                if (r == null) {
+                    return;
+                }
+                AccessibilityNodeInfo first = findFirstVisibleItem(r);
+                if (first != null) {
+                    first.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+                    lastFocusedKey = nodeKey(first);
+                    lastSpokenBase = "";
+                    lastSpokenNodeKey = "";
+                    sayNode(first);
+                }
+            }, 350L);
+            return true;
+        }
+
+        speakLabel(forward ? "শেষ আইটেম" : "প্রথম আইটেম");
+        return false;
     }
 
     private boolean clickAccessibilityFocus() {
