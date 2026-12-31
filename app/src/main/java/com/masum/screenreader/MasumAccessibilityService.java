@@ -170,11 +170,21 @@ public class MasumAccessibilityService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
-        if (!ttsReady || event == null || suspended) {
+        if (event == null || suspended) {
             return;
         }
 
         int type = event.getEventType();
+
+        if (type == AccessibilityEvent.TYPE_VIEW_CLICKED
+                || type == AccessibilityEvent.TYPE_VIEW_SELECTED) {
+            AccessibilityNodeInfo clicked = event.getSource();
+            if (clicked != null && clicked.isVisibleToUser()) {
+                setFocus(clicked);
+                announceItem(clicked);
+            }
+            return;
+        }
 
         if (type == AccessibilityEvent.TYPE_ANNOUNCEMENT) {
             for (CharSequence text : event.getText()) {
@@ -239,6 +249,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (announceTitles && title != null) {
+            applyLanguageForText(title);
             applyLanguageForText(title);
             applyLanguageForText(title);
             applyLanguageForText(title);
@@ -362,8 +373,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         if (c == ' ') {
             return "স্পেস";
         }
-        if (c == '
-') {
+        if (c == '\n') {
             return "এন্টার";
         }
         if (c == '@') {
@@ -1035,6 +1045,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         lastSpoken = spoken;
         lastSpokenAt = now;
+        applyLanguageForText(spoken);
         applyLanguageForText(spoken);
         applyLanguageForText(spoken);
         applyLanguageForText(spoken);
