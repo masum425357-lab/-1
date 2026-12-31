@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | State | running |
-| Current step | Setting app version |
+| Current step | Setting up Java 17 |
 | Commit | `4f6cc09d238c2da7145d0082b1e42cd76aa409b8` |
 | Ref | `main` |
-| Updated (UTC) | 2026-12-31T23:03:45Z |
+| Updated (UTC) | 2026-12-31T23:03:46Z |
 | Run | https://github.com/masum425357-lab/-1/actions/runs/53052628139 |
 
 ## What is happening
-Now running: **Setting app version**
+Now running: **Setting up Java 17**
