@@ -1,24 +1,46 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T23:23:28Z
-- latest commit: 4544ffa feat: toggle screen reader with long press on suspend shortcut (2027-01-01T05:23:11+06:00)
+- checked (UTC): 2026-12-31T23:25:23Z
+- latest commit: 4121170 ci: status -> Build completed [skip ci] (2026-12-31T23:25:12Z)
 - latest build run: 53054933632 (4544ffaf0cade6f4a7b72b0efea7c8a6fe94eedb)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - queued/
+job: build - completed/success
 
 ## Latest build run steps
-No build steps have started yet.
+- build / Set up job: completed/success
+- build / Run actions/checkout@v4: completed/success
+- build / Apply Bengali TTS and focus fixes: completed/success
+- build / Prefer Indian Bengali female voice: completed/success
+- build / Announce item type and state: completed/success
+- build / Recover missing button labels: completed/success
+- build / Repair malformed newline literal: completed/success
+- build / Prepare status tracking: completed/success
+- build / Initialize build status: completed/success
+- build / Set app version from run number: completed/success
+- build / Set up Java: completed/success
+- build / Install Java 17: completed/success
+- build / Set up Gradle: completed/success
+- build / Install Gradle: completed/success
+- build / Verify Android SDK: completed/success
+- build / Build release APK: completed/success
+- build / Upload APK: completed/success
+- build / Upload artifact: completed/success
+- build / Upload build log on failure: completed/skipped
+- build / Publish GitHub Release: completed/success
+- build / Create release: completed/success
+- build / Delete older releases: completed/success
+- build / Mark build succeeded: completed/success
+- build / Mark build failed: completed/skipped
+- build / Post Install Java 17: completed/success
+- build / Post Run actions/checkout@v4: completed/success
+- build / Complete job: completed/success
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD NOT STARTED — NO RUNNER ASSIGNED**
-- Runner assigned: no
-- Waiting in queue: 0 minutes
-- Requested runner labels: ubuntu-latest
-- GitHub does not expose the scheduler's exact reason for withholding a runner.
+- Diagnosis: **BUILD SUCCEEDED**
 
 ## Last failed run analysis
 - Failed run: #53052886394 (11d50dd9b1decd0cefad5d1802ab2d68b2effa32)
@@ -59,7 +81,7 @@ build	Apply click event and newline fix	2026-12-31T23:05:51.4523686Z ##[error]Pr
 ```
 
 ## Recent Build APK runs
-2026-12-31T23:23:20Z queued/ 4544ffa #53054933632
+2026-12-31T23:23:20Z completed/success 4544ffa #53054933632
 2026-12-31T23:08:53Z completed/success 2182356 #53053262595
 2026-12-31T23:05:40Z completed/failure 11d50dd #53052886394
 2026-12-31T23:03:33Z completed/success 4f6cc09 #53052628139
