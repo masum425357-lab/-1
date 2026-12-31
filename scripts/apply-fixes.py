@@ -174,6 +174,46 @@ if 'addMissingClickableNodes(root, nodes);' not in s:
         1,
     )
 
+# Announce newly focused file-list items immediately instead of waiting for a focus event.
+if 'TYPE_WINDOW_CONTENT_CHANGED && currentFocus == null' in s:
+    s = s.replace(
+        '''        if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && currentFocus == null) {
+            return;
+        }
+
+        if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+                && !sameNode(node, currentFocus)) {
+            return;
+        }
+''',
+        '',
+        1,
+    )
+
+# Avoid switching the TTS language again when consecutive items use the same language.
+if 'lastTtsLanguage' not in s:
+    s = s.replace(
+        '    private TextToSpeech tts;',
+        '    private TextToSpeech tts;\n    private String lastTtsLanguage = "";',
+        1,
+    )
+    s = s.replace(
+        '''        boolean bengali = isBengaliText(text);
+        Locale desired = bengali ? new Locale("bn", "BD") : Locale.ENGLISH;
+        int result = tts.setLanguage(desired);''',
+        '''        boolean bengali = isBengaliText(text);
+        String languageTag = bengali ? "bn" : "en";
+        if (languageTag.equals(lastTtsLanguage)) {
+            return;
+        }
+        Locale desired = bengali ? new Locale("bn", "BD") : Locale.ENGLISH;
+        int result = tts.setLanguage(desired);
+        if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED) {
+            lastTtsLanguage = languageTag;
+        }''',
+        1,
+    )
+
 p.write_text(s)
 
 # Persist the patched Java file into the repository when running in GitHub Actions.
@@ -191,9 +231,9 @@ if os.environ.get('GITHUB_ACTIONS') == 'true':
         )
         subprocess.run(['git', 'add', target], check=True)
         subprocess.run(
-            ['git', 'commit', '-m', 'Persist universal button recognition [skip ci]'],
+            ['git', 'commit', '-m', 'Persist fast file navigation fixes [skip ci]'],
             check=True,
         )
         subprocess.run(['git', 'push'], check=True)
 
-print('Bengali/English TTS, focus and universal button fixes applied')
+print('TTS, focus, universal button and fast file navigation fixes applied')
