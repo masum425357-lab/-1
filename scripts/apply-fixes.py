@@ -88,6 +88,92 @@ new_target = '''        if (current < 0 && lastAnnouncedKey != null && !lastAnno
 if 'lastAnnouncedKey.equals(nodeKey(nodes.get(i)))' not in s:
     s = s.replace(old_target, new_target, 1)
 
+# Recognize every button or control, including ones with no accessible name.
+if 'bestButtonLabel' not in s:
+    s = s.replace(
+        '        announceLabel(item, itemLabel(item));',
+        '        announceLabel(item, bestButtonLabel(item));',
+        1,
+    )
+    helper = '''
+    private String bestButtonLabel(AccessibilityNodeInfo node) {
+        String label = itemLabel(node);
+        if (label != null) {
+            String clean = label.trim();
+            if (clean.length() > 0
+                    && !"বাটন".equalsIgnoreCase(clean)
+                    && !"button".equalsIgnoreCase(clean)
+                    && !"নামহীন".equals(clean)
+                    && !"নামহীন বাটন".equals(clean)
+                    && !"unlabeled".equalsIgnoreCase(clean)) {
+                return clean;
+            }
+        }
+
+        String fallback = accessibleTextFallback(node);
+        if (fallback.length() > 0) {
+            return fallback;
+        }
+        if (node != null && (node.isClickable() || node.isCheckable()
+                || "android.widget.Button".equals(String.valueOf(node.getClassName())))) {
+            return "নামহীন";
+        }
+        return label == null ? "" : label;
+    }
+
+    private String accessibleTextFallback(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return "";
+        }
+        CharSequence text = node.getText();
+        if (text != null && text.toString().trim().length() > 0) {
+            return text.toString().trim();
+        }
+        CharSequence description = node.getContentDescription();
+        if (description != null && description.toString().trim().length() > 0) {
+            return description.toString().trim();
+        }
+        CharSequence hint = node.getHintText();
+        if (hint != null && hint.toString().trim().length() > 0) {
+            return hint.toString().trim();
+        }
+        return "";
+    }
+
+    private void addMissingClickableNodes(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> nodes) {
+        if (node == null || nodes.size() >= MAX_NODES) {
+            return;
+        }
+        if (node.isVisibleToUser() && (node.isClickable() || node.isCheckable())) {
+            boolean exists = false;
+            for (AccessibilityNodeInfo existing : nodes) {
+                if (sameNode(existing, node)) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) {
+                nodes.add(node);
+            }
+        }
+        for (int i = 0; i < node.getChildCount() && nodes.size() < MAX_NODES; i++) {
+            addMissingClickableNodes(node.getChild(i), nodes);
+        }
+    }
+'''
+    s = s.replace(
+        '    private void announceLabel(AccessibilityNodeInfo node, String label) {',
+        helper + '\n    private void announceLabel(AccessibilityNodeInfo node, String label) {',
+        1,
+    )
+
+if 'addMissingClickableNodes(root, nodes);' not in s:
+    s = s.replace(
+        '        collectFocusableNodes(root, nodes);',
+        '        collectFocusableNodes(root, nodes);\n        addMissingClickableNodes(root, nodes);',
+        1,
+    )
+
 p.write_text(s)
 
 # Persist the patched Java file into the repository when running in GitHub Actions.
@@ -105,9 +191,9 @@ if os.environ.get('GITHUB_ACTIONS') == 'true':
         )
         subprocess.run(['git', 'add', target], check=True)
         subprocess.run(
-            ['git', 'commit', '-m', 'Persist TTS and focus fixes [skip ci]'],
+            ['git', 'commit', '-m', 'Persist universal button recognition [skip ci]'],
             check=True,
         )
         subprocess.run(['git', 'push'], check=True)
 
-print('Bengali/English TTS and focus fixes applied')
+print('Bengali/English TTS, focus and universal button fixes applied')
