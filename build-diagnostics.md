@@ -1,19 +1,24 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T20:33:34Z
-- latest commit: ab67a23 fix: apply password character reading in base service (2027-01-01T02:33:17+06:00)
-- latest build run: 53034077730 (ab67a2309e9415dc1d89c51dbb5528adc66f2016)
+- checked (UTC): 2026-12-31T20:34:11Z
+- latest commit: d16f792 chore: trigger base password patch (2027-01-01T02:33:58+06:00)
+- latest build run: 53034168080 (d16f7927ebb4baa3d9008a266a0dd90a13dd0a73)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
+job: build - queued/
 
 ## Latest build run steps
 No build steps have started yet.
 
 ## Where and why it is stuck
-- Diagnosis: **UNKNOWN** (status: pending/none)
+- Diagnosis: **BUILD NOT STARTED — NO RUNNER ASSIGNED**
+- Runner assigned: no
+- Waiting in queue: 0 minutes
+- Requested runner labels: ubuntu-latest
+- GitHub does not expose the scheduler's exact reason for withholding a runner.
 
 ## Last failed run analysis
 - Failed run: #53025623690 (982fcdc1098fd2117ed91c36077fcff24ee82d5a)
@@ -116,8 +121,8 @@ build	UNKNOWN STEP	2026-12-31T19:30:08.7448592Z ##[warning]Node.js 20 is depreca
 ```
 
 ## Recent Build APK runs
-2026-12-31T20:33:26Z in_progress/ ab67a23 #53034077730
+2026-12-31T20:34:07Z queued/ d16f792 #53034168080
+2026-12-31T20:33:26Z completed/cancelled ab67a23 #53034077730
 2026-12-31T20:32:29Z completed/cancelled ce57734 #53033949474
 2026-12-31T20:21:00Z completed/success 6f99143 #53032441377
 2026-12-31T20:20:13Z completed/cancelled 5c73ab6 #53032333403
-2026-12-31T20:03:17Z completed/success 1973ee6 #53030046992
