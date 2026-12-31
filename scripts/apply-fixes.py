@@ -1,17 +1,66 @@
 from pathlib import Path
+import re
 
 p = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
 s = p.read_text()
 
-s = s.replace('tts.setLanguage(Locale.ENGLISH);', 'tts.setLanguage(new Locale("bn", "IN"));', 1)
-s = s.replace('tts.setLanguage(Locale.getDefault());', 'tts.setLanguage(new Locale("bn", "BD"));', 1)
+# Add automatic Bengali/English language selection for every spoken text.
+if 'applyLanguageForText' not in s:
+    helper = '''
+    private boolean isBengaliText(String text) {
+        if (text == null) {
+            return false;
+        }
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= '\\u0980' && c <= '\\u09FF') {
+                return true;
+            }
+        }
+        return false;
+    }
 
-s = s.replace('''        currentFocus = null;
+    private void applyLanguageForText(String text) {
+        if (tts == null) {
+            return;
+        }
+        boolean bengali = isBengaliText(text);
+        Locale desired = bengali ? new Locale("bn", "BD") : Locale.ENGLISH;
+        int result = tts.setLanguage(desired);
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            if (bengali) {
+                result = tts.setLanguage(new Locale("bn", "IN"));
+            }
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts.setLanguage(Locale.getDefault());
+            }
+        }
+    }
+'''
+    s = s.replace('    private void applySpeechSettings() {', helper + '\n    private void applySpeechSettings() {', 1)
+
+# Prefer changing language inside speak(), so every announcement is covered.
+if 'applyLanguageForText(text);' not in s:
+    s = re.sub(
+        r'(private void speak\\(String text[^)]*\\)\\s*\\{)',
+        r'\\1\n        applyLanguageForText(text);',
+        s,
+        count=1,
+    )
+    if 'applyLanguageForText(text);' not in s:
+        s = s.replace('        speak(spoken, false);', '        applyLanguageForText(spoken);\n        speak(spoken, false);', 1)
+        s = s.replace('            speak(title, true);', '            applyLanguageForText(title);\n            speak(title, true);', 1)
+
+s = s.replace(
+    '''        currentFocus = null;
         textIndex = -1;
         lastAnnouncedKey = "";
-''', '''        textIndex = -1;
+''',
+    '''        textIndex = -1;
         lastAnnouncedKey = "";
-''', 1)
+''',
+    1,
+)
 
 old_target = '''        int targetIndex = forward
                 ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
@@ -34,7 +83,8 @@ new_target = '''        if (current < 0 && lastAnnouncedKey != null && !lastAnno
 
         AccessibilityNodeInfo target = nodes.get(targetIndex);
 '''
-s = s.replace(old_target, new_target, 1)
+if 'lastAnnouncedKey.equals(nodeKey(nodes.get(i)))' not in s:
+    s = s.replace(old_target, new_target, 1)
 
 p.write_text(s)
-print('Bengali TTS and focus fixes applied')
+print('Bengali/English TTS and focus fixes applied')
