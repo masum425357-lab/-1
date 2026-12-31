@@ -1,5 +1,6 @@
 package com.masum.screenreader;
 
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
@@ -99,7 +100,23 @@ public class TalkBackSettledAccessibilityService extends TalkBackStyleAccessibil
 
     private void toggleReaderSuspended() {
         readerSuspended = !readerSuspended;
+        applyTouchExplorationForReaderState();
         speakStatus(readerSuspended ? "স্ক্রিন রিডার বন্ধ" : "স্ক্রিন রিডার চালু");
+    }
+
+    private void applyTouchExplorationForReaderState() {
+        AccessibilityServiceInfo info = getServiceInfo();
+        if (info == null) {
+            return;
+        }
+
+        int touchExploration = AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE;
+        if (readerSuspended) {
+            info.flags &= ~touchExploration;
+        } else {
+            info.flags |= touchExploration;
+        }
+        setServiceInfo(info);
     }
 
     private boolean clickFocusedItem() {
