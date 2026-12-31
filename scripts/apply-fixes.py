@@ -1,5 +1,7 @@
 from pathlib import Path
+import os
 import re
+import subprocess
 
 p = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
 s = p.read_text()
@@ -87,4 +89,25 @@ if 'lastAnnouncedKey.equals(nodeKey(nodes.get(i)))' not in s:
     s = s.replace(old_target, new_target, 1)
 
 p.write_text(s)
+
+# Persist the patched Java file into the repository when running in GitHub Actions.
+if os.environ.get('GITHUB_ACTIONS') == 'true':
+    target = str(p)
+    changed = subprocess.run(
+        ['git', 'diff', '--quiet', '--', target],
+        check=False,
+    ).returncode != 0
+    if changed:
+        subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+        subprocess.run(
+            ['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'],
+            check=True,
+        )
+        subprocess.run(['git', 'add', target], check=True)
+        subprocess.run(
+            ['git', 'commit', '-m', 'Persist TTS and focus fixes [skip ci]'],
+            check=True,
+        )
+        subprocess.run(['git', 'push'], check=True)
+
 print('Bengali/English TTS and focus fixes applied')
