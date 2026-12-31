@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | State | running |
-| Current step | Setting up Java 17 |
+| Current step | Setting up Gradle 9.3.1 |
 | Commit | `4544ffaf0cade6f4a7b72b0efea7c8a6fe94eedb` |
 | Ref | `main` |
-| Updated (UTC) | 2026-12-31T23:23:44Z |
+| Updated (UTC) | 2026-12-31T23:23:46Z |
 | Run | https://github.com/masum425357-lab/-1/actions/runs/53054933632 |
 
 ## What is happening
-Now running: **Setting up Java 17**
+Now running: **Setting up Gradle 9.3.1**
