@@ -38,6 +38,14 @@ jobs:
             echo "## Latest build run jobs"
             gh run view "$RUN_ID" --json jobs --jq '.jobs[] | "job: \(.name) - \(.status)/\(.conclusion)"' 2>&1
             echo ""
+            echo "## Latest build run steps"
+            JOB_STEPS=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs" --jq '.jobs[] | .name as $job | .steps[]? | "- \($job) / \(.name): \(.status)/\(.conclusion)"' 2>&1)
+            if [ -n "$JOB_STEPS" ]; then
+              echo "$JOB_STEPS"
+            else
+              echo "No build steps have started yet (job is still queued)."
+            fi
+            echo ""
             echo "## Check runs for latest build commit"
             gh api "repos/$GITHUB_REPOSITORY/commits/$RUN_SHA/check-runs" --jq '.check_runs[] | "### \(.name) [\(.conclusion)]\n\(.output.title)\n\(.output.summary)\n"' 2>&1
             echo ""
