@@ -22,7 +22,7 @@
             android:exported="false"
             android:label="Edit text" />
         <service
-            android:name=".TalkBackStyleAccessibilityService"
+            android:name=".TalkBackSettledAccessibilityService"
             android:exported="true"
             android:label="@string/accessibility_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
