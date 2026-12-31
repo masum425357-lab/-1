@@ -18,6 +18,7 @@
 <string name="shortcut_section_hint">Choose an action, press Set, then press a physical button.</string>
 <string name="shortcut_next_item">Next item</string>
 <string name="shortcut_previous_item">Previous item</string>
+<string name="shortcut_click_item">ক্লিক / আইটেম চালু</string>
 <string name="shortcut_scroll_forward">Scroll down or forward</string>
 <string name="shortcut_suspend_toggle">Suspend or resume</string>
 <string name="shortcut_set">Set</string>

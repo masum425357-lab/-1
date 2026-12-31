@@ -24,6 +24,7 @@ public class SettingsActivity extends Activity {
 
     public static final String KEY_SHORTCUT_NEXT = "shortcut_next";
     public static final String KEY_SHORTCUT_PREVIOUS = "shortcut_previous";
+    public static final String KEY_SHORTCUT_CLICK = "shortcut_click";
     public static final String KEY_SHORTCUT_SCROLL = "shortcut_scroll";
     public static final String KEY_SHORTCUT_SUSPEND = "shortcut_suspend";
     public static final String KEY_SHORTCUT_RESUME = "shortcut_resume";
@@ -36,6 +37,7 @@ public class SettingsActivity extends Activity {
     private static final int ACTION_PREVIOUS = 2;
     private static final int ACTION_SCROLL = 3;
     private static final int ACTION_SUSPEND = 4;
+    private static final int ACTION_CLICK = 5;
 
     private SharedPreferences prefs;
     private SeekBar rateSeek;
@@ -51,10 +53,12 @@ public class SettingsActivity extends Activity {
 
     private Button nextButton;
     private Button previousButton;
+    private Button clickButton;
     private Button scrollButton;
     private Button suspendButton;
     private TextView nextStatus;
     private TextView previousStatus;
+    private TextView clickStatus;
     private TextView scrollStatus;
     private TextView suspendStatus;
     private int captureAction = -1;
@@ -79,10 +83,12 @@ public class SettingsActivity extends Activity {
 
         nextButton = findViewById(R.id.shortcut_next_button);
         previousButton = findViewById(R.id.shortcut_previous_button);
+        clickButton = findViewById(R.id.shortcut_click_button);
         scrollButton = findViewById(R.id.shortcut_scroll_button);
         suspendButton = findViewById(R.id.shortcut_suspend_button);
         nextStatus = findViewById(R.id.shortcut_next_status);
         previousStatus = findViewById(R.id.shortcut_previous_status);
+        clickStatus = findViewById(R.id.shortcut_click_status);
         scrollStatus = findViewById(R.id.shortcut_scroll_status);
         suspendStatus = findViewById(R.id.shortcut_suspend_status);
 
@@ -114,6 +120,7 @@ public class SettingsActivity extends Activity {
         readingModeButton.setOnClickListener(v -> cycleReadingMode());
         nextButton.setOnClickListener(v -> startCapture(ACTION_NEXT));
         previousButton.setOnClickListener(v -> startCapture(ACTION_PREVIOUS));
+        clickButton.setOnClickListener(v -> startCapture(ACTION_CLICK));
         scrollButton.setOnClickListener(v -> startCapture(ACTION_SCROLL));
         suspendButton.setOnClickListener(v -> startCapture(ACTION_SUSPEND));
 
@@ -186,6 +193,7 @@ public class SettingsActivity extends Activity {
         String[] allKeys = {
                 KEY_SHORTCUT_NEXT,
                 KEY_SHORTCUT_PREVIOUS,
+                KEY_SHORTCUT_CLICK,
                 KEY_SHORTCUT_SCROLL,
                 KEY_SHORTCUT_SUSPEND
         };
@@ -202,6 +210,7 @@ public class SettingsActivity extends Activity {
     private void updateShortcutStatuses() {
         nextStatus.setText(statusFor(KEY_SHORTCUT_NEXT));
         previousStatus.setText(statusFor(KEY_SHORTCUT_PREVIOUS));
+        clickStatus.setText(statusFor(KEY_SHORTCUT_CLICK));
         scrollStatus.setText(statusFor(KEY_SHORTCUT_SCROLL));
         suspendStatus.setText(statusFor(KEY_SHORTCUT_SUSPEND));
     }
@@ -228,6 +237,8 @@ public class SettingsActivity extends Activity {
                 return nextButton;
             case ACTION_PREVIOUS:
                 return previousButton;
+            case ACTION_CLICK:
+                return clickButton;
             case ACTION_SCROLL:
                 return scrollButton;
             case ACTION_SUSPEND:
@@ -243,6 +254,8 @@ public class SettingsActivity extends Activity {
                 return KEY_SHORTCUT_NEXT;
             case ACTION_PREVIOUS:
                 return KEY_SHORTCUT_PREVIOUS;
+            case ACTION_CLICK:
+                return KEY_SHORTCUT_CLICK;
             case ACTION_SCROLL:
                 return KEY_SHORTCUT_SCROLL;
             case ACTION_SUSPEND:
@@ -255,6 +268,7 @@ public class SettingsActivity extends Activity {
     private void resetShortcutButtons() {
         nextButton.setText(R.string.shortcut_set);
         previousButton.setText(R.string.shortcut_set);
+        clickButton.setText(R.string.shortcut_set);
         scrollButton.setText(R.string.shortcut_set);
         suspendButton.setText(R.string.shortcut_set);
     }
@@ -289,6 +303,7 @@ public class SettingsActivity extends Activity {
         prefs.edit()
                 .remove(KEY_SHORTCUT_NEXT)
                 .remove(KEY_SHORTCUT_PREVIOUS)
+                .remove(KEY_SHORTCUT_CLICK)
                 .remove(KEY_SHORTCUT_SCROLL)
                 .remove(KEY_SHORTCUT_SUSPEND)
                 .remove(KEY_SHORTCUT_RESUME)
