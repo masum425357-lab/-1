@@ -1,6 +1,6 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="com.masum.screenreader.SettingsActivity"
-    android:accessibilityEventTypes="typeViewHoverEnter|typeViewFocused|typeViewAccessibilityFocused|typeViewTextChanged|typeViewTextTraversedAtMovementGranularity|typeAnnouncement|typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
+    android:accessibilityEventTypes="typeViewHoverEnter|typeViewFocused|typeViewAccessibilityFocused|typeViewClicked|typeViewSelected|typeViewLongClicked|typeViewTextChanged|typeViewTextSelectionChanged|typeViewTextTraversedAtMovementGranularity|typeAnnouncement|typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
     android:accessibilityFeedbackType="feedbackAllMask"
     android:accessibilityFlags="flagDefault|flagIncludeNotImportantViews|flagReportViewIds|flagRetrieveInteractiveWindows|flagRequestTouchExplorationMode|flagRequestFilterKeyEvents"
     android:canRequestTouchExplorationMode="true"
