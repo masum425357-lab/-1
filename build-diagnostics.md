@@ -1,14 +1,14 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T20:35:22Z
-- latest commit: 441a131 ci: update build diagnostics [skip ci] (2026-12-31T20:35:09Z)
+- checked (UTC): 2026-12-31T20:37:15Z
+- latest commit: a946c95 ci: update build diagnostics [skip ci] (2026-12-31T20:35:31Z)
 - latest build run: 53034278160 (684555a444623934d81db1853dc11306646d24c3)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
+job: build - completed/failure
 
 ## Latest build run steps
 - build / Set up job: completed/success
@@ -18,130 +18,200 @@ job: build - in_progress/
 - build / Prepare status tracking: completed/success
 - build / Initialize build status: completed/success
 - build / Set app version from run number: completed/success
-- build / Set up Java: in_progress/null
-- build / Install Java 17: pending/null
-- build / Set up Gradle: pending/null
-- build / Install Gradle: pending/null
-- build / Verify Android SDK: pending/null
-- build / Build release APK: pending/null
-- build / Upload APK: pending/null
-- build / Upload artifact: pending/null
-- build / Upload build log on failure: pending/null
-- build / Publish GitHub Release: pending/null
-- build / Create release: pending/null
-- build / Delete older releases: pending/null
-- build / Mark build succeeded: pending/null
-- build / Mark build failed: pending/null
-- build / Post Run actions/checkout@v4: pending/null
+- build / Set up Java: completed/success
+- build / Install Java 17: completed/success
+- build / Set up Gradle: completed/success
+- build / Install Gradle: completed/success
+- build / Verify Android SDK: completed/success
+- build / Build release APK: completed/failure
+- build / Upload APK: completed/skipped
+- build / Upload artifact: completed/skipped
+- build / Upload build log on failure: completed/success
+- build / Publish GitHub Release: completed/skipped
+- build / Create release: completed/skipped
+- build / Delete older releases: completed/skipped
+- build / Mark build succeeded: completed/skipped
+- build / Mark build failed: completed/success
+- build / Post Install Gradle: completed/success
+- build / Post Install Java 17: completed/success
+- build / Post Run actions/checkout@v4: completed/success
+- build / Complete job: completed/success
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Set up Gradle**
-- Runner assigned: yes (GitHub Actions 1000001316)
-- Current step: Set up Gradle
-- Running for: 0 minutes
+- Diagnosis: **BUILD FAILED**
+- Failed at: build / Build release APK
+- Error lines:
+```text
+build	Build release APK	2026-12-31T20:35:49.2088578Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
+build	Build release APK	2026-12-31T20:35:51.7196618Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
+build	Build release APK	2026-12-31T20:35:54.1874856Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
+build	Build release APK	2026-12-31T20:35:56.7288260Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
+build	Build release APK	2026-12-31T20:35:59.2384836Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
+build	Build release APK	2026-12-31T20:36:21.4159045Z file or directory '/home/runner/work/-1/-1/app/src/main/kotlin', not found
+build	Build release APK	2026-12-31T20:36:21.4159602Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
+build	Build release APK	2026-12-31T20:36:21.4160387Z file or directory '/home/runner/work/-1/-1/app/src/release/kotlin', not found
+build	Build release APK	2026-12-31T20:36:21.4160947Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
+build	Build release APK	2026-12-31T20:36:21.4161514Z file or directory '/home/runner/work/-1/-1/app/src/main/kotlin', not found
+build	Build release APK	2026-12-31T20:36:21.4162024Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
+build	Build release APK	2026-12-31T20:36:21.4162543Z file or directory '/home/runner/work/-1/-1/app/src/release/kotlin', not found
+build	Build release APK	2026-12-31T20:36:21.4163063Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
+build	Build release APK	2026-12-31T20:36:23.4150593Z > Task :app:compileReleaseJavaWithJavac FAILED
+build	Build release APK	2026-12-31T20:36:23.4159008Z Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+build	Build release APK	2026-12-31T20:36:23.4190822Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
+build	Build release APK	2026-12-31T20:36:23.4202082Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java:365: error: illegal line end in character literal
+build	Build release APK	2026-12-31T20:36:23.4203637Z 1 error
+build	Build release APK	2026-12-31T20:36:23.5284051Z FAILURE: Build failed with an exception.
+build	Build release APK	2026-12-31T20:36:23.5285755Z Execution failed for task ':app:compileReleaseJavaWithJavac'.
+build	Build release APK	2026-12-31T20:36:23.5286670Z > Compilation failed; see the compiler output below.
+build	Build release APK	2026-12-31T20:36:23.5288014Z   /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java:365: error: illegal line end in character literal
+build	Build release APK	2026-12-31T20:36:23.5290746Z   1 error
+build	Build release APK	2026-12-31T20:36:23.5292213Z > Check your code and dependencies to fix the compilation error(s)
+build	Build release APK	2026-12-31T20:36:23.5294416Z * Exception is:
+build	Build release APK	2026-12-31T20:36:23.5296045Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileReleaseJavaWithJavac'.
+build	Build release APK	2026-12-31T20:36:23.5299419Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+build	Build release APK	2026-12-31T20:36:23.5314242Z 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+build	Build release APK	2026-12-31T20:36:23.5362829Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+build	Build release APK	2026-12-31T20:36:23.5366409Z Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+build	Build release APK	2026-12-31T20:36:23.5368516Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java:365: error: illegal line end in character literal
+build	Build release APK	2026-12-31T20:36:23.5371688Z 1 error
+build	Build release APK	2026-12-31T20:36:23.5376134Z 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+build	Build release APK	2026-12-31T20:36:23.5486008Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+build	Build release APK	2026-12-31T20:36:23.5487460Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+build	Build release APK	2026-12-31T20:36:23.5602773Z BUILD FAILED in 22s
+build	Build release APK	2026-12-31T20:36:23.8917560Z ##[error]Process completed with exit code 1.
+```
 
 ## Last failed run analysis
-- Failed run: #53025623690 (982fcdc1098fd2117ed91c36077fcff24ee82d5a)
-- Failed at: build / Apply Bengali TTS and focus fixes
+- Failed run: #53034278160 (684555a444623934d81db1853dc11306646d24c3)
+- Failed at: build / Build release APK
 
 ### Error lines
 ```text
-build	UNKNOWN STEP	2026-12-31T19:30:08.3190151Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
-build	UNKNOWN STEP	2026-12-31T19:30:08.3712329Z     raise CalledProcessError(retcode, process.args,
-build	UNKNOWN STEP	2026-12-31T19:30:08.3712784Z subprocess.CalledProcessError: Command '['git', 'push']' returned non-zero exit status 1.
-build	UNKNOWN STEP	2026-12-31T19:30:08.3853187Z ##[error]Process completed with exit code 1.
-build	UNKNOWN STEP	2026-12-31T19:30:08.5241688Z ##[group]Run ./scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed
-build	UNKNOWN STEP	2026-12-31T19:30:08.5242273Z ^[[36;1m./scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:08.5396907Z /home/runner/work/_temp/a95b3f22-e06a-4bee-8321-737da99fd524.sh: line 1: ./scripts/ci-status.sh: Permission denied
-build	UNKNOWN STEP	2026-12-31T19:30:08.5402774Z ##[error]Process completed with exit code 126.
+build	Build release APK	2026-12-31T20:35:49.2088578Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
+build	Build release APK	2026-12-31T20:35:51.7196618Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
+build	Build release APK	2026-12-31T20:35:54.1874856Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
+build	Build release APK	2026-12-31T20:35:56.7288260Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
+build	Build release APK	2026-12-31T20:35:59.2384836Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
+build	Build release APK	2026-12-31T20:36:21.4159045Z file or directory '/home/runner/work/-1/-1/app/src/main/kotlin', not found
+build	Build release APK	2026-12-31T20:36:21.4159602Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
+build	Build release APK	2026-12-31T20:36:21.4160387Z file or directory '/home/runner/work/-1/-1/app/src/release/kotlin', not found
+build	Build release APK	2026-12-31T20:36:21.4160947Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
+build	Build release APK	2026-12-31T20:36:21.4161514Z file or directory '/home/runner/work/-1/-1/app/src/main/kotlin', not found
+build	Build release APK	2026-12-31T20:36:21.4162024Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
+build	Build release APK	2026-12-31T20:36:21.4162543Z file or directory '/home/runner/work/-1/-1/app/src/release/kotlin', not found
+build	Build release APK	2026-12-31T20:36:21.4163063Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
+build	Build release APK	2026-12-31T20:36:23.4150593Z > Task :app:compileReleaseJavaWithJavac FAILED
+build	Build release APK	2026-12-31T20:36:23.4159008Z Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+build	Build release APK	2026-12-31T20:36:23.4190822Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
+build	Build release APK	2026-12-31T20:36:23.4202082Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java:365: error: illegal line end in character literal
+build	Build release APK	2026-12-31T20:36:23.4203637Z 1 error
+build	Build release APK	2026-12-31T20:36:23.5284051Z FAILURE: Build failed with an exception.
+build	Build release APK	2026-12-31T20:36:23.5285755Z Execution failed for task ':app:compileReleaseJavaWithJavac'.
+build	Build release APK	2026-12-31T20:36:23.5286670Z > Compilation failed; see the compiler output below.
+build	Build release APK	2026-12-31T20:36:23.5288014Z   /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java:365: error: illegal line end in character literal
+build	Build release APK	2026-12-31T20:36:23.5290746Z   1 error
+build	Build release APK	2026-12-31T20:36:23.5292213Z > Check your code and dependencies to fix the compilation error(s)
+build	Build release APK	2026-12-31T20:36:23.5294416Z * Exception is:
+build	Build release APK	2026-12-31T20:36:23.5296045Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileReleaseJavaWithJavac'.
+build	Build release APK	2026-12-31T20:36:23.5299419Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+build	Build release APK	2026-12-31T20:36:23.5314242Z 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+build	Build release APK	2026-12-31T20:36:23.5362829Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+build	Build release APK	2026-12-31T20:36:23.5366409Z Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+build	Build release APK	2026-12-31T20:36:23.5368516Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java:365: error: illegal line end in character literal
+build	Build release APK	2026-12-31T20:36:23.5371688Z 1 error
+build	Build release APK	2026-12-31T20:36:23.5376134Z 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+build	Build release APK	2026-12-31T20:36:23.5486008Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+build	Build release APK	2026-12-31T20:36:23.5487460Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+build	Build release APK	2026-12-31T20:36:23.5602773Z BUILD FAILED in 22s
+build	Build release APK	2026-12-31T20:36:23.8917560Z ##[error]Process completed with exit code 1.
 ```
 
 ### Log tail
 ```text
-build	UNKNOWN STEP	2026-12-31T19:30:07.0391873Z ^[[36;1m                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0392064Z ^[[36;1m                .build());^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0392268Z ^[[36;1m        String language = android.provider.Settings.Secure.getString(^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0392565Z ^[[36;1m                getContentResolver(), android.provider.Settings.Secure.TTS_DEFAULT_LANG);^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0392807Z ^[[36;1m        if (!"bn".equals(language)) {^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0392991Z ^[[36;1m            int result = tts.setLanguage(Locale.ENGLISH);^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0393275Z ^[[36;1m            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0393548Z ^[[36;1m                tts.setLanguage(Locale.getDefault());^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0393716Z ^[[36;1m            }^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0393836Z ^[[36;1m        }^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0393965Z ^[[36;1m        applySpeechSettings();^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0394120Z ^[[36;1m        ttsReady = true;^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0394268Z ^[[36;1m        if ("bn".equals(language)) {^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0394493Z ^[[36;1m            speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে", true);^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0394692Z ^[[36;1m        } else {^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0394900Z ^[[36;1m            speak("Masum Screen Reader is on. It will stop after three minutes.", true);^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0395125Z ^[[36;1m        }^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0395610Z ^[[36;1m    }, engine);^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0395734Z ^[[36;1m}^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0395840Z ^[[36;1m^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0395938Z ^[[36;1m'''^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0396071Z ^[[36;1ms = s.replace(marker, method + marker, 1)^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0396237Z ^[[36;1mp.write_text(s)^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0396377Z ^[[36;1mprint('Google TTS startup applied')^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0396648Z ^[[36;1mPY^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0458608Z shell: /usr/bin/bash -e {0}
-build	UNKNOWN STEP	2026-12-31T19:30:07.0458764Z ##[endgroup]
-build	UNKNOWN STEP	2026-12-31T19:30:07.0650547Z Google TTS startup already applied
-build	UNKNOWN STEP	2026-12-31T19:30:07.0708469Z ##[group]Run python3 scripts/apply-fixes.py
-build	UNKNOWN STEP	2026-12-31T19:30:07.0708690Z ^[[36;1mpython3 scripts/apply-fixes.py^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:07.0741994Z shell: /usr/bin/bash -e {0}
-build	UNKNOWN STEP	2026-12-31T19:30:07.0742146Z ##[endgroup]
-build	UNKNOWN STEP	2026-12-31T19:30:07.1087531Z [main eeeffd9] Persist fast file navigation fixes [skip ci]
-build	UNKNOWN STEP	2026-12-31T19:30:07.1087961Z  1 file changed, 2 insertions(+)
-build	UNKNOWN STEP	2026-12-31T19:30:08.3188702Z To https://github.com/masum425357-lab/-1
-build	UNKNOWN STEP	2026-12-31T19:30:08.3189489Z  ! [remote rejected] main -> main (cannot lock ref 'refs/heads/main': is at 056234b392c9cd2edab0afb06b3299b512eed3ec but expected 982fcdc1098fd2117ed91c36077fcff24ee82d5a)
-build	UNKNOWN STEP	2026-12-31T19:30:08.3190151Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
-build	UNKNOWN STEP	2026-12-31T19:30:08.3709802Z Traceback (most recent call last):
-build	UNKNOWN STEP	2026-12-31T19:30:08.3711119Z   File "/home/runner/work/-1/-1/scripts/apply-fixes.py", line 237, in <module>
-build	UNKNOWN STEP	2026-12-31T19:30:08.3711643Z     subprocess.run(['git', 'push'], check=True)
-build	UNKNOWN STEP	2026-12-31T19:30:08.3711908Z     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-build	UNKNOWN STEP	2026-12-31T19:30:08.3712097Z   File "/usr/lib/python3.14/subprocess.py", line 578, in run
-build	UNKNOWN STEP	2026-12-31T19:30:08.3712329Z     raise CalledProcessError(retcode, process.args,
-build	UNKNOWN STEP	2026-12-31T19:30:08.3712518Z                              output=stdout, stderr=stderr)
-build	UNKNOWN STEP	2026-12-31T19:30:08.3712784Z subprocess.CalledProcessError: Command '['git', 'push']' returned non-zero exit status 1.
-build	UNKNOWN STEP	2026-12-31T19:30:08.3853187Z ##[error]Process completed with exit code 1.
-build	UNKNOWN STEP	2026-12-31T19:30:08.3948051Z ##[group]Run actions/upload-artifact@v4
-build	UNKNOWN STEP	2026-12-31T19:30:08.3948232Z with:
-build	UNKNOWN STEP	2026-12-31T19:30:08.3948364Z   name: build-log
-build	UNKNOWN STEP	2026-12-31T19:30:08.3948498Z   path: build.log
-build	UNKNOWN STEP	2026-12-31T19:30:08.3948617Z   if-no-files-found: ignore
-build	UNKNOWN STEP	2026-12-31T19:30:08.3948754Z   compression-level: 6
-build	UNKNOWN STEP	2026-12-31T19:30:08.3948875Z   overwrite: false
-build	UNKNOWN STEP	2026-12-31T19:30:08.3948997Z   include-hidden-files: false
-build	UNKNOWN STEP	2026-12-31T19:30:08.3949134Z ##[endgroup]
-build	UNKNOWN STEP	2026-12-31T19:30:08.5046398Z (node:2264) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
-build	UNKNOWN STEP	2026-12-31T19:30:08.5047106Z (Use `node --trace-deprecation ...` to show where the warning was created)
-build	UNKNOWN STEP	2026-12-31T19:30:08.5058077Z No files were found with the provided path: build.log. No artifacts will be uploaded.
-build	UNKNOWN STEP	2026-12-31T19:30:08.5241688Z ##[group]Run ./scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed
-build	UNKNOWN STEP	2026-12-31T19:30:08.5242273Z ^[[36;1m./scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed^[[0m
-build	UNKNOWN STEP	2026-12-31T19:30:08.5287410Z shell: /usr/bin/bash -e {0}
-build	UNKNOWN STEP	2026-12-31T19:30:08.5287599Z ##[endgroup]
-build	UNKNOWN STEP	2026-12-31T19:30:08.5396907Z /home/runner/work/_temp/a95b3f22-e06a-4bee-8321-737da99fd524.sh: line 1: ./scripts/ci-status.sh: Permission denied
-build	UNKNOWN STEP	2026-12-31T19:30:08.5402774Z ##[error]Process completed with exit code 126.
-build	UNKNOWN STEP	2026-12-31T19:30:08.5484287Z Post job cleanup.
-build	UNKNOWN STEP	2026-12-31T19:30:08.6068994Z [command]/usr/bin/git version
-build	UNKNOWN STEP	2026-12-31T19:30:08.6104752Z git version 2.56.1
-build	UNKNOWN STEP	2026-12-31T19:30:08.6132526Z Temporarily overriding HOME='/home/runner/work/_temp/4a222ba4-a167-4628-81ef-2a873a206efd' before making global git config changes
-build	UNKNOWN STEP	2026-12-31T19:30:08.6133293Z Adding repository directory to the temporary git global config as a safe directory
-build	UNKNOWN STEP	2026-12-31T19:30:08.6135847Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/-1/-1
-build	UNKNOWN STEP	2026-12-31T19:30:08.6176449Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-build	UNKNOWN STEP	2026-12-31T19:30:08.6211645Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-build	UNKNOWN STEP	2026-12-31T19:30:08.6488168Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-build	UNKNOWN STEP	2026-12-31T19:30:08.6514222Z http.https://github.com/.extraheader
-build	UNKNOWN STEP	2026-12-31T19:30:08.6523311Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
-build	UNKNOWN STEP	2026-12-31T19:30:08.6557237Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-build	UNKNOWN STEP	2026-12-31T19:30:08.6815434Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-build	UNKNOWN STEP	2026-12-31T19:30:08.6844366Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-build	UNKNOWN STEP	2026-12-31T19:30:08.7186645Z Cleaning up orphan processes
-build	UNKNOWN STEP	2026-12-31T19:30:08.7448592Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+build	Build release APK	2026-12-31T20:36:23.5468080Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:61)
+build	Build release APK	2026-12-31T20:36:23.5469766Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+build	Build release APK	2026-12-31T20:36:23.5472040Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+build	Build release APK	2026-12-31T20:36:23.5473834Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+build	Build release APK	2026-12-31T20:36:23.5475358Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+build	Build release APK	2026-12-31T20:36:23.5477007Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+build	Build release APK	2026-12-31T20:36:23.5478634Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+build	Build release APK	2026-12-31T20:36:23.5480413Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+build	Build release APK	2026-12-31T20:36:23.5481813Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:61)
+build	Build release APK	2026-12-31T20:36:23.5483155Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:47)
+build	Build release APK	2026-12-31T20:36:23.5484547Z 	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+build	Build release APK	2026-12-31T20:36:23.5486008Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+build	Build release APK	2026-12-31T20:36:23.5487460Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+build	Build release APK	2026-12-31T20:36:23.5488957Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
+build	Build release APK	2026-12-31T20:36:23.5490792Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
+build	Build release APK	2026-12-31T20:36:23.5493158Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:70)
+build	Build release APK	2026-12-31T20:36:23.5494841Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:40)
+build	Build release APK	2026-12-31T20:36:23.5496382Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
+build	Build release APK	2026-12-31T20:36:23.5498882Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:62)
+build	Build release APK	2026-12-31T20:36:23.5500737Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:27)
+build	Build release APK	2026-12-31T20:36:23.5502610Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+build	Build release APK	2026-12-31T20:36:23.5504663Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+build	Build release APK	2026-12-31T20:36:23.5506518Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
+build	Build release APK	2026-12-31T20:36:23.5508298Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
+build	Build release APK	2026-12-31T20:36:23.5509813Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
+build	Build release APK	2026-12-31T20:36:23.5511340Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:192)
+build	Build release APK	2026-12-31T20:36:23.5512848Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:76)
+build	Build release APK	2026-12-31T20:36:23.5514073Z 	at org.gradle.internal.Either$Right.fold(Either.java:176)
+build	Build release APK	2026-12-31T20:36:23.5515215Z 	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+build	Build release APK	2026-12-31T20:36:23.5516620Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
+build	Build release APK	2026-12-31T20:36:23.5518009Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
+build	Build release APK	2026-12-31T20:36:23.5519510Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+build	Build release APK	2026-12-31T20:36:23.5521414Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+build	Build release APK	2026-12-31T20:36:23.5522968Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+build	Build release APK	2026-12-31T20:36:23.5524470Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+build	Build release APK	2026-12-31T20:36:23.5525949Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+build	Build release APK	2026-12-31T20:36:23.5527429Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+build	Build release APK	2026-12-31T20:36:23.5529450Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+build	Build release APK	2026-12-31T20:36:23.5531975Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+build	Build release APK	2026-12-31T20:36:23.5534216Z 	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+build	Build release APK	2026-12-31T20:36:23.5536507Z 	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+build	Build release APK	2026-12-31T20:36:23.5538634Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+build	Build release APK	2026-12-31T20:36:23.5540878Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+build	Build release APK	2026-12-31T20:36:23.5542903Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
+build	Build release APK	2026-12-31T20:36:23.5544568Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
+build	Build release APK	2026-12-31T20:36:23.5546483Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
+build	Build release APK	2026-12-31T20:36:23.5547912Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:64)
+build	Build release APK	2026-12-31T20:36:23.5549320Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:42)
+build	Build release APK	2026-12-31T20:36:23.5551361Z 	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:77)
+build	Build release APK	2026-12-31T20:36:23.5554071Z 	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:46)
+build	Build release APK	2026-12-31T20:36:23.5556472Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:133)
+build	Build release APK	2026-12-31T20:36:23.5558589Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:64)
+build	Build release APK	2026-12-31T20:36:23.5560704Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+build	Build release APK	2026-12-31T20:36:23.5562784Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+build	Build release APK	2026-12-31T20:36:23.5564611Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+build	Build release APK	2026-12-31T20:36:23.5566186Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+build	Build release APK	2026-12-31T20:36:23.5581039Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
+build	Build release APK	2026-12-31T20:36:23.5582331Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
+build	Build release APK	2026-12-31T20:36:23.5583169Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
+build	Build release APK	2026-12-31T20:36:23.5584012Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+build	Build release APK	2026-12-31T20:36:23.5584914Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:305)
+build	Build release APK	2026-12-31T20:36:23.5585759Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+build	Build release APK	2026-12-31T20:36:23.5586664Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+build	Build release APK	2026-12-31T20:36:23.5587515Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+build	Build release APK	2026-12-31T20:36:23.5588268Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+build	Build release APK	2026-12-31T20:36:23.5589211Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+build	Build release APK	2026-12-31T20:36:23.5590922Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+build	Build release APK	2026-12-31T20:36:23.5593343Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+build	Build release APK	2026-12-31T20:36:23.5594783Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+build	Build release APK	2026-12-31T20:36:23.5595946Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+build	Build release APK	2026-12-31T20:36:23.5597043Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+build	Build release APK	2026-12-31T20:36:23.5598132Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+build	Build release APK	2026-12-31T20:36:23.5599301Z 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
+build	Build release APK	2026-12-31T20:36:23.5600905Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+build	Build release APK	2026-12-31T20:36:23.5601944Z 	... 30 more
+build	Build release APK	2026-12-31T20:36:23.5602157Z 
+build	Build release APK	2026-12-31T20:36:23.5602604Z 
+build	Build release APK	2026-12-31T20:36:23.5602773Z BUILD FAILED in 22s
+build	Build release APK	2026-12-31T20:36:23.5603189Z 17 actionable tasks: 17 executed
+build	Build release APK	2026-12-31T20:36:23.8917560Z ##[error]Process completed with exit code 1.
 ```
 
 ## Recent Build APK runs
-2026-12-31T20:34:57Z in_progress/ 684555a #53034278160
+2026-12-31T20:34:57Z completed/failure 684555a #53034278160
 2026-12-31T20:34:07Z completed/cancelled d16f792 #53034168080
 2026-12-31T20:33:26Z completed/cancelled ab67a23 #53034077730
 2026-12-31T20:32:29Z completed/cancelled ce57734 #53033949474
