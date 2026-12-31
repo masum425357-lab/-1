@@ -256,6 +256,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             applyLanguageForText(title);
             applyLanguageForText(title);
             applyLanguageForText(title);
+            applyLanguageForText(title);
             speak(title, true);
         }
     }
@@ -1045,6 +1046,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         lastSpoken = spoken;
         lastSpokenAt = now;
+        applyLanguageForText(spoken);
         applyLanguageForText(spoken);
         applyLanguageForText(spoken);
         applyLanguageForText(spoken);
