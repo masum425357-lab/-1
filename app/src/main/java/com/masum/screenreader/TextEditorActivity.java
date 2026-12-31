@@ -7,7 +7,6 @@ import android.content.Context;
 import android.os.Bundle;
 import android.os.ResultReceiver;
 import android.text.TextUtils;
-import android.widget.Button;
 import android.widget.EditText;
 
 public class TextEditorActivity extends Activity {
@@ -88,27 +87,27 @@ public class TextEditorActivity extends Activity {
     private void announceCharacterAt(int position) {
         String text = editor.getText().toString();
         if (text.isEmpty()) {
-            announce("খালি");
+            announce("Empty");
             return;
         }
         if (position >= text.length()) {
-            announce("লেখার শেষ");
+            announce("End of text");
             return;
         }
         char value = text.charAt(position);
-        announce(Character.isWhitespace(value) ? "স্পেস" : String.valueOf(value));
+        announce(Character.isWhitespace(value) ? "Space" : String.valueOf(value));
     }
 
     private void announceWordAt(int position) {
         String text = editor.getText().toString();
         if (text.trim().isEmpty()) {
-            announce("খালি");
+            announce("Empty");
             return;
         }
         int start = previousWord(text, position);
         int end = nextWord(text, start);
         if (start >= end) {
-            announce("শব্দ পাওয়া যায়নি");
+            announce("No word found");
             return;
         }
         announce(text.substring(start, end).trim());
@@ -116,19 +115,19 @@ public class TextEditorActivity extends Activity {
 
     private void readAll() {
         String text = editor.getText().toString();
-        announce(text.trim().isEmpty() ? "লেখা খালি" : text);
+        announce(text.trim().isEmpty() ? "Text is empty" : text);
     }
 
     private void selectAll() {
         editor.selectAll();
-        announce("সব লেখা নির্বাচিত");
+        announce("All text selected");
     }
 
     private void copySelection(boolean cut) {
         int start = editor.getSelectionStart();
         int end = editor.getSelectionEnd();
         if (start < 0 || end < 0 || start == end) {
-            announce("আগে লেখা নির্বাচন করুন");
+            announce("Select text first");
             return;
         }
         int from = Math.min(start, end);
@@ -137,16 +136,16 @@ public class TextEditorActivity extends Activity {
         ClipboardManager clipboard =
                 (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard == null) {
-            announce("কপি করা যায়নি");
+            announce("Could not copy");
             return;
         }
         clipboard.setPrimaryClip(ClipData.newPlainText("text", selected));
         if (cut) {
             editor.getText().delete(from, to);
             editor.setSelection(from);
-            announce("কাটা হয়েছে");
+            announce("Cut");
         } else {
-            announce("কপি হয়েছে");
+            announce("Copied");
         }
     }
 
@@ -156,12 +155,12 @@ public class TextEditorActivity extends Activity {
         if (clipboard == null || !clipboard.hasPrimaryClip()
                 || clipboard.getPrimaryClip() == null
                 || clipboard.getPrimaryClip().getItemCount() == 0) {
-            announce("ক্লিপবোর্ডে কিছু নেই");
+            announce("Clipboard is empty");
             return;
         }
         CharSequence pasted = clipboard.getPrimaryClip().getItemAt(0).coerceToText(this);
         if (TextUtils.isEmpty(pasted)) {
-            announce("পেস্ট করার লেখা নেই");
+            announce("Nothing to paste");
             return;
         }
         int start = Math.max(0, editor.getSelectionStart());
@@ -170,7 +169,7 @@ public class TextEditorActivity extends Activity {
         int to = Math.max(start, end);
         editor.getText().replace(from, to, pasted.toString());
         editor.setSelection(from + pasted.length());
-        announce("পেস্ট হয়েছে");
+        announce("Pasted");
     }
 
     private void applyText() {
