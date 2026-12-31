@@ -1,45 +1,24 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T22:20:40Z
-- latest commit: f4332e8 Add TalkBack-style settled focus announcements (2027-01-01T04:20:25+06:00)
-- latest build run: 53047599486 (f4332e8c69e537e20ae34c84613e020f14b18aa3)
+- checked (UTC): 2026-12-31T22:22:32Z
+- latest commit: c1d2588 Reduce focus settle window to 150ms (2027-01-01T04:22:18+06:00)
+- latest build run: 53047833703 (c1d25888f84d448bcf228bf38f78c942ffcb1630)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
+job: build - queued/
 
 ## Latest build run steps
-- build / Set up job: completed/success
-- build / Run actions/checkout@v4: completed/success
-- build / Apply Bengali TTS and focus fixes: completed/success
-- build / Prefer Indian Bengali female voice: completed/success
-- build / Repair malformed newline literal: completed/success
-- build / Prepare status tracking: completed/success
-- build / Initialize build status: in_progress/null
-- build / Set app version from run number: pending/null
-- build / Set up Java: pending/null
-- build / Install Java 17: pending/null
-- build / Set up Gradle: pending/null
-- build / Install Gradle: pending/null
-- build / Verify Android SDK: pending/null
-- build / Build release APK: pending/null
-- build / Upload APK: pending/null
-- build / Upload artifact: pending/null
-- build / Upload build log on failure: pending/null
-- build / Publish GitHub Release: pending/null
-- build / Create release: pending/null
-- build / Delete older releases: pending/null
-- build / Mark build succeeded: pending/null
-- build / Mark build failed: pending/null
-- build / Post Run actions/checkout@v4: pending/null
+No build steps have started yet.
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Set up Java**
-- Runner assigned: yes (GitHub Actions 1000001337)
-- Current step: Set up Java
-- Running for: 0 minutes
+- Diagnosis: **BUILD NOT STARTED — NO RUNNER ASSIGNED**
+- Runner assigned: no
+- Waiting in queue: 0 minutes
+- Requested runner labels: ubuntu-latest
+- GitHub does not expose the scheduler's exact reason for withholding a runner.
 
 ## Last failed run analysis
 - Failed run: #53035928870 (febb3a4e0bb55571e2a085bb1c059ea457b6e5ee)
@@ -174,8 +153,8 @@ build	UNKNOWN STEP	2026-12-31T20:48:54.3326184Z ##[warning]Node.js 20 is depreca
 ```
 
 ## Recent Build APK runs
-2026-12-31T22:20:34Z in_progress/ f4332e8 #53047599486
+2026-12-31T22:22:27Z queued/ c1d2588 #53047833703
+2026-12-31T22:20:34Z completed/cancelled f4332e8 #53047599486
 2026-12-31T20:51:32Z completed/success 05dc52f #53036409246
 2026-12-31T20:47:46Z completed/failure febb3a4 #53035928870
 2026-12-31T20:34:57Z completed/failure 684555a #53034278160
-2026-12-31T20:34:07Z completed/cancelled d16f792 #53034168080
