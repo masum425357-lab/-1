@@ -1,6 +1,7 @@
 package com.masum.screenreader;
 
 import android.accessibilityservice.GestureDescription;
+import android.app.KeyguardManager;
 import android.content.SharedPreferences;
 import android.graphics.Path;
 import android.graphics.Rect;
@@ -268,6 +269,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         SharedPreferences p = getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE);
         int next = p.getInt(SettingsActivity.KEY_SHORTCUT_NEXT, -1);
         int previous = p.getInt(SettingsActivity.KEY_SHORTCUT_PREVIOUS, -1);
+        int scroll = p.getInt(SettingsActivity.KEY_SHORTCUT_SCROLL, -1);
         if (next != -1 && keyCode == next) {
             moveAccessibilityFocus(true);
             return true;
@@ -275,6 +277,9 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         if (previous != -1 && keyCode == previous) {
             moveAccessibilityFocus(false);
             return true;
+        }
+        if (scroll != -1 && keyCode == scroll && isKeyguardLocked()) {
+            return unlockWithCorrectedSwipe();
         }
         return super.onKeyEvent(event);
     }
@@ -307,6 +312,23 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             }
         }
         return super.onGesture(gestureId);
+    }
+
+    private boolean isKeyguardLocked() {
+        KeyguardManager manager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        return manager != null && manager.isKeyguardLocked();
+    }
+
+    private boolean unlockWithCorrectedSwipe() {
+        int width = getResources().getDisplayMetrics().widthPixels;
+        int height = getResources().getDisplayMetrics().heightPixels;
+        Path path = new Path();
+        path.moveTo(width / 2f, height * 0.88f);
+        path.lineTo(width / 2f, height * 0.20f);
+        GestureDescription gesture = new GestureDescription.Builder()
+                .addStroke(new GestureDescription.StrokeDescription(path, 0, 300))
+                .build();
+        return dispatchGesture(gesture, null, null);
     }
 
     private boolean moveAccessibilityFocus(boolean forward) {
@@ -719,8 +741,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         path.lineTo(x, endY);
 
         GestureDescription gesture = new GestureDescription.Builder()
-                .addStroke(new GestureDescription.StrokeDescription(
-                        path, SystemClock.uptimeMillis(), 280))
+                .addStroke(new GestureDescription.StrokeDescription(path, 0, 280))
                 .build();
         return dispatchGesture(gesture, null, null);
     }
