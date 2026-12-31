@@ -1,8 +1,8 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T13:16:28Z
-- latest commit: 1438848 Make UI text English and remove unnecessary exposure (2026-12-31T19:16:02+06:00)
-- latest build run: 52971392829 (1438848ce3ffd3325dfff50ab65e1d56f6a260b1)
+- checked (UTC): 2026-12-31T13:21:25Z
+- latest commit: f69863a Fix gesture start time for unlock and YouTube swipes (2026-12-31T19:20:58+06:00)
+- latest build run: 52972090515 (f69863a9eee2df1b7910c70cbf2e404b80050081)
 
 ## build-apk.yml state
 state: active
@@ -11,15 +11,11 @@ state: active
 job: build - in_progress/
 
 ## Check runs for latest build commit
-### fix [skipped]
-null
-null
-
 ### a [skipped]
 null
 null
 
-### watch [null]
+### fix [skipped]
 null
 null
 
@@ -27,10 +23,14 @@ null
 null
 null
 
+### watch [null]
+null
+null
+
 
 ## Recent Build APK runs
-2026-12-31T13:16:08Z in_progress/ 1438848 #52971392829
+2026-12-31T13:21:04Z in_progress/ f69863a #52972090515
+2026-12-31T13:16:08Z completed/success 1438848 #52971392829
 2026-12-31T13:12:32Z completed/success fc65e7a #52970872726
 2026-12-31T13:08:37Z completed/success 6153a14 #52970300883
 2026-12-31T00:25:35Z completed/success 8ebe44c #52870231502
-2026-12-31T00:21:58Z completed/success e09ed94 #52869723628
