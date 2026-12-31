@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | State | running |
-| Current step | Publishing GitHub Release |
+| Current step | Deleting older releases |
 | Commit | `0414c069321a160bcf5be404644c4c2979c6ff49` |
 | Ref | `main` |
-| Updated (UTC) | 2026-12-31T22:29:19Z |
+| Updated (UTC) | 2026-12-31T22:29:25Z |
 | Run | https://github.com/masum425357-lab/-1/actions/runs/53048393131 |
 
 ## What is happening
-Now running: **Publishing GitHub Release**
+Now running: **Deleting older releases**
