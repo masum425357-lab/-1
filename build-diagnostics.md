@@ -1,44 +1,43 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T20:17:10Z
-- latest commit: dc18835 ci: update build diagnostics [skip ci] (2026-12-31T20:05:54Z)
-- latest build run: 53030046992 (1973ee635dae6f6559b5c7462a0e253ace6d0961)
+- checked (UTC): 2026-12-31T20:20:18Z
+- latest commit: 5c73ab6 feat: default Indian Bengali voice and navigation sound setting (2027-01-01T02:20:04+06:00)
+- latest build run: 53032333403 (5c73ab693ad79eca97b890cf8b6104d30eac1c6d)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - completed/success
+job: build - in_progress/
 
 ## Latest build run steps
 - build / Set up job: completed/success
-- build / Run actions/checkout@v4: completed/success
-- build / Apply Bengali TTS and focus fixes: completed/success
-- build / Prefer Indian Bengali female voice: completed/success
-- build / Prepare status tracking: completed/success
-- build / Initialize build status: completed/success
-- build / Set app version from run number: completed/success
-- build / Set up Java: completed/success
-- build / Install Java 17: completed/success
-- build / Set up Gradle: completed/success
-- build / Install Gradle: completed/success
-- build / Verify Android SDK: completed/success
-- build / Build release APK: completed/success
-- build / Upload APK: completed/success
-- build / Upload artifact: completed/success
-- build / Upload build log on failure: completed/skipped
-- build / Publish GitHub Release: completed/success
-- build / Create release: completed/success
-- build / Delete older releases: completed/success
-- build / Mark build succeeded: completed/success
-- build / Mark build failed: completed/skipped
-- build / Post Install Gradle: completed/success
-- build / Post Install Java 17: completed/success
-- build / Post Run actions/checkout@v4: completed/success
-- build / Complete job: completed/success
+- build / Run actions/checkout@v4: in_progress/null
+- build / Apply Bengali TTS and focus fixes: pending/null
+- build / Prefer Indian Bengali female voice: pending/null
+- build / Prepare status tracking: pending/null
+- build / Initialize build status: pending/null
+- build / Set app version from run number: pending/null
+- build / Set up Java: pending/null
+- build / Install Java 17: pending/null
+- build / Set up Gradle: pending/null
+- build / Install Gradle: pending/null
+- build / Verify Android SDK: pending/null
+- build / Build release APK: pending/null
+- build / Upload APK: pending/null
+- build / Upload artifact: pending/null
+- build / Upload build log on failure: pending/null
+- build / Publish GitHub Release: pending/null
+- build / Create release: pending/null
+- build / Delete older releases: pending/null
+- build / Mark build succeeded: pending/null
+- build / Mark build failed: pending/null
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD SUCCEEDED**
+- Diagnosis: **BUILD STUCK AT STEP — Initialize build status**
+- Runner assigned: yes (GitHub Actions 1000001295)
+- Current step: Initialize build status
+- Running for: 0 minutes
 
 ## Last failed run analysis
 - Failed run: #53025623690 (982fcdc1098fd2117ed91c36077fcff24ee82d5a)
@@ -87,8 +86,8 @@ build	Mark build failed	2026-12-31T19:30:08.5402739Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
+2026-12-31T20:20:13Z in_progress/ 5c73ab6 #53032333403
 2026-12-31T20:03:17Z completed/success 1973ee6 #53030046992
 2026-12-31T20:02:25Z completed/cancelled 19988f5 #53029931899
 2026-12-31T19:58:04Z completed/success c3e1351 #53029348051
 2026-12-31T19:54:48Z completed/success bfb27eb #53028937730
-2026-12-31T19:39:08Z completed/success 8c35bbe #53026865184
