@@ -1,0 +1,64 @@
+name: Persist Java fixes
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/persist-java-fixes.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  persist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply fixes to Java source
+        run: |
+          python3 scripts/fix-indian-bengali-voice.py
+          python3 scripts/fix-announcements.py
+          python3 scripts/fix-button-names.py
+
+      - name: Remove runtime patch steps
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('.github/workflows/build-apk.yml')
+          s = p.read_text()
+          steps = [
+              '''      - name: Prefer Indian Bengali female voice
+        run: python3 scripts/fix-indian-bengali-voice.py
+
+''',
+              '''      - name: Announce item type and state
+        run: python3 scripts/fix-announcements.py
+
+''',
+              '''      - name: Recover missing button labels
+        run: python3 scripts/fix-button-names.py
+
+'''
+          ]
+          for step in steps:
+              s = s.replace(step, '')
+          p.write_text(s)
+          PY
+
+      - name: Commit Java source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
+          git add app/src/main/java/com/masum/screenreader/TalkBackStyleAccessibilityService.java
+          git add .github/workflows/build-apk.yml
+          if git diff --cached --quiet; then
+            echo "No Java changes to persist"
+            exit 0
+          fi
+          git commit -m "Persist accessibility fixes in Java source"
+          git pull --rebase origin main || true
+          git push
