@@ -19,6 +19,7 @@ public class SettingsActivity extends Activity {
     public static final String KEY_VERBOSE_DESCRIPTIONS = "verbose_descriptions";
     public static final String KEY_ANNOUNCE_WINDOW_TITLES = "announce_window_titles";
     public static final String KEY_READING_MODE = "reading_mode";
+    public static final String KEY_NAVIGATION_SOUND = "navigation_sound";
 
     public static final String KEY_SHORTCUT_NEXT = "shortcut_next";
     public static final String KEY_SHORTCUT_PREVIOUS = "shortcut_previous";
@@ -42,6 +43,7 @@ public class SettingsActivity extends Activity {
     private TextView pitchValue;
     private CheckBox verboseDescriptions;
     private CheckBox announceWindowTitles;
+    private CheckBox navigationSound;
     private Button readingModeButton;
     private TextView readingModeStatus;
 
@@ -68,6 +70,7 @@ public class SettingsActivity extends Activity {
         pitchValue = findViewById(R.id.speech_pitch_value);
         verboseDescriptions = findViewById(R.id.verbose_descriptions);
         announceWindowTitles = findViewById(R.id.announce_window_titles);
+        navigationSound = findViewById(R.id.navigation_sound);
         readingModeButton = findViewById(R.id.reading_mode_button);
         readingModeStatus = findViewById(R.id.reading_mode_status);
 
@@ -84,6 +87,7 @@ public class SettingsActivity extends Activity {
         pitchSeek.setProgress(prefs.getInt(KEY_SPEECH_PITCH, 100) - 50);
         verboseDescriptions.setChecked(prefs.getBoolean(KEY_VERBOSE_DESCRIPTIONS, true));
         announceWindowTitles.setChecked(prefs.getBoolean(KEY_ANNOUNCE_WINDOW_TITLES, true));
+        navigationSound.setChecked(prefs.getBoolean(KEY_NAVIGATION_SOUND, true));
 
         updateRateLabel(rateSeek.getProgress() + 50);
         updatePitchLabel(pitchSeek.getProgress() + 50);
@@ -265,6 +269,7 @@ public class SettingsActivity extends Activity {
                 .putInt(KEY_SPEECH_PITCH, pitchSeek.getProgress() + 50)
                 .putBoolean(KEY_VERBOSE_DESCRIPTIONS, verboseDescriptions.isChecked())
                 .putBoolean(KEY_ANNOUNCE_WINDOW_TITLES, announceWindowTitles.isChecked())
+                .putBoolean(KEY_NAVIGATION_SOUND, navigationSound.isChecked())
                 .apply();
         Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
     }
@@ -274,6 +279,7 @@ public class SettingsActivity extends Activity {
         pitchSeek.setProgress(50);
         verboseDescriptions.setChecked(true);
         announceWindowTitles.setChecked(true);
+        navigationSound.setChecked(true);
         prefs.edit()
                 .remove(KEY_SHORTCUT_NEXT)
                 .remove(KEY_SHORTCUT_PREVIOUS)

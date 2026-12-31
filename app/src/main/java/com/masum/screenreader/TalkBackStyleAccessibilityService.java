@@ -132,17 +132,19 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         }
     }
 
+    // MASUM_BN_IN_NAV_SOUND_V1
     private void applyPreferredLanguage(TextToSpeech engine) {
-        String language = Settings.Secure.getString(
-                getContentResolver(), Settings.Secure.TTS_DEFAULT_LANG);
-        if ("bn".equals(language)) {
-            return;
+        int result = engine.setLanguage(new Locale("bn", "IN"));
+        if (result == TextToSpeech.LANG_MISSING_DATA
+                || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            result = engine.setLanguage(new Locale("bn", "BD"));
         }
-        int result = engine.setLanguage(Locale.ENGLISH);
         if (result == TextToSpeech.LANG_MISSING_DATA
                 || result == TextToSpeech.LANG_NOT_SUPPORTED) {
             engine.setLanguage(Locale.getDefault());
+            return;
         }
+        selectFemaleVoice(engine);
     }
 
     private void selectFemaleVoice(TextToSpeech engine) {
@@ -393,6 +395,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                     lastFocusedKey = nodeKey(target);
                     lastSpokenBase = "";
                     lastSpokenNodeKey = "";
+                    playNavigationTick();
                     sayNode(target);
                     return true;
                 }
@@ -413,6 +416,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                     lastFocusedKey = nodeKey(first);
                     lastSpokenBase = "";
                     lastSpokenNodeKey = "";
+                    playNavigationTick();
                     sayNode(first);
                 }
             }, 350L);
@@ -546,6 +550,21 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
                 tickGenerator = new ToneGenerator(AudioManager.STREAM_MUSIC, 35);
             }
             tickGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, 25);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void playNavigationTick() {
+        SharedPreferences p = getSharedPreferences(
+                SettingsActivity.PREFS_NAME, MODE_PRIVATE);
+        if (!p.getBoolean(SettingsActivity.KEY_NAVIGATION_SOUND, true)) {
+            return;
+        }
+        try {
+            if (tickGenerator == null) {
+                tickGenerator = new ToneGenerator(AudioManager.STREAM_MUSIC, 35);
+            }
+            tickGenerator.startTone(ToneGenerator.TONE_PROP_ACK, 35);
         } catch (Exception ignored) {
         }
     }
