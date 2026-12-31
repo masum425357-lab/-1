@@ -1,19 +1,44 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T20:35:03Z
-- latest commit: 684555a fix: commit base password service changes (2027-01-01T02:34:49+06:00)
+- checked (UTC): 2026-12-31T20:35:22Z
+- latest commit: 441a131 ci: update build diagnostics [skip ci] (2026-12-31T20:35:09Z)
 - latest build run: 53034278160 (684555a444623934d81db1853dc11306646d24c3)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
+job: build - in_progress/
 
 ## Latest build run steps
-No build steps have started yet.
+- build / Set up job: completed/success
+- build / Run actions/checkout@v4: completed/success
+- build / Apply Bengali TTS and focus fixes: completed/success
+- build / Prefer Indian Bengali female voice: completed/success
+- build / Prepare status tracking: completed/success
+- build / Initialize build status: completed/success
+- build / Set app version from run number: completed/success
+- build / Set up Java: in_progress/null
+- build / Install Java 17: pending/null
+- build / Set up Gradle: pending/null
+- build / Install Gradle: pending/null
+- build / Verify Android SDK: pending/null
+- build / Build release APK: pending/null
+- build / Upload APK: pending/null
+- build / Upload artifact: pending/null
+- build / Upload build log on failure: pending/null
+- build / Publish GitHub Release: pending/null
+- build / Create release: pending/null
+- build / Delete older releases: pending/null
+- build / Mark build succeeded: pending/null
+- build / Mark build failed: pending/null
+- build / Post Run actions/checkout@v4: pending/null
 
 ## Where and why it is stuck
-- Diagnosis: **UNKNOWN** (status: pending/none)
+- Diagnosis: **BUILD STUCK AT STEP — Set up Gradle**
+- Runner assigned: yes (GitHub Actions 1000001316)
+- Current step: Set up Gradle
+- Running for: 0 minutes
 
 ## Last failed run analysis
 - Failed run: #53025623690 (982fcdc1098fd2117ed91c36077fcff24ee82d5a)
@@ -116,8 +141,8 @@ build	UNKNOWN STEP	2026-12-31T19:30:08.7448592Z ##[warning]Node.js 20 is depreca
 ```
 
 ## Recent Build APK runs
-2026-12-31T20:34:57Z pending/ 684555a #53034278160
-2026-12-31T20:34:07Z in_progress/ d16f792 #53034168080
+2026-12-31T20:34:57Z in_progress/ 684555a #53034278160
+2026-12-31T20:34:07Z completed/cancelled d16f792 #53034168080
 2026-12-31T20:33:26Z completed/cancelled ab67a23 #53034077730
 2026-12-31T20:32:29Z completed/cancelled ce57734 #53033949474
 2026-12-31T20:21:00Z completed/success 6f99143 #53032441377
