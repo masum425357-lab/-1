@@ -1,14 +1,14 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T23:06:08Z
-- latest commit: f2151d7 ci: status -> unknown [skip ci] (2026-12-31T23:05:51Z)
-- latest build run: 53052886394 (11d50dd9b1decd0cefad5d1802ab2d68b2effa32)
+- checked (UTC): 2026-12-31T23:09:00Z
+- latest commit: 2182356 ci: drop obsolete click fix step causing push race (2027-01-01T05:08:45+06:00)
+- latest build run: 53053262595 (2182356c751438ec1d808dca10c8bee19f993f2e)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - completed/failure
+job: build - in_progress/
 
 ## Latest build run steps
 - build / Set up job: completed/success
@@ -18,37 +18,30 @@ job: build - completed/failure
 - build / Announce item type and state: completed/success
 - build / Recover missing button labels: completed/success
 - build / Repair malformed newline literal: completed/success
-- build / Apply click event and newline fix: completed/failure
-- build / Prepare status tracking: completed/skipped
-- build / Initialize build status: completed/skipped
-- build / Set app version from run number: completed/skipped
-- build / Set up Java: completed/skipped
-- build / Install Java 17: completed/skipped
-- build / Set up Gradle: completed/skipped
-- build / Install Gradle: completed/skipped
-- build / Verify Android SDK: completed/skipped
-- build / Build release APK: completed/skipped
-- build / Upload APK: completed/skipped
-- build / Upload artifact: completed/skipped
-- build / Upload build log on failure: completed/success
-- build / Publish GitHub Release: completed/skipped
-- build / Create release: completed/skipped
-- build / Delete older releases: completed/skipped
-- build / Mark build succeeded: completed/skipped
-- build / Mark build failed: completed/success
-- build / Post Run actions/checkout@v4: completed/success
-- build / Complete job: completed/success
+- build / Prepare status tracking: completed/success
+- build / Initialize build status: completed/success
+- build / Set app version from run number: in_progress/null
+- build / Set up Java: pending/null
+- build / Install Java 17: pending/null
+- build / Set up Gradle: pending/null
+- build / Install Gradle: pending/null
+- build / Verify Android SDK: pending/null
+- build / Build release APK: pending/null
+- build / Upload APK: pending/null
+- build / Upload artifact: pending/null
+- build / Upload build log on failure: pending/null
+- build / Publish GitHub Release: pending/null
+- build / Create release: pending/null
+- build / Delete older releases: pending/null
+- build / Mark build succeeded: pending/null
+- build / Mark build failed: pending/null
+- build / Post Run actions/checkout@v4: pending/null
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD FAILED**
-- Failed at: build / Apply click event and newline fix
-- Error lines:
-```text
-build	Apply click event and newline fix	2026-12-31T23:05:51.3634381Z error: failed to push some refs to 'https://github.com/masum425357-lab/-1'
-build	Apply click event and newline fix	2026-12-31T23:05:51.4362360Z     raise CalledProcessError(retcode, process.args,
-build	Apply click event and newline fix	2026-12-31T23:05:51.4367033Z subprocess.CalledProcessError: Command '['git', 'push']' returned non-zero exit status 1.
-build	Apply click event and newline fix	2026-12-31T23:05:51.4523686Z ##[error]Process completed with exit code 1.
-```
+- Diagnosis: **BUILD STUCK AT STEP — Install Java 17**
+- Runner assigned: yes (GitHub Actions 1000001375)
+- Current step: Install Java 17
+- Running for: 0 minutes
 
 ## Last failed run analysis
 - Failed run: #53052886394 (11d50dd9b1decd0cefad5d1802ab2d68b2effa32)
@@ -89,8 +82,8 @@ build	Apply click event and newline fix	2026-12-31T23:05:51.4523686Z ##[error]Pr
 ```
 
 ## Recent Build APK runs
+2026-12-31T23:08:53Z in_progress/ 2182356 #53053262595
 2026-12-31T23:05:40Z completed/failure 11d50dd #53052886394
 2026-12-31T23:03:33Z completed/success 4f6cc09 #53052628139
 2026-12-31T22:46:01Z completed/success 31a6ce6 #53050622918
 2026-12-31T22:44:58Z completed/failure 05ffeff #53050492506
-2026-12-31T22:39:39Z completed/success 156af88 #53049870927
