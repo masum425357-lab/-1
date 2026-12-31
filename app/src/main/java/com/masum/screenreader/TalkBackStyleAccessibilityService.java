@@ -6,6 +6,8 @@ import android.content.SharedPreferences;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -28,6 +30,7 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     private static final long CONTENT_ANNOUNCE_DELAY_MS = 500L;
     private static final int MAX_LEGACY_NODES = 500;
     private static final int DEFAULT_SPEECH_RATE = 100;
+    private static final long WINDOW_DEDUPE_MS = 1200L;
 
     private static final int LEGACY_SWIPE_UP = 1;
     private static final int LEGACY_SWIPE_DOWN = 2;
@@ -50,6 +53,9 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
     private String lastFocusedKey = "";
     private String lastSpokenBase = "";
     private String lastSpokenNodeKey = "";
+    private String lastWindowKey = "";
+    private long lastWindowAt;
+    private ToneGenerator tickGenerator;
     private SharedPreferences prefs;
     private final SharedPreferences.OnSharedPreferenceChangeListener speechPrefListener =
             (sharedPreferences, key) -> {
@@ -68,12 +74,17 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         }
         prefs.registerOnSharedPreferenceChangeListener(speechPrefListener);
         preferGoogleTts();
+        tickGenerator = new ToneGenerator(AudioManager.STREAM_MUSIC, 35);
     }
 
     @Override
     public void onDestroy() {
         if (prefs != null) {
             prefs.unregisterOnSharedPreferenceChangeListener(speechPrefListener);
+        }
+        if (tickGenerator != null) {
+            tickGenerator.release();
+            tickGenerator = null;
         }
         super.onDestroy();
     }
@@ -208,6 +219,13 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         long now = SystemClock.uptimeMillis();
 
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            String windowKey = String.valueOf(event.getPackageName()) + ":"
+                    + String.valueOf(event.getClassName());
+            if (windowKey.equals(lastWindowKey) && now - lastWindowAt < WINDOW_DEDUPE_MS) {
+                return;
+            }
+            lastWindowKey = windowKey;
+            lastWindowAt = now;
             lastFocusedKey = "";
             focusHandler.removeCallbacks(scrollAnnounce);
             focusHandler.removeCallbacks(windowAnnounce);
@@ -228,8 +246,11 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
             lastHoverAt = now;
             AccessibilityNodeInfo node = event.getSource();
             if (node != null) {
+                playTick();
                 lastHoverKey = nodeKey(node);
                 lastFocusedKey = lastHoverKey;
+                lastSpokenNodeKey = "";
+                lastSpokenBase = "";
                 internalFocusMove = true;
                 node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
                 focusHandler.postDelayed(() -> internalFocusMove = false, 700L);
@@ -451,17 +472,15 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
 
     private void announceChangedContent() {
         AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null || findAccessibilityFocus(root) != null) {
+        if (root == null) {
             return;
         }
-
-        AccessibilityNodeInfo first = findFirstVisibleItem(root);
-        if (first == null) {
+        AccessibilityNodeInfo focused = findAccessibilityFocus(root);
+        if (focused == null) {
             return;
         }
-
-        lastFocusedKey = nodeKey(first);
-        sayNode(first);
+        lastFocusedKey = nodeKey(focused);
+        sayNode(focused);
     }
 
     private void announceScrolledItem() {
@@ -469,15 +488,12 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         if (root == null) {
             return;
         }
-
-        AccessibilityNodeInfo first = findFirstVisibleItem(root);
-        if (first == null) {
+        AccessibilityNodeInfo focused = findAccessibilityFocus(root);
+        if (focused == null) {
             return;
         }
-
-        first.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
-        lastFocusedKey = nodeKey(first);
-        sayNode(first);
+        lastFocusedKey = nodeKey(focused);
+        sayNode(focused);
     }
 
     private AccessibilityNodeInfo findFirstVisibleItem(AccessibilityNodeInfo root) {
@@ -516,19 +532,22 @@ public class TalkBackStyleAccessibilityService extends MasumAccessibilityService
         if (root == null) {
             return;
         }
-
         AccessibilityNodeInfo focused = findAccessibilityFocus(root);
-        if (focused == null) {
-            focused = findFirstVisibleItem(root);
-            if (focused != null) {
-                focused.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
-            }
-        }
         if (focused == null) {
             return;
         }
         lastFocusedKey = nodeKey(focused);
         sayNode(focused);
+    }
+
+    private void playTick() {
+        try {
+            if (tickGenerator == null) {
+                tickGenerator = new ToneGenerator(AudioManager.STREAM_MUSIC, 35);
+            }
+            tickGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, 25);
+        } catch (Exception ignored) {
+        }
     }
 
     private void sayNode(AccessibilityNodeInfo node) {
