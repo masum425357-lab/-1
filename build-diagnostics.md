@@ -1,87 +1,46 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T20:49:04Z
-- latest commit: 9702476 ci: status -> Building APK (gradle assembleRelease) [skip ci] (2026-12-31T20:48:52Z)
-- latest build run: 53035928870 (febb3a4e0bb55571e2a085bb1c059ea457b6e5ee)
+- checked (UTC): 2026-12-31T20:51:52Z
+- latest commit: 05dc52f fix: repair malformed newline character literal (2027-01-01T02:51:23+06:00)
+- latest build run: 53036409246 (05dc52fb76889e5636e4867c7bd3313f9143430d)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - completed/failure
+job: build - in_progress/
 
 ## Latest build run steps
 - build / Set up job: completed/success
 - build / Run actions/checkout@v4: completed/success
 - build / Apply Bengali TTS and focus fixes: completed/success
 - build / Prefer Indian Bengali female voice: completed/success
+- build / Repair malformed newline literal: completed/success
 - build / Prepare status tracking: completed/success
 - build / Initialize build status: completed/success
 - build / Set app version from run number: completed/success
 - build / Set up Java: completed/success
 - build / Install Java 17: completed/success
 - build / Set up Gradle: completed/success
-- build / Install Gradle: completed/success
-- build / Verify Android SDK: completed/success
-- build / Build release APK: completed/failure
-- build / Upload APK: completed/skipped
-- build / Upload artifact: completed/skipped
-- build / Upload build log on failure: completed/success
-- build / Publish GitHub Release: completed/skipped
-- build / Create release: completed/skipped
-- build / Delete older releases: completed/skipped
-- build / Mark build succeeded: completed/skipped
-- build / Mark build failed: completed/success
-- build / Post Install Java 17: completed/success
-- build / Post Run actions/checkout@v4: completed/success
-- build / Complete job: completed/success
+- build / Install Gradle: in_progress/null
+- build / Verify Android SDK: pending/null
+- build / Build release APK: pending/null
+- build / Upload APK: pending/null
+- build / Upload artifact: pending/null
+- build / Upload build log on failure: pending/null
+- build / Publish GitHub Release: pending/null
+- build / Create release: pending/null
+- build / Delete older releases: pending/null
+- build / Mark build succeeded: pending/null
+- build / Mark build failed: pending/null
+- build / Post Install Java 17: pending/null
+- build / Post Run actions/checkout@v4: pending/null
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD FAILED**
-- Failed at: build / Build release APK
-- Error lines:
-```text
-build	Build release APK	2026-12-31T20:48:33.6790858Z Downloading https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.28.0/error_prone_annotations-2.28.0.jar to /home/runner/.gradle/.tmp/gradle_download2021909111948763331bin
-build	Build release APK	2026-12-31T20:48:33.6803319Z Downloading https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.jar to /home/runner/.gradle/.tmp/gradle_download16011794871638931398bin
-build	Build release APK	2026-12-31T20:48:34.7841395Z Caching disabled for InstrumentationAnalysisTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.28.0/59fc00087ce372de42e394d2c789295dff2d19f0/error_prone_annotations-2.28.0.jar because:
-build	Build release APK	2026-12-31T20:48:34.8952982Z Caching disabled for InstrumentationAnalysisTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.2/c4a06a64e650562f30b7bf9aaec1bfed43aca12b/failureaccess-1.0.2.jar because:
-build	Build release APK	2026-12-31T20:48:39.4078467Z Caching disabled for MergeInstrumentationAnalysisTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.28.0/59fc00087ce372de42e394d2c789295dff2d19f0/error_prone_annotations-2.28.0.jar because:
-build	Build release APK	2026-12-31T20:48:39.4628493Z Caching disabled for ExternalDependencyInstrumentingArtifactTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.28.0/59fc00087ce372de42e394d2c789295dff2d19f0/error_prone_annotations-2.28.0.jar because:
-build	Build release APK	2026-12-31T20:48:39.6208501Z Caching disabled for MergeInstrumentationAnalysisTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.2/c4a06a64e650562f30b7bf9aaec1bfed43aca12b/failureaccess-1.0.2.jar because:
-build	Build release APK	2026-12-31T20:48:39.6215316Z Caching disabled for ExternalDependencyInstrumentingArtifactTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.2/c4a06a64e650562f30b7bf9aaec1bfed43aca12b/failureaccess-1.0.2.jar because:
-build	Build release APK	2026-12-31T20:48:49.1829571Z file or directory '/home/runner/work/-1/-1/app/src/main/kotlin', not found
-build	Build release APK	2026-12-31T20:48:49.1830115Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T20:48:49.1830670Z file or directory '/home/runner/work/-1/-1/app/src/release/kotlin', not found
-build	Build release APK	2026-12-31T20:48:49.1831230Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T20:48:49.1831794Z file or directory '/home/runner/work/-1/-1/app/src/main/kotlin', not found
-build	Build release APK	2026-12-31T20:48:49.1832330Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T20:48:49.1832869Z file or directory '/home/runner/work/-1/-1/app/src/release/kotlin', not found
-build	Build release APK	2026-12-31T20:48:49.1833413Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T20:48:51.2791691Z Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
-build	Build release APK	2026-12-31T20:48:51.2793012Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T20:48:51.4789240Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java:366: error: illegal line end in character literal
-build	Build release APK	2026-12-31T20:48:51.5786092Z 1 error
-build	Build release APK	2026-12-31T20:48:51.5798206Z > Task :app:compileReleaseJavaWithJavac FAILED
-build	Build release APK	2026-12-31T20:48:51.5800480Z FAILURE: Build failed with an exception.
-build	Build release APK	2026-12-31T20:48:51.5801250Z Execution failed for task ':app:compileReleaseJavaWithJavac'.
-build	Build release APK	2026-12-31T20:48:51.5801713Z > Compilation failed; see the compiler output below.
-build	Build release APK	2026-12-31T20:48:51.5802411Z   /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java:366: error: illegal line end in character literal
-build	Build release APK	2026-12-31T20:48:51.5803677Z   1 error
-build	Build release APK	2026-12-31T20:48:51.5804356Z > Check your code and dependencies to fix the compilation error(s)
-build	Build release APK	2026-12-31T20:48:51.5805709Z * Exception is:
-build	Build release APK	2026-12-31T20:48:51.5806205Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileReleaseJavaWithJavac'.
-build	Build release APK	2026-12-31T20:48:51.5808085Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
-build	Build release APK	2026-12-31T20:48:51.5815572Z 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-build	Build release APK	2026-12-31T20:48:51.5857806Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-build	Build release APK	2026-12-31T20:48:51.5860213Z Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-build	Build release APK	2026-12-31T20:48:51.5861619Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java:366: error: illegal line end in character literal
-build	Build release APK	2026-12-31T20:48:51.5863174Z 1 error
-build	Build release APK	2026-12-31T20:48:51.5865907Z 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-build	Build release APK	2026-12-31T20:48:51.6110387Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
-build	Build release APK	2026-12-31T20:48:51.6111040Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
-build	Build release APK	2026-12-31T20:48:51.6167676Z BUILD FAILED in 42s
-build	Build release APK	2026-12-31T20:48:51.8552871Z ##[error]Process completed with exit code 1.
-```
+- Diagnosis: **BUILD STUCK AT STEP — Verify Android SDK**
+- Runner assigned: yes (GitHub Actions 1000001324)
+- Current step: Verify Android SDK
+- Running for: 0 minutes
 
 ## Last failed run analysis
 - Failed run: #53035928870 (febb3a4e0bb55571e2a085bb1c059ea457b6e5ee)
@@ -216,8 +175,8 @@ build	Build release APK	2026-12-31T20:48:51.8552871Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
+2026-12-31T20:51:32Z in_progress/ 05dc52f #53036409246
 2026-12-31T20:47:46Z completed/failure febb3a4 #53035928870
 2026-12-31T20:34:57Z completed/failure 684555a #53034278160
 2026-12-31T20:34:07Z completed/cancelled d16f792 #53034168080
 2026-12-31T20:33:26Z completed/cancelled ab67a23 #53034077730
-2026-12-31T20:32:29Z completed/cancelled ce57734 #53033949474
