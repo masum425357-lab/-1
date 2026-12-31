@@ -1,7 +1,7 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T22:39:48Z
-- latest commit: 156af88 Announce item type, state, and fallback (2027-01-01T04:39:30+06:00)
+- checked (UTC): 2026-12-31T22:41:27Z
+- latest commit: b94e368 ci: status -> Building APK (gradle assembleRelease) [skip ci] (2026-12-31T22:40:00Z)
 - latest build run: 53049870927 (156af88788f1b9261194c9713141d417e9e17c78)
 
 ## build-apk.yml state
@@ -20,27 +20,28 @@ job: build - in_progress/
 - build / Apply click event and newline fix: completed/success
 - build / Prepare status tracking: completed/success
 - build / Initialize build status: completed/success
-- build / Set app version from run number: in_progress/null
-- build / Set up Java: pending/null
-- build / Install Java 17: pending/null
-- build / Set up Gradle: pending/null
-- build / Install Gradle: pending/null
-- build / Verify Android SDK: pending/null
-- build / Build release APK: pending/null
-- build / Upload APK: pending/null
-- build / Upload artifact: pending/null
-- build / Upload build log on failure: pending/null
-- build / Publish GitHub Release: pending/null
+- build / Set app version from run number: completed/success
+- build / Set up Java: completed/success
+- build / Install Java 17: completed/success
+- build / Set up Gradle: completed/success
+- build / Install Gradle: completed/success
+- build / Verify Android SDK: completed/success
+- build / Build release APK: completed/success
+- build / Upload APK: completed/success
+- build / Upload artifact: completed/success
+- build / Upload build log on failure: completed/skipped
+- build / Publish GitHub Release: in_progress/null
 - build / Create release: pending/null
 - build / Delete older releases: pending/null
 - build / Mark build succeeded: pending/null
 - build / Mark build failed: pending/null
+- build / Post Install Java 17: pending/null
 - build / Post Run actions/checkout@v4: pending/null
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Set up Java**
+- Diagnosis: **BUILD STUCK AT STEP — Create release**
 - Runner assigned: yes (GitHub Actions 1000001356)
-- Current step: Set up Java
+- Current step: Create release
 - Running for: 0 minutes
 
 ## Last failed run analysis
