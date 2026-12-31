@@ -1,45 +1,47 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T22:35:53Z
-- latest commit: eef2bf1 ci: status -> Build completed [skip ci] (2026-12-31T22:35:23Z)
-- latest build run: 53049106891 (1fea00329ff83a2a44f7fd26d734ec8e9549e56d)
+- checked (UTC): 2026-12-31T22:39:48Z
+- latest commit: 156af88 Announce item type, state, and fallback (2027-01-01T04:39:30+06:00)
+- latest build run: 53049870927 (156af88788f1b9261194c9713141d417e9e17c78)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - completed/success
+job: build - in_progress/
 
 ## Latest build run steps
 - build / Set up job: completed/success
 - build / Run actions/checkout@v4: completed/success
 - build / Apply Bengali TTS and focus fixes: completed/success
 - build / Prefer Indian Bengali female voice: completed/success
+- build / Announce item type and state: completed/success
 - build / Repair malformed newline literal: completed/success
 - build / Apply click event and newline fix: completed/success
 - build / Prepare status tracking: completed/success
 - build / Initialize build status: completed/success
-- build / Set app version from run number: completed/success
-- build / Set up Java: completed/success
-- build / Install Java 17: completed/success
-- build / Set up Gradle: completed/success
-- build / Install Gradle: completed/success
-- build / Verify Android SDK: completed/success
-- build / Build release APK: completed/success
-- build / Upload APK: completed/success
-- build / Upload artifact: completed/success
-- build / Upload build log on failure: completed/skipped
-- build / Publish GitHub Release: completed/success
-- build / Create release: completed/success
-- build / Delete older releases: completed/success
-- build / Mark build succeeded: completed/success
-- build / Mark build failed: completed/skipped
-- build / Post Install Java 17: completed/success
-- build / Post Run actions/checkout@v4: completed/success
-- build / Complete job: completed/success
+- build / Set app version from run number: in_progress/null
+- build / Set up Java: pending/null
+- build / Install Java 17: pending/null
+- build / Set up Gradle: pending/null
+- build / Install Gradle: pending/null
+- build / Verify Android SDK: pending/null
+- build / Build release APK: pending/null
+- build / Upload APK: pending/null
+- build / Upload artifact: pending/null
+- build / Upload build log on failure: pending/null
+- build / Publish GitHub Release: pending/null
+- build / Create release: pending/null
+- build / Delete older releases: pending/null
+- build / Mark build succeeded: pending/null
+- build / Mark build failed: pending/null
+- build / Post Run actions/checkout@v4: pending/null
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD SUCCEEDED**
+- Diagnosis: **BUILD STUCK AT STEP — Set up Java**
+- Runner assigned: yes (GitHub Actions 1000001356)
+- Current step: Set up Java
+- Running for: 0 minutes
 
 ## Last failed run analysis
 - Failed run: #53047833703 (c1d25888f84d448bcf228bf38f78c942ffcb1630)
@@ -174,8 +176,8 @@ build	Build release APK	2026-12-31T22:23:37.9483711Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
+2026-12-31T22:39:39Z in_progress/ 156af88 #53049870927
 2026-12-31T22:33:11Z completed/success 1fea003 #53049106891
 2026-12-31T22:30:29Z completed/success fcc76ed #53048772031
 2026-12-31T22:27:10Z completed/success 0414c06 #53048393131
 2026-12-31T22:26:34Z completed/cancelled 291c45d #53048326467
-2026-12-31T22:22:27Z completed/failure c1d2588 #53047833703
