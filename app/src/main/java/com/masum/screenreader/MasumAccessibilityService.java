@@ -59,26 +59,75 @@ public class MasumAccessibilityService extends AccessibilityService {
         super.onServiceConnected();
         prefs = getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE);
 
-        tts = new TextToSpeech(this, status -> {
-            if (status != TextToSpeech.SUCCESS || tts == null) {
-                return;
+        initializeTts("com.google.android.tts");
+
+        scheduleSafetyShutdown();
+    }
+
+    private void initializeTts(String engine) {
+    if (tts != null) {
+        tts.shutdown();
+        tts = null;
+    }
+    ttsReady = false;
+    tts = new TextToSpeech(this, status -> {
+        if (status != TextToSpeech.SUCCESS || tts == null) {
+            if (engine != null) {
+                initializeTts(null);
             }
-
-            tts.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build());
-
-            int result = tts.setLanguage(new Locale("bn", "BD"));
+            return;
+        }
+        tts.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build());
+        String language = android.provider.Settings.Secure.getString(
+                getContentResolver(), android.provider.Settings.Secure.TTS_DEFAULT_LANG);
+        if (!"bn".equals(language)) {
+            int result = tts.setLanguage(Locale.ENGLISH);
             if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
                 tts.setLanguage(Locale.getDefault());
             }
-            applySpeechSettings();
-            ttsReady = true;
+        }
+        applySpeechSettings();
+        ttsReady = true;
+        if ("bn".equals(language)) {
             speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে", true);
-        });
+        } else {
+            speak("Masum Screen Reader is on. It will stop after three minutes.", true);
+        }
+    }, engine);
+}
 
-        scheduleSafetyShutdown();
+
+    private boolean isBengaliText(String text) {
+        if (text == null) {
+            return false;
+        }
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= '\u0980' && c <= '\u09FF') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void applyLanguageForText(String text) {
+        if (tts == null) {
+            return;
+        }
+        boolean bengali = isBengaliText(text);
+        Locale desired = bengali ? new Locale("bn", "BD") : Locale.ENGLISH;
+        int result = tts.setLanguage(desired);
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            if (bengali) {
+                result = tts.setLanguage(new Locale("bn", "IN"));
+            }
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts.setLanguage(Locale.getDefault());
+            }
+        }
     }
 
     private void applySpeechSettings() {
@@ -164,7 +213,6 @@ public class MasumAccessibilityService extends AccessibilityService {
     }
 
     private void announceWindow(AccessibilityEvent event) {
-        currentFocus = null;
         textIndex = -1;
         lastAnnouncedKey = "";
         boolean announceTitles = prefs == null
@@ -178,6 +226,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (announceTitles && title != null) {
+            applyLanguageForText(title);
             speak(title, true);
         }
     }
@@ -611,6 +660,15 @@ public class MasumAccessibilityService extends AccessibilityService {
             }
         }
 
+        if (current < 0 && lastAnnouncedKey != null && !lastAnnouncedKey.isEmpty()) {
+            for (int i = 0; i < nodes.size(); i++) {
+                if (lastAnnouncedKey.equals(nodeKey(nodes.get(i)))) {
+                    current = i;
+                    break;
+                }
+            }
+        }
+
         int targetIndex = forward
                 ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
                 : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
@@ -777,6 +835,7 @@ public class MasumAccessibilityService extends AccessibilityService {
 
         lastSpoken = spoken;
         lastSpokenAt = now;
+        applyLanguageForText(spoken);
         speak(spoken, false);
     }
 
