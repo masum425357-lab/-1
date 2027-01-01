@@ -1,7 +1,7 @@
 # Build diagnostics
 
-- checked (UTC): 2027-01-01T01:01:38Z
-- latest commit: c5a8b3d Remove 3-minute safety shutdown timer (2027-01-01T01:01:27Z)
+- checked (UTC): 2027-01-01T01:36:29Z
+- latest commit: 9839fad ci: update build diagnostics [skip ci] (2027-01-01T01:01:46Z)
 - latest build run: 53065927387 (2f677f5c17308593ce3c8a6140f42f10e62d115f)
 
 ## build-apk.yml state
@@ -50,103 +50,99 @@ job: build - completed/success
 
 ### Error lines
 ```text
-build	Remove safety timer	2027-01-01T00:32:59.5029481Z ^[[36;1m    '    private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5031932Z ^[[36;1m    '    private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5065794Z ^[[36;1mfor token in ['SAFETY_TIMEOUT_MS', 'SAFETY_WARNING_MS', 'safetyHandler', 'safetyWarning', 'safetyShutdown', 'scheduleSafetyShutdown']:^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5087415Z ^[[36;1m    '- Re-add a timeout only if a future development build needs one.',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5422446Z ##[error]Process completed with exit code 1.
-build	Mark build failed	﻿2027-01-01T00:32:59.7362737Z ##[group]Run bash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed
-build	Mark build failed	2027-01-01T00:32:59.7365109Z ^[[36;1mbash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed^[[0m
-build	Mark build failed	2027-01-01T00:32:59.7418136Z shell: /usr/bin/bash -e {0}
-build	Mark build failed	2027-01-01T00:32:59.7419481Z ##[endgroup]
-build	Mark build failed	2027-01-01T00:32:59.7703084Z Author identity unknown
-build	Mark build failed	2027-01-01T00:32:59.7704161Z 
-build	Mark build failed	2027-01-01T00:32:59.7704641Z *** Please tell me who you are.
-build	Mark build failed	2027-01-01T00:32:59.7705257Z 
-build	Mark build failed	2027-01-01T00:32:59.7705539Z Run
-build	Mark build failed	2027-01-01T00:32:59.7705889Z 
-build	Mark build failed	2027-01-01T00:32:59.7706402Z   git config --global user.email "you@example.com"
-build	Mark build failed	2027-01-01T00:32:59.7707513Z   git config --global user.name "Your Name"
-build	Mark build failed	2027-01-01T00:32:59.7708236Z 
-build	Mark build failed	2027-01-01T00:32:59.7709299Z to set your account's default identity.
-build	Mark build failed	2027-01-01T00:32:59.7711176Z Omit --global to set the identity only in this repository.
-build	Mark build failed	2027-01-01T00:32:59.7712245Z 
-build	Mark build failed	2027-01-01T00:32:59.7713612Z fatal: empty ident name (for <runner@runnervmtxfie.ynhfsyjgpapuzn53rqkdcwwgpe.cx.internal.cloudapp.net>) not allowed
-build	Mark build failed	2027-01-01T00:32:59.7717258Z ##[error]Process completed with exit code 128.
+build	UNKNOWN STEP	2027-01-01T00:32:59.5029487Z ^[[36;1m    '    private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;\n',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5031938Z ^[[36;1m    '    private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;\n',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5065800Z ^[[36;1mfor token in ['SAFETY_TIMEOUT_MS', 'SAFETY_WARNING_MS', 'safetyHandler', 'safetyWarning', 'safetyShutdown', 'scheduleSafetyShutdown']:^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5087419Z ^[[36;1m    '- Re-add a timeout only if a future development build needs one.',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5422482Z ##[error]Process completed with exit code 1.
+build	UNKNOWN STEP	2027-01-01T00:32:59.7362771Z ##[group]Run bash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed
+build	UNKNOWN STEP	2027-01-01T00:32:59.7365114Z ^[[36;1mbash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.7713662Z fatal: empty ident name (for <runner@runnervmtxfie.ynhfsyjgpapuzn53rqkdcwwgpe.cx.internal.cloudapp.net>) not allowed
+build	UNKNOWN STEP	2027-01-01T00:32:59.7717266Z ##[error]Process completed with exit code 128.
 ```
 
 ### Log tail
 ```text
-build	Remove safety timer	﻿2027-01-01T00:32:59.5019922Z ##[group]Run python3 - <<'PY'
-build	Remove safety timer	2027-01-01T00:32:59.5021349Z ^[[36;1mpython3 - <<'PY'^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5022432Z ^[[36;1mfrom pathlib import Path^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5023531Z ^[[36;1m^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5025115Z ^[[36;1mp = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5027077Z ^[[36;1ms = p.read_text()^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5028082Z ^[[36;1mremovals = [^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5029481Z ^[[36;1m    '    private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5031932Z ^[[36;1m    '    private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5034576Z ^[[36;1m    '    private final Handler safetyHandler = new Handler(Looper.getMainLooper());\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5037367Z ^[[36;1m    '    private final Runnable safetyWarning = () -> speak("দশ সেকেন্ড পর স্ক্রিন রিডার বন্ধ হবে", true);\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5039893Z ^[[36;1m    '    private final Runnable safetyShutdown = this::disableSelf;\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5041833Z ^[[36;1m    '\n        scheduleSafetyShutdown();\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5043436Z ^[[36;1m    '        safetyHandler.removeCallbacks(safetyWarning);\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5045278Z ^[[36;1m    '        safetyHandler.removeCallbacks(safetyShutdown);\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5046764Z ^[[36;1m]^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5047620Z ^[[36;1mfor item in removals:^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5048670Z ^[[36;1m    if item in s:^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5049735Z ^[[36;1m        s = s.replace(item, '', 1)^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5051094Z ^[[36;1m^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5052179Z ^[[36;1mif '    private void scheduleSafetyShutdown() {' in s:^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5054190Z ^[[36;1m    start = s.index('    private void scheduleSafetyShutdown() {')^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5055965Z ^[[36;1m    end = s.index('\n    }\n', start) + len('\n    }\n')^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5057361Z ^[[36;1m    s = s[:start] + s[end:]^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5058440Z ^[[36;1m^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5059477Z ^[[36;1mold = 'মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে'^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5061017Z ^[[36;1mif old in s:^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5062206Z ^[[36;1m    s = s.replace(old, 'মাসুম স্ক্রিন রিডার চালু হয়েছে', 1)^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5063582Z ^[[36;1m^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5065794Z ^[[36;1mfor token in ['SAFETY_TIMEOUT_MS', 'SAFETY_WARNING_MS', 'safetyHandler', 'safetyWarning', 'safetyShutdown', 'scheduleSafetyShutdown']:^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5068360Z ^[[36;1m    if token in s:^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5069666Z ^[[36;1m        raise SystemExit(f'Leftover safety token: {token}')^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5071229Z ^[[36;1mp.write_text(s)^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5072197Z ^[[36;1m^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5073072Z ^[[36;1mnotes = Path('SAFETY-NOTES.md')^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5074286Z ^[[36;1mnotes.write_text('\n'.join([^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5075423Z ^[[36;1m    '# Safety Notes',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5076432Z ^[[36;1m    '',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5077482Z ^[[36;1m    '## 3-Minute Auto Shutdown Timer — Removed',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5078866Z ^[[36;1m    '',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5080267Z ^[[36;1m    'Removed on 2027-01-01 after the app was confirmed stable for normal use.',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5082079Z ^[[36;1m    '',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5083337Z ^[[36;1m    '- The service no longer shuts itself down during normal use.',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5085366Z ^[[36;1m    '- The startup announcement no longer mentions a shutdown timer.',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5087415Z ^[[36;1m    '- Re-add a timeout only if a future development build needs one.',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5088992Z ^[[36;1m    '',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5089843Z ^[[36;1m]))^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5090826Z ^[[36;1mPY^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5130504Z shell: /usr/bin/bash -e {0}
-build	Remove safety timer	2027-01-01T00:32:59.5131666Z ##[endgroup]
-build	Remove safety timer	2027-01-01T00:32:59.5379053Z Leftover safety token: safetyHandler
-build	Remove safety timer	2027-01-01T00:32:59.5422446Z ##[error]Process completed with exit code 1.
-build	Mark build failed	﻿2027-01-01T00:32:59.7362737Z ##[group]Run bash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed
-build	Mark build failed	2027-01-01T00:32:59.7365109Z ^[[36;1mbash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed^[[0m
-build	Mark build failed	2027-01-01T00:32:59.7418136Z shell: /usr/bin/bash -e {0}
-build	Mark build failed	2027-01-01T00:32:59.7419481Z ##[endgroup]
-build	Mark build failed	2027-01-01T00:32:59.7703084Z Author identity unknown
-build	Mark build failed	2027-01-01T00:32:59.7704161Z 
-build	Mark build failed	2027-01-01T00:32:59.7704641Z *** Please tell me who you are.
-build	Mark build failed	2027-01-01T00:32:59.7705257Z 
-build	Mark build failed	2027-01-01T00:32:59.7705539Z Run
-build	Mark build failed	2027-01-01T00:32:59.7705889Z 
-build	Mark build failed	2027-01-01T00:32:59.7706402Z   git config --global user.email "you@example.com"
-build	Mark build failed	2027-01-01T00:32:59.7707513Z   git config --global user.name "Your Name"
-build	Mark build failed	2027-01-01T00:32:59.7708236Z 
-build	Mark build failed	2027-01-01T00:32:59.7709299Z to set your account's default identity.
-build	Mark build failed	2027-01-01T00:32:59.7711176Z Omit --global to set the identity only in this repository.
-build	Mark build failed	2027-01-01T00:32:59.7712245Z 
-build	Mark build failed	2027-01-01T00:32:59.7713612Z fatal: empty ident name (for <runner@runnervmtxfie.ynhfsyjgpapuzn53rqkdcwwgpe.cx.internal.cloudapp.net>) not allowed
-build	Mark build failed	2027-01-01T00:32:59.7717258Z ##[error]Process completed with exit code 128.
+build	UNKNOWN STEP	2027-01-01T00:32:59.5049740Z ^[[36;1m        s = s.replace(item, '', 1)^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5051100Z ^[[36;1m^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5052185Z ^[[36;1mif '    private void scheduleSafetyShutdown() {' in s:^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5054197Z ^[[36;1m    start = s.index('    private void scheduleSafetyShutdown() {')^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5055970Z ^[[36;1m    end = s.index('\n    }\n', start) + len('\n    }\n')^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5057366Z ^[[36;1m    s = s[:start] + s[end:]^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5058453Z ^[[36;1m^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5059483Z ^[[36;1mold = 'মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে'^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5061026Z ^[[36;1mif old in s:^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5062211Z ^[[36;1m    s = s.replace(old, 'মাসুম স্ক্রিন রিডার চালু হয়েছে', 1)^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5063587Z ^[[36;1m^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5065800Z ^[[36;1mfor token in ['SAFETY_TIMEOUT_MS', 'SAFETY_WARNING_MS', 'safetyHandler', 'safetyWarning', 'safetyShutdown', 'scheduleSafetyShutdown']:^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5068365Z ^[[36;1m    if token in s:^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5069670Z ^[[36;1m        raise SystemExit(f'Leftover safety token: {token}')^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5071235Z ^[[36;1mp.write_text(s)^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5072202Z ^[[36;1m^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5073077Z ^[[36;1mnotes = Path('SAFETY-NOTES.md')^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5074296Z ^[[36;1mnotes.write_text('\n'.join([^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5075429Z ^[[36;1m    '# Safety Notes',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5076438Z ^[[36;1m    '',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5077503Z ^[[36;1m    '## 3-Minute Auto Shutdown Timer — Removed',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5078872Z ^[[36;1m    '',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5080275Z ^[[36;1m    'Removed on 2027-01-01 after the app was confirmed stable for normal use.',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5082084Z ^[[36;1m    '',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5083343Z ^[[36;1m    '- The service no longer shuts itself down during normal use.',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5085370Z ^[[36;1m    '- The startup announcement no longer mentions a shutdown timer.',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5087419Z ^[[36;1m    '- Re-add a timeout only if a future development build needs one.',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5088997Z ^[[36;1m    '',^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5089849Z ^[[36;1m]))^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5090831Z ^[[36;1mPY^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.5130518Z shell: /usr/bin/bash -e {0}
+build	UNKNOWN STEP	2027-01-01T00:32:59.5131673Z ##[endgroup]
+build	UNKNOWN STEP	2027-01-01T00:32:59.5379149Z Leftover safety token: safetyHandler
+build	UNKNOWN STEP	2027-01-01T00:32:59.5422482Z ##[error]Process completed with exit code 1.
+build	UNKNOWN STEP	2027-01-01T00:32:59.5649026Z ##[group]Run actions/upload-artifact@v4
+build	UNKNOWN STEP	2027-01-01T00:32:59.5649978Z with:
+build	UNKNOWN STEP	2027-01-01T00:32:59.5650864Z   name: build-log
+build	UNKNOWN STEP	2027-01-01T00:32:59.5651679Z   path: build.log
+build	UNKNOWN STEP	2027-01-01T00:32:59.5652458Z   if-no-files-found: ignore
+build	UNKNOWN STEP	2027-01-01T00:32:59.5653297Z   compression-level: 6
+build	UNKNOWN STEP	2027-01-01T00:32:59.5654075Z   overwrite: false
+build	UNKNOWN STEP	2027-01-01T00:32:59.5654867Z   include-hidden-files: false
+build	UNKNOWN STEP	2027-01-01T00:32:59.5655685Z ##[endgroup]
+build	UNKNOWN STEP	2027-01-01T00:32:59.7097091Z (node:2152) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+build	UNKNOWN STEP	2027-01-01T00:32:59.7100504Z (Use `node --trace-deprecation ...` to show where the warning was created)
+build	UNKNOWN STEP	2027-01-01T00:32:59.7111060Z No files were found with the provided path: build.log. No artifacts will be uploaded.
+build	UNKNOWN STEP	2027-01-01T00:32:59.7362771Z ##[group]Run bash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed
+build	UNKNOWN STEP	2027-01-01T00:32:59.7365114Z ^[[36;1mbash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed^[[0m
+build	UNKNOWN STEP	2027-01-01T00:32:59.7418165Z shell: /usr/bin/bash -e {0}
+build	UNKNOWN STEP	2027-01-01T00:32:59.7419488Z ##[endgroup]
+build	UNKNOWN STEP	2027-01-01T00:32:59.7703153Z Author identity unknown
+build	UNKNOWN STEP	2027-01-01T00:32:59.7704169Z 
+build	UNKNOWN STEP	2027-01-01T00:32:59.7704646Z *** Please tell me who you are.
+build	UNKNOWN STEP	2027-01-01T00:32:59.7705260Z 
+build	UNKNOWN STEP	2027-01-01T00:32:59.7705543Z Run
+build	UNKNOWN STEP	2027-01-01T00:32:59.7705892Z 
+build	UNKNOWN STEP	2027-01-01T00:32:59.7706410Z   git config --global user.email "you@example.com"
+build	UNKNOWN STEP	2027-01-01T00:32:59.7707520Z   git config --global user.name "Your Name"
+build	UNKNOWN STEP	2027-01-01T00:32:59.7708239Z 
+build	UNKNOWN STEP	2027-01-01T00:32:59.7709308Z to set your account's default identity.
+build	UNKNOWN STEP	2027-01-01T00:32:59.7711190Z Omit --global to set the identity only in this repository.
+build	UNKNOWN STEP	2027-01-01T00:32:59.7712250Z 
+build	UNKNOWN STEP	2027-01-01T00:32:59.7713662Z fatal: empty ident name (for <runner@runnervmtxfie.ynhfsyjgpapuzn53rqkdcwwgpe.cx.internal.cloudapp.net>) not allowed
+build	UNKNOWN STEP	2027-01-01T00:32:59.7717266Z ##[error]Process completed with exit code 128.
+build	UNKNOWN STEP	2027-01-01T00:32:59.7912880Z Post job cleanup.
+build	UNKNOWN STEP	2027-01-01T00:32:59.8653937Z [command]/usr/bin/git version
+build	UNKNOWN STEP	2027-01-01T00:32:59.8697385Z git version 2.56.1
+build	UNKNOWN STEP	2027-01-01T00:32:59.8733242Z Temporarily overriding HOME='/home/runner/work/_temp/01d6de86-2c25-49d7-b352-10d3009b275d' before making global git config changes
+build	UNKNOWN STEP	2027-01-01T00:32:59.8736808Z Adding repository directory to the temporary git global config as a safe directory
+build	UNKNOWN STEP	2027-01-01T00:32:59.8739398Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/-1/-1
+build	UNKNOWN STEP	2027-01-01T00:32:59.8773343Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	UNKNOWN STEP	2027-01-01T00:32:59.8808026Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	UNKNOWN STEP	2027-01-01T00:32:59.9123994Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	UNKNOWN STEP	2027-01-01T00:32:59.9155681Z http.https://github.com/.extraheader
+build	UNKNOWN STEP	2027-01-01T00:32:59.9165218Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+build	UNKNOWN STEP	2027-01-01T00:32:59.9208201Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	UNKNOWN STEP	2027-01-01T00:32:59.9482542Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	UNKNOWN STEP	2027-01-01T00:32:59.9514539Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	UNKNOWN STEP	2027-01-01T00:32:59.9896224Z Cleaning up orphan processes
+build	UNKNOWN STEP	2027-01-01T00:33:00.0391481Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
 ```
 
 ## Recent Build APK runs
