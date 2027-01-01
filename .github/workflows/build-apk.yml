@@ -67,6 +67,8 @@ jobs:
               if item in s:
                   s = s.replace(item, '', 1)
 
+          s = '\n'.join(line for line in s.splitlines() if 'safetyHandler' not in line) + '\n'
+
           if '    private void scheduleSafetyShutdown() {' in s:
               start = s.index('    private void scheduleSafetyShutdown() {')
               end = s.index('\n    }\n', start) + len('\n    }\n')
