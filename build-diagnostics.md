@@ -1,14 +1,14 @@
 # Build diagnostics
 
-- checked (UTC): 2027-01-01T00:59:38Z
-- latest commit: 2f677f5 Trigger clean build after 3-minute timer removal (2027-01-01T06:59:23+06:00)
+- checked (UTC): 2027-01-01T01:01:38Z
+- latest commit: c5a8b3d Remove 3-minute safety shutdown timer (2027-01-01T01:01:27Z)
 - latest build run: 53065927387 (2f677f5c17308593ce3c8a6140f42f10e62d115f)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
+job: build - completed/success
 
 ## Latest build run steps
 - build / Set up job: completed/success
@@ -21,29 +21,28 @@ job: build - in_progress/
 - build / Remove safety timer: completed/success
 - build / Prepare status tracking: completed/success
 - build / Initialize build status: completed/success
-- build / Set app version from run number: in_progress/null
-- build / Set up Java: pending/null
-- build / Install Java 17: pending/null
-- build / Set up Gradle: pending/null
-- build / Install Gradle: pending/null
-- build / Verify Android SDK: pending/null
-- build / Build release APK: pending/null
-- build / Upload APK: pending/null
-- build / Upload artifact: pending/null
-- build / Upload build log on failure: pending/null
-- build / Publish GitHub Release: pending/null
-- build / Create release: pending/null
-- build / Delete older releases: pending/null
-- build / Mark build succeeded: pending/null
-- build / Persist safety timer removal: pending/null
-- build / Mark build failed: pending/null
-- build / Post Run actions/checkout@v4: pending/null
+- build / Set app version from run number: completed/success
+- build / Set up Java: completed/success
+- build / Install Java 17: completed/success
+- build / Set up Gradle: completed/success
+- build / Install Gradle: completed/success
+- build / Verify Android SDK: completed/success
+- build / Build release APK: completed/success
+- build / Upload APK: completed/success
+- build / Upload artifact: completed/success
+- build / Upload build log on failure: completed/skipped
+- build / Publish GitHub Release: completed/success
+- build / Create release: completed/success
+- build / Delete older releases: completed/success
+- build / Mark build succeeded: completed/success
+- build / Persist safety timer removal: completed/success
+- build / Mark build failed: completed/skipped
+- build / Post Install Java 17: completed/success
+- build / Post Run actions/checkout@v4: completed/success
+- build / Complete job: completed/success
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Set up Java**
-- Runner assigned: yes (GitHub Actions 1000001421)
-- Current step: Set up Java
-- Running for: 0 minutes
+- Diagnosis: **BUILD SUCCEEDED**
 
 ## Last failed run analysis
 - Failed run: #53062804339 (881bedfb13b7afeaaf71ecc2264a691bcbd012cc)
@@ -151,7 +150,7 @@ build	Mark build failed	2027-01-01T00:32:59.7717258Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
-2027-01-01T00:59:32Z in_progress/ 2f677f5 #53065927387
+2027-01-01T00:59:32Z completed/success 2f677f5 #53065927387
 2027-01-01T00:36:16Z completed/success 6fc96a1 #53063218492
 2027-01-01T00:32:47Z completed/failure 881bedf #53062804339
 2027-01-01T00:31:05Z completed/cancelled 40692ad #53062606691
