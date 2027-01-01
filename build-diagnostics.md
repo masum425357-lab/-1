@@ -1,14 +1,14 @@
 # Build diagnostics
 
-- checked (UTC): 2027-01-01T06:16:25Z
-- latest commit: 9c6211f ci: status -> Building APK (gradle assembleRelease) [skip ci] (2027-01-01T06:15:35Z)
+- checked (UTC): 2027-01-01T06:17:35Z
+- latest commit: ea20796 Remove 3-minute safety shutdown timer (2027-01-01T06:17:23Z)
 - latest build run: 53099281872 (c2f968828c31f339a123e85b53ccf13e94606654)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
+job: build - completed/success
 
 ## Latest build run steps
 - build / Set up job: completed/success
@@ -27,24 +27,22 @@ job: build - in_progress/
 - build / Set up Gradle: completed/success
 - build / Install Gradle: completed/success
 - build / Verify Android SDK: completed/success
-- build / Build release APK: in_progress/null
-- build / Upload APK: pending/null
-- build / Upload artifact: pending/null
-- build / Upload build log on failure: pending/null
-- build / Publish GitHub Release: pending/null
-- build / Create release: pending/null
-- build / Delete older releases: pending/null
-- build / Mark build succeeded: pending/null
-- build / Persist safety timer removal: pending/null
-- build / Mark build failed: pending/null
-- build / Post Install Java 17: pending/null
-- build / Post Run actions/checkout@v4: pending/null
+- build / Build release APK: completed/success
+- build / Upload APK: completed/success
+- build / Upload artifact: completed/success
+- build / Upload build log on failure: completed/skipped
+- build / Publish GitHub Release: completed/success
+- build / Create release: completed/success
+- build / Delete older releases: completed/success
+- build / Mark build succeeded: completed/success
+- build / Persist safety timer removal: completed/success
+- build / Mark build failed: completed/skipped
+- build / Post Install Java 17: completed/success
+- build / Post Run actions/checkout@v4: completed/success
+- build / Complete job: completed/success
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Build release APK**
-- Runner assigned: yes (GitHub Actions 1000001454)
-- Current step: Build release APK
-- Running for: 0 minutes
+- Diagnosis: **BUILD SUCCEEDED**
 
 ## Last failed run analysis
 - Failed run: #53062804339 (881bedfb13b7afeaaf71ecc2264a691bcbd012cc)
@@ -148,7 +146,7 @@ build	UNKNOWN STEP	2027-01-01T00:33:00.0391481Z ##[warning]Node.js 20 is depreca
 ```
 
 ## Recent Build APK runs
-2027-01-01T06:15:14Z in_progress/ c2f9688 #53099281872
+2027-01-01T06:15:14Z completed/success c2f9688 #53099281872
 2027-01-01T05:49:18Z completed/success 3841e15 #53096681387
 2027-01-01T05:44:13Z completed/success e56ffe6 #53096170211
 2027-01-01T05:26:21Z completed/success a58cc98 #53094361974
