@@ -31,18 +31,23 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
     private long lastLogicalMoveAt;
     private boolean rapidFocusMove;
     private boolean awaitingScroll;
+    private boolean awaitingScrollForward = true;
     private ToneGenerator tickGenerator;
     private final Handler scrollHandler = new Handler(Looper.getMainLooper());
     private final Runnable scrollSettle = () -> {
         if (awaitingScroll) {
             awaitingScroll = false;
-            moveRapidLogicalFocus(true);
+            boolean direction = awaitingScrollForward;
+            resetLogicalAnchor();
+            moveRapidLogicalFocus(direction);
         }
     };
     private final Runnable scrollFallback = () -> {
         if (awaitingScroll) {
             awaitingScroll = false;
-            moveRapidLogicalFocus(true);
+            boolean direction = awaitingScrollForward;
+            resetLogicalAnchor();
+            moveRapidLogicalFocus(direction);
         }
     };
 
@@ -137,15 +142,38 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
         }
         int targetIndex = forward ? current + 1 : current - 1;
         if (targetIndex < 0 || targetIndex >= nodes.size()) {
-            if (forward && scrollForward(root)) {
+            if (scrollDirectional(root, forward)) {
                 awaitingScroll = true;
+                awaitingScrollForward = forward;
                 scrollHandler.removeCallbacks(scrollSettle);
                 scrollHandler.removeCallbacks(scrollFallback);
                 scrollHandler.postDelayed(scrollFallback, SCROLL_FALLBACK_MS);
                 return true;
             }
-            speak(forward ? "শেষ আইটেম" : "প্রথম আইটেম");
-            playTick();
+
+            final boolean endDirection = forward;
+            final int visibleCount = nodes.size();
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                AccessibilityNodeInfo retryRoot = getRootInActiveWindow();
+                if (retryRoot == null) {
+                    speak(endDirection ? "শেষ আইটেম" : "প্রথম আইটেম");
+                    playTick();
+                    return;
+                }
+                List<AccessibilityNodeInfo> retryNodes = new ArrayList<>();
+                collectLogicalNodes(retryRoot, retryNodes);
+                if (retryNodes.size() > visibleCount
+                        && scrollDirectional(retryRoot, endDirection)) {
+                    awaitingScroll = true;
+                    awaitingScrollForward = endDirection;
+                    scrollHandler.removeCallbacks(scrollSettle);
+                    scrollHandler.removeCallbacks(scrollFallback);
+                    scrollHandler.postDelayed(scrollFallback, SCROLL_FALLBACK_MS);
+                } else {
+                    speak(endDirection ? "শেষ আইটেম" : "প্রথম আইটেম");
+                    playTick();
+                }
+            }, 300L);
             return false;
         }
 
@@ -153,6 +181,10 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
         rapidFocusMove = true;
         boolean moved = target.performAction(
                 AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+        if (!moved) {
+            rapidFocusMove = false;
+            return false;
+        }
         logicalAnchorIndex = targetIndex;
         logicalAnchorKey = stableKey(target);
         lastLogicalMoveAt = now;
@@ -160,16 +192,21 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
         speak(logicalLabel(target));
         new Handler(Looper.getMainLooper()).postDelayed(
                 () -> rapidFocusMove = false, 700L);
-        return moved;
+        return true;
     }
 
-    private boolean scrollForward(AccessibilityNodeInfo root) {
+    private boolean scrollDirectional(AccessibilityNodeInfo root, boolean forward) {
         AccessibilityNodeInfo scrollable = findScrollable(root);
         if (scrollable == null) {
             return false;
         }
-        return scrollable.performAction(
-                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);
+        return scrollable.performAction(forward
+                ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
+    }
+
+    private boolean scrollForward(AccessibilityNodeInfo root) {
+        return scrollDirectional(root, true);
     }
 
     private AccessibilityNodeInfo findScrollable(AccessibilityNodeInfo node) {

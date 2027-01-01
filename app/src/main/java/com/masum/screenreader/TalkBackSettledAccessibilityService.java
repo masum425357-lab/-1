@@ -260,10 +260,12 @@ public class TalkBackSettledAccessibilityService extends TalkBackStyleAccessibil
         logicalFocusMove = true;
         boolean moved = target.performAction(
                 AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
-        lastLogicalKey = nodeKey(target);
-        speakLogicalNode(target);
+        if (moved) {
+            lastLogicalKey = nodeKey(target);
+            speakLogicalNode(target);
+        }
         suspendHandler.postDelayed(() -> logicalFocusMove = false, 700L);
-        return moved || true;
+        return moved;
     }
 
     private int findLogicalIndex(List<AccessibilityNodeInfo> nodes,
