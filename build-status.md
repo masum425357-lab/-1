@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | State | running |
-| Current step | Building APK (gradle assembleRelease) |
+| Current step | Uploading APK artifact |
 | Commit | `fcd2cf8e8e83cb508b43779f44ad9174eb0ff4ae` |
 | Ref | `main` |
-| Updated (UTC) | 2027-01-01T08:56:45Z |
+| Updated (UTC) | 2027-01-01T08:58:13Z |
 | Run | https://github.com/masum425357-lab/-1/actions/runs/53116023836 |
 
 ## What is happening
-Now running: **Building APK (gradle assembleRelease)**
+Now running: **Uploading APK artifact**
