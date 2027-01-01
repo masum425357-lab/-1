@@ -1,48 +1,24 @@
 # Build diagnostics
 
-- checked (UTC): 2027-01-01T05:46:04Z
-- latest commit: ce40f75 Remove 3-minute safety shutdown timer (2027-01-01T05:45:51Z)
-- latest build run: 53096170211 (e56ffe6867cf857a298a4191f6683498c98ffde7)
+- checked (UTC): 2027-01-01T05:49:23Z
+- latest commit: 3841e15 fix: prevent rapid navigation from resetting to first item (2027-01-01T11:49:09+06:00)
+- latest build run: 53096681387 (3841e15b612ebb2d768b331df26d33af52bab76a)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - completed/success
+job: build - queued/
 
 ## Latest build run steps
-- build / Set up job: completed/success
-- build / Run actions/checkout@v4: completed/success
-- build / Apply Bengali TTS and focus fixes: completed/success
-- build / Prefer Indian Bengali female voice: completed/success
-- build / Announce item type and state: completed/success
-- build / Recover missing button labels: completed/success
-- build / Repair malformed newline literal: completed/success
-- build / Remove safety timer: completed/success
-- build / Prepare status tracking: completed/success
-- build / Initialize build status: completed/success
-- build / Set app version from run number: completed/success
-- build / Set up Java: completed/success
-- build / Install Java 17: completed/success
-- build / Set up Gradle: completed/success
-- build / Install Gradle: completed/success
-- build / Verify Android SDK: completed/success
-- build / Build release APK: completed/success
-- build / Upload APK: completed/success
-- build / Upload artifact: completed/success
-- build / Upload build log on failure: completed/skipped
-- build / Publish GitHub Release: completed/success
-- build / Create release: completed/success
-- build / Delete older releases: completed/success
-- build / Mark build succeeded: completed/success
-- build / Persist safety timer removal: completed/success
-- build / Mark build failed: completed/skipped
-- build / Post Install Java 17: completed/success
-- build / Post Run actions/checkout@v4: completed/success
-- build / Complete job: completed/success
+No build steps have started yet.
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD SUCCEEDED**
+- Diagnosis: **BUILD NOT STARTED — NO RUNNER ASSIGNED**
+- Runner assigned: no
+- Waiting in queue: 0 minutes
+- Requested runner labels: ubuntu-latest
+- GitHub does not expose the scheduler's exact reason for withholding a runner.
 
 ## Last failed run analysis
 - Failed run: #53062804339 (881bedfb13b7afeaaf71ecc2264a691bcbd012cc)
@@ -146,8 +122,8 @@ build	UNKNOWN STEP	2027-01-01T00:33:00.0391481Z ##[warning]Node.js 20 is depreca
 ```
 
 ## Recent Build APK runs
+2027-01-01T05:49:18Z queued/ 3841e15 #53096681387
 2027-01-01T05:44:13Z completed/success e56ffe6 #53096170211
 2027-01-01T05:26:21Z completed/success a58cc98 #53094361974
 2027-01-01T00:59:32Z completed/success 2f677f5 #53065927387
 2027-01-01T00:36:16Z completed/success 6fc96a1 #53063218492
-2027-01-01T00:32:47Z completed/failure 881bedf #53062804339
