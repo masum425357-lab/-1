@@ -22,6 +22,58 @@ jobs:
           python3 scripts/fix-indian-bengali-voice.py
           python3 scripts/fix-announcements.py
           python3 scripts/fix-button-names.py
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')
+          s = p.read_text()
+          removals = [
+              '    private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;\n',
+              '    private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;\n',
+              '    private final Handler safetyHandler = new Handler(Looper.getMainLooper());\n',
+              '    private final Runnable safetyWarning = () -> speak("দশ সেকেন্ড পর স্ক্রিন রিডার বন্ধ হবে", true);\n',
+              '    private final Runnable safetyShutdown = this::disableSelf;\n',
+              '\n        scheduleSafetyShutdown();\n',
+              '        safetyHandler.removeCallbacks(safetyWarning);\n',
+              '        safetyHandler.removeCallbacks(safetyShutdown);\n',
+          ]
+          changed = False
+          for item in removals:
+              if item in s:
+                  s = s.replace(item, '', 1)
+                  changed = True
+
+          if '    private void scheduleSafetyShutdown() {' in s:
+              start = s.index('    private void scheduleSafetyShutdown() {')
+              end = s.index('\n    }\n', start) + len('\n    }\n')
+              s = s[:start] + s[end:]
+              changed = True
+
+          old = 'মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে'
+          if old in s:
+              s = s.replace(old, 'মাসুম স্ক্রিন রিডার চালু হয়েছে', 1)
+              changed = True
+
+          if changed:
+              for token in ['SAFETY_TIMEOUT_MS', 'SAFETY_WARNING_MS', 'safetyHandler', 'safetyWarning', 'safetyShutdown', 'scheduleSafetyShutdown']:
+                  if token in s:
+                      raise SystemExit(f'Leftover safety token: {token}')
+              p.write_text(s)
+
+              notes = Path('SAFETY-NOTES.md')
+              notes.write_text('\n'.join([
+                  '# Safety Notes',
+                  '',
+                  '## 3-Minute Auto Shutdown Timer — Removed',
+                  '',
+                  'Removed on 2027-01-01 after the app was confirmed stable for normal use.',
+                  '',
+                  '- The service no longer shuts itself down during normal use.',
+                  '- The startup announcement no longer mentions a shutdown timer.',
+                  '- Re-add a timeout only if a future development build needs one.',
+                  '',
+              ]))
+          PY
 
       - name: Remove runtime patch steps
         run: |
@@ -54,11 +106,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java
           git add app/src/main/java/com/masum/screenreader/TalkBackStyleAccessibilityService.java
+          git add SAFETY-NOTES.md
           git add .github/workflows/build-apk.yml
+          git rm -f .github/workflows/remove-safety-timer.yml || true
           if git diff --cached --quiet; then
             echo "No Java changes to persist"
             exit 0
           fi
-          git commit -m "Persist accessibility fixes in Java source"
+          git commit -m "Remove 3-minute safety shutdown timer"
           git pull --rebase origin main || true
           git push
