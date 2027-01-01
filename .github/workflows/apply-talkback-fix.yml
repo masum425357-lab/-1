@@ -1,0 +1,66 @@
+name: Apply TalkBack duplicate speech fix
+
+on:
+  push:
+    paths:
+      - .github/workflows/apply-talkback-fix.yml
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply patch
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          style = Path('app/src/main/java/com/masum/screenreader/TalkBackStyleAccessibilityService.java')
+          s = style.read_text()
+          s = s.replace(
+              '        String base = normalizeForRepeat(label);\n        String currentKey = nodeKey(node);\n',
+              '        String base = label;\n        String currentKey = node.getWindowId() + ":" + nodeKey(node);\n',
+          )
+          style.write_text(s)
+
+          settled = Path('app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java')
+          s = settled.read_text()
+          old = '''        int target = forward
+                ? (current < 0 ? 0 : Math.min(current + 1, nodes.size() - 1))
+                : (current < 0 ? nodes.size() - 1 : Math.max(current - 1, 0));
+        AccessibilityNodeInfo next = nodes.get(target);
+        next.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+        lastModeNodeKey = nodeKey(next);
+        speakStatus(describeModeNode(next));
+        return true;
+'''
+          new = '''        int target = current < 0 ? (forward ? 0 : nodes.size() - 1)
+                : current + (forward ? 1 : -1);
+        while (target >= 0 && target < nodes.size()) {
+            AccessibilityNodeInfo next = nodes.get(target);
+            if (!next.equals(focused)
+                    && next.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)) {
+                lastModeNodeKey = nodeKey(next);
+                return true;
+            }
+            target += forward ? 1 : -1;
+        }
+        return true;
+'''
+          settled.write_text(s.replace(old, new))
+          PY
+      - name: Commit changes
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/src/main/java/com/masum/screenreader/TalkBackStyleAccessibilityService.java app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java
+          git diff --cached --quiet && exit 0
+          git commit -m 'fix: avoid duplicate speech during TalkBack-style focus'
+          git push origin HEAD:main
