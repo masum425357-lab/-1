@@ -109,16 +109,6 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
             speak("পড়ার মতো কিছু পাওয়া যায়নি");
             return false;
         }
-        nodes.sort((first, second) -> {
-            Rect a = new Rect();
-            Rect b = new Rect();
-            first.getBoundsInScreen(a);
-            second.getBoundsInScreen(b);
-            if (a.top != b.top) {
-                return Integer.compare(a.top, b.top);
-            }
-            return Integer.compare(a.left, b.left);
-        });
 
         long now = SystemClock.uptimeMillis();
         AccessibilityNodeInfo focused = root.findFocus(
