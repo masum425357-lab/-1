@@ -23,7 +23,7 @@
             android:exported="false"
             android:label="Edit text" />
         <service
-            android:name=".LifecycleSafeTalkBackService"
+            android:name=".StableTraversalAccessibilityService"
             android:exported="true"
             android:label="@string/accessibility_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
