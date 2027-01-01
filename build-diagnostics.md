@@ -1,154 +1,182 @@
 # Build diagnostics
 
-- checked (UTC): 2027-01-01T00:32:52Z
-- latest commit: 881bedf Remove safety timer before build (2027-01-01T06:32:38+06:00)
+- checked (UTC): 2027-01-01T00:33:46Z
+- latest commit: 797838d ci: update build diagnostics [skip ci] (2027-01-01T00:33:00Z)
 - latest build run: 53062804339 (881bedfb13b7afeaaf71ecc2264a691bcbd012cc)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
+job: build - completed/failure
 
 ## Latest build run steps
-No build steps have started yet.
+- build / Set up job: completed/success
+- build / Run actions/checkout@v4: completed/success
+- build / Apply Bengali TTS and focus fixes: completed/success
+- build / Prefer Indian Bengali female voice: completed/success
+- build / Announce item type and state: completed/success
+- build / Recover missing button labels: completed/success
+- build / Repair malformed newline literal: completed/success
+- build / Remove safety timer: completed/failure
+- build / Prepare status tracking: completed/skipped
+- build / Initialize build status: completed/skipped
+- build / Set app version from run number: completed/skipped
+- build / Set up Java: completed/skipped
+- build / Install Java 17: completed/skipped
+- build / Set up Gradle: completed/skipped
+- build / Install Gradle: completed/skipped
+- build / Verify Android SDK: completed/skipped
+- build / Build release APK: completed/skipped
+- build / Upload APK: completed/skipped
+- build / Upload artifact: completed/skipped
+- build / Upload build log on failure: completed/success
+- build / Publish GitHub Release: completed/skipped
+- build / Create release: completed/skipped
+- build / Delete older releases: completed/skipped
+- build / Mark build succeeded: completed/skipped
+- build / Persist safety timer removal: completed/skipped
+- build / Mark build failed: completed/failure
+- build / Post Run actions/checkout@v4: completed/success
+- build / Complete job: completed/success
 
 ## Where and why it is stuck
-- Diagnosis: **UNKNOWN** (status: pending/none)
+- Diagnosis: **BUILD FAILED**
+- Failed at: build / Remove safety timer
+- Error lines:
+```text
+build	Remove safety timer	2027-01-01T00:32:59.5029481Z ^[[36;1m    '    private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5031932Z ^[[36;1m    '    private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5065794Z ^[[36;1mfor token in ['SAFETY_TIMEOUT_MS', 'SAFETY_WARNING_MS', 'safetyHandler', 'safetyWarning', 'safetyShutdown', 'scheduleSafetyShutdown']:^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5087415Z ^[[36;1m    '- Re-add a timeout only if a future development build needs one.',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5422446Z ##[error]Process completed with exit code 1.
+build	Mark build failed	﻿2027-01-01T00:32:59.7362737Z ##[group]Run bash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed
+build	Mark build failed	2027-01-01T00:32:59.7365109Z ^[[36;1mbash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed^[[0m
+build	Mark build failed	2027-01-01T00:32:59.7418136Z shell: /usr/bin/bash -e {0}
+build	Mark build failed	2027-01-01T00:32:59.7419481Z ##[endgroup]
+build	Mark build failed	2027-01-01T00:32:59.7703084Z Author identity unknown
+build	Mark build failed	2027-01-01T00:32:59.7704161Z 
+build	Mark build failed	2027-01-01T00:32:59.7704641Z *** Please tell me who you are.
+build	Mark build failed	2027-01-01T00:32:59.7705257Z 
+build	Mark build failed	2027-01-01T00:32:59.7705539Z Run
+build	Mark build failed	2027-01-01T00:32:59.7705889Z 
+build	Mark build failed	2027-01-01T00:32:59.7706402Z   git config --global user.email "you@example.com"
+build	Mark build failed	2027-01-01T00:32:59.7707513Z   git config --global user.name "Your Name"
+build	Mark build failed	2027-01-01T00:32:59.7708236Z 
+build	Mark build failed	2027-01-01T00:32:59.7709299Z to set your account's default identity.
+build	Mark build failed	2027-01-01T00:32:59.7711176Z Omit --global to set the identity only in this repository.
+build	Mark build failed	2027-01-01T00:32:59.7712245Z 
+build	Mark build failed	2027-01-01T00:32:59.7713612Z fatal: empty ident name (for <runner@runnervmtxfie.ynhfsyjgpapuzn53rqkdcwwgpe.cx.internal.cloudapp.net>) not allowed
+build	Mark build failed	2027-01-01T00:32:59.7717258Z ##[error]Process completed with exit code 128.
+```
 
 ## Last failed run analysis
-- Failed run: #53058081710 (3f16325e92669a4a7e0ca07f1a690bfe493d43fc)
-- Failed at: build / Build release APK
+- Failed run: #53062804339 (881bedfb13b7afeaaf71ecc2264a691bcbd012cc)
+- Failed at: build / Remove safety timer
 
 ### Error lines
 ```text
-build	Build release APK	2026-12-31T23:52:24.8638902Z Caching disabled for MergeInstrumentationAnalysisTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.2/c4a06a64e650562f30b7bf9aaec1bfed43aca12b/failureaccess-1.0.2.jar because:
-build	Build release APK	2026-12-31T23:52:24.9560829Z Caching disabled for ExternalDependencyInstrumentingArtifactTransform: /home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.2/c4a06a64e650562f30b7bf9aaec1bfed43aca12b/failureaccess-1.0.2.jar because:
-build	Build release APK	2026-12-31T23:52:33.9606697Z file or directory '/home/runner/work/-1/-1/app/src/main/kotlin', not found
-build	Build release APK	2026-12-31T23:52:33.9636208Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T23:52:33.9666109Z file or directory '/home/runner/work/-1/-1/app/src/release/kotlin', not found
-build	Build release APK	2026-12-31T23:52:33.9666585Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T23:52:33.9696208Z file or directory '/home/runner/work/-1/-1/app/src/main/kotlin', not found
-build	Build release APK	2026-12-31T23:52:33.9698833Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T23:52:33.9726588Z file or directory '/home/runner/work/-1/-1/app/src/release/kotlin', not found
-build	Build release APK	2026-12-31T23:52:33.9756085Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T23:52:35.9557171Z Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
-build	Build release APK	2026-12-31T23:52:35.9558453Z file or directory '/home/runner/work/-1/-1/app/src/release/java', not found
-build	Build release APK	2026-12-31T23:52:36.4529360Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:192: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.4547422Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:231: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.4549318Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:246: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.4551586Z 3 errors
-build	Build release APK	2026-12-31T23:52:36.5521665Z > Task :app:compileReleaseJavaWithJavac FAILED
-build	Build release APK	2026-12-31T23:52:36.5542332Z FAILURE: Build failed with an exception.
-build	Build release APK	2026-12-31T23:52:36.5542666Z Execution failed for task ':app:compileReleaseJavaWithJavac'.
-build	Build release APK	2026-12-31T23:52:36.5542894Z > Compilation failed; see the compiler output below.
-build	Build release APK	2026-12-31T23:52:36.5543524Z   /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:192: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5576029Z   /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:231: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5578153Z   /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:246: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5580511Z   3 errors
-build	Build release APK	2026-12-31T23:52:36.5581367Z > Check your code and dependencies to fix the compilation error(s)
-build	Build release APK	2026-12-31T23:52:36.5582575Z * Exception is:
-build	Build release APK	2026-12-31T23:52:36.5583290Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileReleaseJavaWithJavac'.
-build	Build release APK	2026-12-31T23:52:36.5584961Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
-build	Build release APK	2026-12-31T23:52:36.5599214Z 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-build	Build release APK	2026-12-31T23:52:36.5620020Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-build	Build release APK	2026-12-31T23:52:36.5621635Z Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-build	Build release APK	2026-12-31T23:52:36.5622589Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:192: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5625390Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:231: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5628200Z /home/runner/work/-1/-1/app/src/main/java/com/masum/screenreader/TalkBackSettledAccessibilityService.java:246: error: cannot find symbol
-build	Build release APK	2026-12-31T23:52:36.5631596Z 3 errors
-build	Build release APK	2026-12-31T23:52:36.5633612Z 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-build	Build release APK	2026-12-31T23:52:36.5686270Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
-build	Build release APK	2026-12-31T23:52:36.5686972Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
-build	Build release APK	2026-12-31T23:52:36.5742225Z BUILD FAILED in 36s
-build	Build release APK	2026-12-31T23:52:36.7916728Z ##[error]Process completed with exit code 1.
+build	Remove safety timer	2027-01-01T00:32:59.5029481Z ^[[36;1m    '    private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5031932Z ^[[36;1m    '    private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5065794Z ^[[36;1mfor token in ['SAFETY_TIMEOUT_MS', 'SAFETY_WARNING_MS', 'safetyHandler', 'safetyWarning', 'safetyShutdown', 'scheduleSafetyShutdown']:^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5087415Z ^[[36;1m    '- Re-add a timeout only if a future development build needs one.',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5422446Z ##[error]Process completed with exit code 1.
+build	Mark build failed	﻿2027-01-01T00:32:59.7362737Z ##[group]Run bash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed
+build	Mark build failed	2027-01-01T00:32:59.7365109Z ^[[36;1mbash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed^[[0m
+build	Mark build failed	2027-01-01T00:32:59.7418136Z shell: /usr/bin/bash -e {0}
+build	Mark build failed	2027-01-01T00:32:59.7419481Z ##[endgroup]
+build	Mark build failed	2027-01-01T00:32:59.7703084Z Author identity unknown
+build	Mark build failed	2027-01-01T00:32:59.7704161Z 
+build	Mark build failed	2027-01-01T00:32:59.7704641Z *** Please tell me who you are.
+build	Mark build failed	2027-01-01T00:32:59.7705257Z 
+build	Mark build failed	2027-01-01T00:32:59.7705539Z Run
+build	Mark build failed	2027-01-01T00:32:59.7705889Z 
+build	Mark build failed	2027-01-01T00:32:59.7706402Z   git config --global user.email "you@example.com"
+build	Mark build failed	2027-01-01T00:32:59.7707513Z   git config --global user.name "Your Name"
+build	Mark build failed	2027-01-01T00:32:59.7708236Z 
+build	Mark build failed	2027-01-01T00:32:59.7709299Z to set your account's default identity.
+build	Mark build failed	2027-01-01T00:32:59.7711176Z Omit --global to set the identity only in this repository.
+build	Mark build failed	2027-01-01T00:32:59.7712245Z 
+build	Mark build failed	2027-01-01T00:32:59.7713612Z fatal: empty ident name (for <runner@runnervmtxfie.ynhfsyjgpapuzn53rqkdcwwgpe.cx.internal.cloudapp.net>) not allowed
+build	Mark build failed	2027-01-01T00:32:59.7717258Z ##[error]Process completed with exit code 128.
 ```
 
 ### Log tail
 ```text
-build	Build release APK	2026-12-31T23:52:36.5677062Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:61)
-build	Build release APK	2026-12-31T23:52:36.5677913Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-build	Build release APK	2026-12-31T23:52:36.5678964Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-build	Build release APK	2026-12-31T23:52:36.5679900Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-build	Build release APK	2026-12-31T23:52:36.5680732Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-build	Build release APK	2026-12-31T23:52:36.5681601Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-build	Build release APK	2026-12-31T23:52:36.5682462Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-build	Build release APK	2026-12-31T23:52:36.5683295Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-build	Build release APK	2026-12-31T23:52:36.5684021Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:61)
-build	Build release APK	2026-12-31T23:52:36.5684656Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:47)
-build	Build release APK	2026-12-31T23:52:36.5685406Z 	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
-build	Build release APK	2026-12-31T23:52:36.5686270Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
-build	Build release APK	2026-12-31T23:52:36.5686972Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
-build	Build release APK	2026-12-31T23:52:36.5687735Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
-build	Build release APK	2026-12-31T23:52:36.5688766Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
-build	Build release APK	2026-12-31T23:52:36.5689654Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:70)
-build	Build release APK	2026-12-31T23:52:36.5690565Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:40)
-build	Build release APK	2026-12-31T23:52:36.5691342Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
-build	Build release APK	2026-12-31T23:52:36.5692108Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:62)
-build	Build release APK	2026-12-31T23:52:36.5692999Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:27)
-build	Build release APK	2026-12-31T23:52:36.5694014Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
-build	Build release APK	2026-12-31T23:52:36.5695133Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
-build	Build release APK	2026-12-31T23:52:36.5696139Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
-build	Build release APK	2026-12-31T23:52:36.5697011Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
-build	Build release APK	2026-12-31T23:52:36.5697766Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
-build	Build release APK	2026-12-31T23:52:36.5698473Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:192)
-build	Build release APK	2026-12-31T23:52:36.5699241Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:76)
-build	Build release APK	2026-12-31T23:52:36.5699864Z 	at org.gradle.internal.Either$Right.fold(Either.java:176)
-build	Build release APK	2026-12-31T23:52:36.5700432Z 	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
-build	Build release APK	2026-12-31T23:52:36.5701116Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
-build	Build release APK	2026-12-31T23:52:36.5701795Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
-build	Build release APK	2026-12-31T23:52:36.5702542Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
-build	Build release APK	2026-12-31T23:52:36.5703367Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
-build	Build release APK	2026-12-31T23:52:36.5704157Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
-build	Build release APK	2026-12-31T23:52:36.5704917Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
-build	Build release APK	2026-12-31T23:52:36.5705652Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
-build	Build release APK	2026-12-31T23:52:36.5706603Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
-build	Build release APK	2026-12-31T23:52:36.5707496Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
-build	Build release APK	2026-12-31T23:52:36.5708534Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
-build	Build release APK	2026-12-31T23:52:36.5709606Z 	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
-build	Build release APK	2026-12-31T23:52:36.5710640Z 	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
-build	Build release APK	2026-12-31T23:52:36.5711635Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
-build	Build release APK	2026-12-31T23:52:36.5712576Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
-build	Build release APK	2026-12-31T23:52:36.5713441Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
-build	Build release APK	2026-12-31T23:52:36.5714356Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
-build	Build release APK	2026-12-31T23:52:36.5715072Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
-build	Build release APK	2026-12-31T23:52:36.5715840Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:64)
-build	Build release APK	2026-12-31T23:52:36.5717176Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:42)
-build	Build release APK	2026-12-31T23:52:36.5718101Z 	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:77)
-build	Build release APK	2026-12-31T23:52:36.5719188Z 	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:46)
-build	Build release APK	2026-12-31T23:52:36.5720241Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:133)
-build	Build release APK	2026-12-31T23:52:36.5721289Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:64)
-build	Build release APK	2026-12-31T23:52:36.5722118Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
-build	Build release APK	2026-12-31T23:52:36.5723040Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
-build	Build release APK	2026-12-31T23:52:36.5724016Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
-build	Build release APK	2026-12-31T23:52:36.5724895Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
-build	Build release APK	2026-12-31T23:52:36.5725907Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
-build	Build release APK	2026-12-31T23:52:36.5726770Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
-build	Build release APK	2026-12-31T23:52:36.5728249Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:25)
-build	Build release APK	2026-12-31T23:52:36.5729118Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
-build	Build release APK	2026-12-31T23:52:36.5729941Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:305)
-build	Build release APK	2026-12-31T23:52:36.5730752Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
-build	Build release APK	2026-12-31T23:52:36.5731610Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
-build	Build release APK	2026-12-31T23:52:36.5732410Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
-build	Build release APK	2026-12-31T23:52:36.5733152Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
-build	Build release APK	2026-12-31T23:52:36.5734075Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
-build	Build release APK	2026-12-31T23:52:36.5735123Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
-build	Build release APK	2026-12-31T23:52:36.5736266Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
-build	Build release APK	2026-12-31T23:52:36.5737157Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
-build	Build release APK	2026-12-31T23:52:36.5737895Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
-build	Build release APK	2026-12-31T23:52:36.5738583Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
-build	Build release APK	2026-12-31T23:52:36.5739229Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
-build	Build release APK	2026-12-31T23:52:36.5739947Z 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
-build	Build release APK	2026-12-31T23:52:36.5740816Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-build	Build release APK	2026-12-31T23:52:36.5741619Z 	... 30 more
-build	Build release APK	2026-12-31T23:52:36.5741866Z 
-build	Build release APK	2026-12-31T23:52:36.5742007Z 
-build	Build release APK	2026-12-31T23:52:36.5742225Z BUILD FAILED in 36s
-build	Build release APK	2026-12-31T23:52:36.5742565Z 13 actionable tasks: 13 executed
-build	Build release APK	2026-12-31T23:52:36.7916728Z ##[error]Process completed with exit code 1.
+build	Remove safety timer	﻿2027-01-01T00:32:59.5019922Z ##[group]Run python3 - <<'PY'
+build	Remove safety timer	2027-01-01T00:32:59.5021349Z ^[[36;1mpython3 - <<'PY'^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5022432Z ^[[36;1mfrom pathlib import Path^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5023531Z ^[[36;1m^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5025115Z ^[[36;1mp = Path('app/src/main/java/com/masum/screenreader/MasumAccessibilityService.java')^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5027077Z ^[[36;1ms = p.read_text()^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5028082Z ^[[36;1mremovals = [^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5029481Z ^[[36;1m    '    private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5031932Z ^[[36;1m    '    private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5034576Z ^[[36;1m    '    private final Handler safetyHandler = new Handler(Looper.getMainLooper());\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5037367Z ^[[36;1m    '    private final Runnable safetyWarning = () -> speak("দশ সেকেন্ড পর স্ক্রিন রিডার বন্ধ হবে", true);\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5039893Z ^[[36;1m    '    private final Runnable safetyShutdown = this::disableSelf;\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5041833Z ^[[36;1m    '\n        scheduleSafetyShutdown();\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5043436Z ^[[36;1m    '        safetyHandler.removeCallbacks(safetyWarning);\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5045278Z ^[[36;1m    '        safetyHandler.removeCallbacks(safetyShutdown);\n',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5046764Z ^[[36;1m]^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5047620Z ^[[36;1mfor item in removals:^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5048670Z ^[[36;1m    if item in s:^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5049735Z ^[[36;1m        s = s.replace(item, '', 1)^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5051094Z ^[[36;1m^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5052179Z ^[[36;1mif '    private void scheduleSafetyShutdown() {' in s:^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5054190Z ^[[36;1m    start = s.index('    private void scheduleSafetyShutdown() {')^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5055965Z ^[[36;1m    end = s.index('\n    }\n', start) + len('\n    }\n')^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5057361Z ^[[36;1m    s = s[:start] + s[end:]^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5058440Z ^[[36;1m^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5059477Z ^[[36;1mold = 'মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে'^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5061017Z ^[[36;1mif old in s:^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5062206Z ^[[36;1m    s = s.replace(old, 'মাসুম স্ক্রিন রিডার চালু হয়েছে', 1)^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5063582Z ^[[36;1m^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5065794Z ^[[36;1mfor token in ['SAFETY_TIMEOUT_MS', 'SAFETY_WARNING_MS', 'safetyHandler', 'safetyWarning', 'safetyShutdown', 'scheduleSafetyShutdown']:^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5068360Z ^[[36;1m    if token in s:^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5069666Z ^[[36;1m        raise SystemExit(f'Leftover safety token: {token}')^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5071229Z ^[[36;1mp.write_text(s)^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5072197Z ^[[36;1m^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5073072Z ^[[36;1mnotes = Path('SAFETY-NOTES.md')^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5074286Z ^[[36;1mnotes.write_text('\n'.join([^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5075423Z ^[[36;1m    '# Safety Notes',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5076432Z ^[[36;1m    '',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5077482Z ^[[36;1m    '## 3-Minute Auto Shutdown Timer — Removed',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5078866Z ^[[36;1m    '',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5080267Z ^[[36;1m    'Removed on 2027-01-01 after the app was confirmed stable for normal use.',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5082079Z ^[[36;1m    '',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5083337Z ^[[36;1m    '- The service no longer shuts itself down during normal use.',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5085366Z ^[[36;1m    '- The startup announcement no longer mentions a shutdown timer.',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5087415Z ^[[36;1m    '- Re-add a timeout only if a future development build needs one.',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5088992Z ^[[36;1m    '',^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5089843Z ^[[36;1m]))^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5090826Z ^[[36;1mPY^[[0m
+build	Remove safety timer	2027-01-01T00:32:59.5130504Z shell: /usr/bin/bash -e {0}
+build	Remove safety timer	2027-01-01T00:32:59.5131666Z ##[endgroup]
+build	Remove safety timer	2027-01-01T00:32:59.5379053Z Leftover safety token: safetyHandler
+build	Remove safety timer	2027-01-01T00:32:59.5422446Z ##[error]Process completed with exit code 1.
+build	Mark build failed	﻿2027-01-01T00:32:59.7362737Z ##[group]Run bash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed
+build	Mark build failed	2027-01-01T00:32:59.7365109Z ^[[36;1mbash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed^[[0m
+build	Mark build failed	2027-01-01T00:32:59.7418136Z shell: /usr/bin/bash -e {0}
+build	Mark build failed	2027-01-01T00:32:59.7419481Z ##[endgroup]
+build	Mark build failed	2027-01-01T00:32:59.7703084Z Author identity unknown
+build	Mark build failed	2027-01-01T00:32:59.7704161Z 
+build	Mark build failed	2027-01-01T00:32:59.7704641Z *** Please tell me who you are.
+build	Mark build failed	2027-01-01T00:32:59.7705257Z 
+build	Mark build failed	2027-01-01T00:32:59.7705539Z Run
+build	Mark build failed	2027-01-01T00:32:59.7705889Z 
+build	Mark build failed	2027-01-01T00:32:59.7706402Z   git config --global user.email "you@example.com"
+build	Mark build failed	2027-01-01T00:32:59.7707513Z   git config --global user.name "Your Name"
+build	Mark build failed	2027-01-01T00:32:59.7708236Z 
+build	Mark build failed	2027-01-01T00:32:59.7709299Z to set your account's default identity.
+build	Mark build failed	2027-01-01T00:32:59.7711176Z Omit --global to set the identity only in this repository.
+build	Mark build failed	2027-01-01T00:32:59.7712245Z 
+build	Mark build failed	2027-01-01T00:32:59.7713612Z fatal: empty ident name (for <runner@runnervmtxfie.ynhfsyjgpapuzn53rqkdcwwgpe.cx.internal.cloudapp.net>) not allowed
+build	Mark build failed	2027-01-01T00:32:59.7717258Z ##[error]Process completed with exit code 128.
 ```
 
 ## Recent Build APK runs
-2027-01-01T00:32:47Z in_progress/ 881bedf #53062804339
+2027-01-01T00:32:47Z completed/failure 881bedf #53062804339
 2027-01-01T00:31:05Z completed/cancelled 40692ad #53062606691
 2027-01-01T00:27:37Z completed/success 1fb0b27 #53062190790
 2027-01-01T00:14:15Z completed/success 982ef39 #53060623028
