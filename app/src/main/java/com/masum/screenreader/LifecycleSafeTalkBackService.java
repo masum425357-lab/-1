@@ -21,8 +21,7 @@ import java.util.Set;
 
 public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilityService {
     private static final long ANCHOR_CONTINUITY_MS = 900L;
-    private static final int MAX_LOGICAL_NODES = 500;
-    private static final float MAX_LOGICAL_HEIGHT_RATIO = 0.45f;
+    private static final int MAX_LOGICAL_NODES = 2000;
     private static final long SCROLL_SETTLE_MS = 110L;
     private static final long SCROLL_FALLBACK_MS = 600L;
 
@@ -188,7 +187,7 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
                 } else {
                     wrapAround(endDirection);
                 }
-            }, 300L);
+            }, 450L);
             return false;
         }
 
@@ -305,24 +304,21 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
                 : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
     }
 
-    private boolean scrollForward(AccessibilityNodeInfo root) {
-        return scrollDirectional(root, true);
-    }
-
     private AccessibilityNodeInfo findScrollable(AccessibilityNodeInfo node) {
         if (node == null) {
             return null;
         }
-        if (node.isScrollable()) {
-            return node;
-        }
+        AccessibilityNodeInfo deepest = null;
         for (int i = 0; i < node.getChildCount(); i++) {
             AccessibilityNodeInfo found = findScrollable(node.getChild(i));
             if (found != null) {
-                return found;
+                deepest = found;
             }
         }
-        return null;
+        if (deepest != null) {
+            return deepest;
+        }
+        return node.isScrollable() ? node : null;
     }
 
     private void playTick() {
@@ -375,21 +371,24 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
             return;
         }
 
-        AccessibilityNodeInfo logical = nearestCompactClickable(node);
-        if (logical != null && hasReadableLabel(logical)) {
-            addUniqueNode(nodes, logical);
-            return;
+        boolean childAdded = false;
+        for (int i = 0; i < node.getChildCount(); i++) {
+            int before = nodes.size();
+            collectLogicalNodes(node.getChild(i), nodes);
+            childAdded |= nodes.size() > before;
         }
-        if (isActionable(node) && hasReadableLabel(node)) {
-            addUniqueNode(nodes, node);
+        if (childAdded) {
             return;
-        }
-        if (node.getChildCount() == 0 && hasReadableLabel(node)) {
-            addUniqueNode(nodes, node);
         }
 
-        for (int i = 0; i < node.getChildCount(); i++) {
-            collectLogicalNodes(node.getChild(i), nodes);
+        boolean interactive = node.isClickable()
+                || node.isFocusable()
+                || node.isCheckable()
+                || node.isEditable()
+                || isActionable(node);
+        boolean labeled = logicalLabel(node) != null;
+        if (interactive || (labeled && node.getChildCount() == 0)) {
+            addUniqueNode(nodes, node);
         }
     }
 
@@ -402,7 +401,7 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
                 Rect bounds = new Rect();
                 current.getBoundsInScreen(bounds);
                 if (bounds.width() > 0 && bounds.height() > 0
-                        && bounds.height() <= screenHeight * MAX_LOGICAL_HEIGHT_RATIO) {
+                        && bounds.height() <= screenHeight * 0.45f) {
                     return current;
                 }
                 return null;
@@ -462,6 +461,9 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
         Set<String> values = new LinkedHashSet<>();
         collectLabels(node, 0, values);
         if (values.isEmpty()) {
+            if (node.isClickable() || node.isFocusable() || isActionable(node)) {
+                return fallbackLabel(node);
+            }
             return null;
         }
         StringBuilder result = new StringBuilder();
@@ -474,6 +476,31 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
         return result.toString();
     }
 
+    private String fallbackLabel(AccessibilityNodeInfo node) {
+        CharSequence hint = node.getHintText();
+        if (hint != null && hint.toString().trim().length() > 0) {
+            return hint.toString().trim();
+        }
+        String viewId = node.getViewIdResourceName();
+        if (viewId != null && !viewId.isEmpty()) {
+            int slash = viewId.lastIndexOf('/');
+            String name = slash >= 0 ? viewId.substring(slash + 1) : viewId;
+            name = name.replace('_', ' ').trim();
+            if (!name.isEmpty()) {
+                return name;
+            }
+        }
+        CharSequence packageName = node.getPackageName();
+        if (packageName != null) {
+            String name = packageName.toString();
+            int dot = name.lastIndexOf('.');
+            if (dot >= 0 && dot + 1 < name.length()) {
+                return name.substring(dot + 1);
+            }
+        }
+        return "আইটেম";
+    }
+
     private void collectLabels(AccessibilityNodeInfo node, int depth,
                                Set<String> values) {
         if (node == null || depth > 4) {
@@ -481,6 +508,7 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
         }
         addLabel(values, node.getText());
         addLabel(values, node.getContentDescription());
+        addLabel(values, node.getHintText());
         for (int i = 0; i < node.getChildCount(); i++) {
             collectLabels(node.getChild(i), depth + 1, values);
         }
