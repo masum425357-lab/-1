@@ -26,8 +26,6 @@ import java.util.List;
 import java.util.Locale;
 
 public class MasumAccessibilityService extends AccessibilityService {
-    private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;
-    private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;
     private static final long REPEAT_WINDOW_MS = 2000L;
     private static final int MAX_NODES = 500;
     private static final int MAX_GROUP_DEPTH = 6;
@@ -35,10 +33,7 @@ public class MasumAccessibilityService extends AccessibilityService {
     private static final int MAX_GROUP_CHARS = Integer.MAX_VALUE;
     private static final int MAX_GROUP_ANCESTORS = 4;
 
-    private final Handler safetyHandler = new Handler(Looper.getMainLooper());
     private final Handler focusHandler = new Handler(Looper.getMainLooper());
-    private final Runnable safetyWarning = () -> speak("দশ সেকেন্ড পর স্ক্রিন রিডার বন্ধ হবে", true);
-    private final Runnable safetyShutdown = this::disableSelf;
     private final Runnable announcePhysicalFocus = this::announceCurrentFocus;
 
     private TextToSpeech tts;
@@ -61,8 +56,6 @@ public class MasumAccessibilityService extends AccessibilityService {
         prefs = getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE);
 
         initializeTts("com.google.android.tts");
-
-        scheduleSafetyShutdown();
     }
 
     private void initializeTts(String engine) {
@@ -86,7 +79,7 @@ public class MasumAccessibilityService extends AccessibilityService {
             applyIndianBengaliVoice();
             applySpeechSettings();
             ttsReady = true;
-            speak("মাসুম স্ক্রিন রিডার চালু হয়েছে, তিন মিনিট পর বন্ধ হবে", true);
+            speak("মাসুম স্ক্রিন রিডার চালু হয়েছে", true);
         }, engine);
     }
 
@@ -161,12 +154,6 @@ public class MasumAccessibilityService extends AccessibilityService {
         tts.setPitch(Math.max(0.5f, Math.min(2.0f, pitch / 100f)));
     }
 
-    private void scheduleSafetyShutdown() {
-        safetyHandler.removeCallbacks(safetyWarning);
-        safetyHandler.removeCallbacks(safetyShutdown);
-        safetyHandler.postDelayed(safetyWarning, SAFETY_WARNING_MS);
-        safetyHandler.postDelayed(safetyShutdown, SAFETY_TIMEOUT_MS);
-    }
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -249,6 +236,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         }
 
         if (announceTitles && title != null) {
+            applyLanguageForText(title);
             applyLanguageForText(title);
             applyLanguageForText(title);
             applyLanguageForText(title);
@@ -1064,6 +1052,7 @@ public class MasumAccessibilityService extends AccessibilityService {
         applyLanguageForText(spoken);
         applyLanguageForText(spoken);
         applyLanguageForText(spoken);
+        applyLanguageForText(spoken);
         speak(spoken, false);
     }
 
@@ -1386,8 +1375,6 @@ public class MasumAccessibilityService extends AccessibilityService {
 
     @Override
     public void onDestroy() {
-        safetyHandler.removeCallbacks(safetyWarning);
-        safetyHandler.removeCallbacks(safetyShutdown);
         focusHandler.removeCallbacks(announcePhysicalFocus);
         if (tts != null) {
             tts.stop();
