@@ -32,6 +32,7 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
     private boolean rapidFocusMove;
     private boolean awaitingScroll;
     private boolean awaitingScrollForward = true;
+    private boolean wrapping;
     private ToneGenerator tickGenerator;
     private final Handler scrollHandler = new Handler(Looper.getMainLooper());
     private final Runnable scrollSettle = () -> {
@@ -53,6 +54,9 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        if (wrapping) {
+            return;
+        }
         if (awaitingScroll && event != null
                 && event.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             scrollHandler.removeCallbacks(scrollFallback);
@@ -79,6 +83,19 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
             SharedPreferences prefs =
                     getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE);
             int keyCode = event.getKeyCode();
+
+            int suspendKey = prefs.getInt(SettingsActivity.KEY_SHORTCUT_SUSPEND, -1);
+            if (suspendKey == -1) {
+                suspendKey = prefs.getInt(SettingsActivity.KEY_SHORTCUT_RESUME, -1);
+            }
+            if (keyCode == suspendKey) {
+                return super.onKeyEvent(event);
+            }
+
+            if (isSuspended()) {
+                return false;
+            }
+
             int nextKey = prefs.getInt(SettingsActivity.KEY_SHORTCUT_NEXT, -1);
             if (nextKey != -1 && keyCode == nextKey) {
                 return moveRapidLogicalFocus(true);
@@ -156,8 +173,7 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
                 AccessibilityNodeInfo retryRoot = getRootInActiveWindow();
                 if (retryRoot == null) {
-                    speak(endDirection ? "শেষ আইটেম" : "প্রথম আইটেম");
-                    playTick();
+                    wrapAround(endDirection);
                     return;
                 }
                 List<AccessibilityNodeInfo> retryNodes = new ArrayList<>();
@@ -170,8 +186,7 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
                     scrollHandler.removeCallbacks(scrollFallback);
                     scrollHandler.postDelayed(scrollFallback, SCROLL_FALLBACK_MS);
                 } else {
-                    speak(endDirection ? "শেষ আইটেম" : "প্রথম আইটেম");
-                    playTick();
+                    wrapAround(endDirection);
                 }
             }, 300L);
             return false;
@@ -193,6 +208,91 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
         new Handler(Looper.getMainLooper()).postDelayed(
                 () -> rapidFocusMove = false, 700L);
         return true;
+    }
+
+    private void wrapAround(boolean forward) {
+        if (forward) {
+            wrapToBeginning();
+        } else {
+            wrapToEnd();
+        }
+    }
+
+    private void wrapToBeginning() {
+        wrapping = true;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root != null) {
+            AccessibilityNodeInfo scrollable = findScrollable(root);
+            if (scrollable != null) {
+                for (int i = 0; i < 30; i++) {
+                    if (!scrollable.performAction(
+                            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)) {
+                        break;
+                    }
+                }
+            }
+        }
+        final Handler handler = new Handler(Looper.getMainLooper());
+        handler.postDelayed(() -> {
+            AccessibilityNodeInfo retryRoot = getRootInActiveWindow();
+            if (retryRoot != null) {
+                List<AccessibilityNodeInfo> nodes = new ArrayList<>();
+                collectLogicalNodes(retryRoot, nodes);
+                if (!nodes.isEmpty()) {
+                    AccessibilityNodeInfo first = nodes.get(0);
+                    rapidFocusMove = true;
+                    first.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+                    logicalAnchorIndex = 0;
+                    logicalAnchorKey = stableKey(first);
+                    lastLogicalMoveAt = SystemClock.uptimeMillis();
+                    playTick();
+                    speak(logicalLabel(first));
+                }
+            }
+            handler.postDelayed(() -> {
+                rapidFocusMove = false;
+                wrapping = false;
+            }, 700L);
+        }, 200L);
+    }
+
+    private void wrapToEnd() {
+        wrapping = true;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root != null) {
+            AccessibilityNodeInfo scrollable = findScrollable(root);
+            if (scrollable != null) {
+                for (int i = 0; i < 30; i++) {
+                    if (!scrollable.performAction(
+                            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) {
+                        break;
+                    }
+                }
+            }
+        }
+        final Handler handler = new Handler(Looper.getMainLooper());
+        handler.postDelayed(() -> {
+            AccessibilityNodeInfo retryRoot = getRootInActiveWindow();
+            if (retryRoot != null) {
+                List<AccessibilityNodeInfo> nodes = new ArrayList<>();
+                collectLogicalNodes(retryRoot, nodes);
+                if (!nodes.isEmpty()) {
+                    int lastIndex = nodes.size() - 1;
+                    AccessibilityNodeInfo last = nodes.get(lastIndex);
+                    rapidFocusMove = true;
+                    last.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+                    logicalAnchorIndex = lastIndex;
+                    logicalAnchorKey = stableKey(last);
+                    lastLogicalMoveAt = SystemClock.uptimeMillis();
+                    playTick();
+                    speak(logicalLabel(last));
+                }
+            }
+            handler.postDelayed(() -> {
+                rapidFocusMove = false;
+                wrapping = false;
+            }, 700L);
+        }, 200L);
     }
 
     private boolean scrollDirectional(AccessibilityNodeInfo root, boolean forward) {
@@ -410,6 +510,22 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
             values.remove(replace);
         }
         values.add(value);
+    }
+
+    private boolean isSuspended() {
+        return readBoolean("readerSuspended", TalkBackSettledAccessibilityService.class)
+                || readBoolean("suspended", MasumAccessibilityService.class);
+    }
+
+    private boolean readBoolean(String fieldName, Class<?> owner) {
+        try {
+            Field field = owner.getDeclaredField(fieldName);
+            field.setAccessible(true);
+            Object value = field.get(this);
+            return value instanceof Boolean && (Boolean) value;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private void speak(String text) {
