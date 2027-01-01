@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | State | running |
-| Current step | Initializing build |
+| Current step | Setting app version |
 | Commit | `fcd2cf8e8e83cb508b43779f44ad9174eb0ff4ae` |
 | Ref | `main` |
-| Updated (UTC) | 2027-01-01T08:56:30Z |
+| Updated (UTC) | 2027-01-01T08:56:31Z |
 | Run | https://github.com/masum425357-lab/-1/actions/runs/53116023836 |
 
 ## What is happening
-Now running: **Initializing build**
+Now running: **Setting app version**
