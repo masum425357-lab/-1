@@ -68,10 +68,12 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
         try {
             if (gestureId == SWIPE_RIGHT || gestureId == SWIPE_LEFT) {
                 boolean forward = gestureId == SWIPE_RIGHT;
-                boolean handled = handleReadingModeGesture(forward) || navigateStable(forward);
+                if (!handleReadingModeGesture(forward)) {
+                    navigateStable(forward);
+                }
                 keepTouchExploration();
                 navigationHandler.postDelayed(this::keepTouchExploration, 80L);
-                return handled;
+                return true;
             }
             return super.onGesture(gestureId);
         } catch (Throwable error) {
@@ -309,16 +311,6 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
     private List<AccessibilityNodeInfo> collectNodes(AccessibilityNodeInfo root) {
         List<AccessibilityNodeInfo> nodes = new ArrayList<>();
         collectReadable(root, nodes, 0);
-        nodes.sort((first, second) -> {
-            Rect a = new Rect();
-            Rect b = new Rect();
-            first.getBoundsInScreen(a);
-            second.getBoundsInScreen(b);
-            if (a.top != b.top) {
-                return Integer.compare(a.top, b.top);
-            }
-            return Integer.compare(a.left, b.left);
-        });
         return nodes;
     }
 
