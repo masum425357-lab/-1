@@ -1,23 +1,48 @@
 # Build diagnostics
 
-- checked (UTC): 2027-01-01T00:36:22Z
-- latest commit: 6fc96a1 Fix safety timer removal (2027-01-01T06:36:07+06:00)
+- checked (UTC): 2027-01-01T00:38:03Z
+- latest commit: 2cc58ac Remove 3-minute safety shutdown timer (2027-01-01T00:37:53Z)
 - latest build run: 53063218492 (6fc96a18d3fc57236307151f4ca2a7895dc5c6f1)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
+job: build - completed/success
 
 ## Latest build run steps
-- build / Set up job: in_progress/null
+- build / Set up job: completed/success
+- build / Run actions/checkout@v4: completed/success
+- build / Apply Bengali TTS and focus fixes: completed/success
+- build / Prefer Indian Bengali female voice: completed/success
+- build / Announce item type and state: completed/success
+- build / Recover missing button labels: completed/success
+- build / Repair malformed newline literal: completed/success
+- build / Remove safety timer: completed/success
+- build / Prepare status tracking: completed/success
+- build / Initialize build status: completed/success
+- build / Set app version from run number: completed/success
+- build / Set up Java: completed/success
+- build / Install Java 17: completed/success
+- build / Set up Gradle: completed/success
+- build / Install Gradle: completed/success
+- build / Verify Android SDK: completed/success
+- build / Build release APK: completed/success
+- build / Upload APK: completed/success
+- build / Upload artifact: completed/success
+- build / Upload build log on failure: completed/skipped
+- build / Publish GitHub Release: completed/success
+- build / Create release: completed/success
+- build / Delete older releases: completed/success
+- build / Mark build succeeded: completed/success
+- build / Persist safety timer removal: completed/success
+- build / Mark build failed: completed/skipped
+- build / Post Install Java 17: completed/success
+- build / Post Run actions/checkout@v4: completed/success
+- build / Complete job: completed/success
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Set app version from run number**
-- Runner assigned: yes (GitHub Actions 1000001417)
-- Current step: Set app version from run number
-- Running for: 0 minutes
+- Diagnosis: **BUILD SUCCEEDED**
 
 ## Last failed run analysis
 - Failed run: #53062804339 (881bedfb13b7afeaaf71ecc2264a691bcbd012cc)
@@ -125,7 +150,7 @@ build	Mark build failed	2027-01-01T00:32:59.7717258Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
-2027-01-01T00:36:16Z in_progress/ 6fc96a1 #53063218492
+2027-01-01T00:36:16Z completed/success 6fc96a1 #53063218492
 2027-01-01T00:32:47Z completed/failure 881bedf #53062804339
 2027-01-01T00:31:05Z completed/cancelled 40692ad #53062606691
 2027-01-01T00:27:37Z completed/success 1fb0b27 #53062190790
