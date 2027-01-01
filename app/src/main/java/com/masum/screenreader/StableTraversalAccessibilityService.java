@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
@@ -23,6 +24,7 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
     private static final int MAX_DEPTH = 40;
     private static final long SCROLL_SETTLE_MS = 360L;
     private static final long REPEAT_GUARD_MS = 520L;
+    private static final String LOG_TAG = "MasumReader";
 
     private final Handler navigationHandler = new Handler(Looper.getMainLooper());
     private boolean scrollPending;
@@ -32,6 +34,12 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
     private String anchorLabel = "";
     private String lastNodeKey = "";
     private long lastNavigationAt;
+
+    @Override
+    protected void onServiceConnected() {
+        super.onServiceConnected();
+        keepTouchExploration();
+    }
 
     @Override
     public boolean onKeyEvent(KeyEvent event) {
@@ -57,14 +65,20 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
 
     @Override
     public boolean onGesture(int gestureId) {
-        if (gestureId == SWIPE_RIGHT || gestureId == SWIPE_LEFT) {
-            boolean forward = gestureId == SWIPE_RIGHT;
-            if (handleReadingModeGesture(forward)) {
-                return true;
+        try {
+            if (gestureId == SWIPE_RIGHT || gestureId == SWIPE_LEFT) {
+                boolean forward = gestureId == SWIPE_RIGHT;
+                boolean handled = handleReadingModeGesture(forward) || navigateStable(forward);
+                keepTouchExploration();
+                navigationHandler.postDelayed(this::keepTouchExploration, 80L);
+                return handled;
             }
-            return navigateStable(forward);
+            return super.onGesture(gestureId);
+        } catch (Throwable error) {
+            Log.e(LOG_TAG, "Gesture handling failed", error);
+            keepTouchExploration();
+            return false;
         }
-        return super.onGesture(gestureId);
     }
 
     private boolean handleReadingModeGesture(boolean forward) {
@@ -160,10 +174,20 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
     }
 
     private void focusNode(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return;
+        }
         boolean moved = node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
-        if (moved) {
-            lastNodeKey = keyFor(node);
-            announceEdge(0);
+        if (!moved) {
+            return;
+        }
+
+        lastNodeKey = keyFor(node);
+        keepTouchExploration();
+
+        String label = labelFor(node);
+        if (!label.isEmpty()) {
+            speakStable(label);
         }
     }
 
@@ -323,6 +347,10 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
     }
 
     private String labelFor(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return "";
+        }
+
         CharSequence text = node.getText();
         if (text != null && text.toString().trim().length() > 0) {
             return text.toString().trim();
@@ -333,18 +361,25 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
         }
         StringBuilder childText = new StringBuilder();
         for (int i = 0; i < node.getChildCount(); i++) {
-            CharSequence child = node.getChild(i).getText();
-            if (child != null && child.toString().trim().length() > 0) {
+            AccessibilityNodeInfo child = node.getChild(i);
+            if (child == null) {
+                continue;
+            }
+            CharSequence childValue = child.getText();
+            if (childValue != null && childValue.toString().trim().length() > 0) {
                 if (childText.length() > 0) {
                     childText.append(", ");
                 }
-                childText.append(child.toString().trim());
+                childText.append(childValue.toString().trim());
             }
         }
         return childText.toString();
     }
 
     private void addUnique(List<AccessibilityNodeInfo> nodes, AccessibilityNodeInfo candidate) {
+        if (candidate == null) {
+            return;
+        }
         String key = keyFor(candidate);
         for (AccessibilityNodeInfo existing : nodes) {
             if (key.equals(keyFor(existing))) {
@@ -384,6 +419,9 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
     }
 
     private String keyFor(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return "";
+        }
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
         String viewId = node.getViewIdResourceName();
@@ -395,7 +433,20 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
         speakStable(forward ? "তালিকার শেষ" : "তালিকার শুরু");
     }
 
-    private void announceEdge(int ignored) {
+    private void keepTouchExploration() {
+        try {
+            AccessibilityServiceInfo info = getServiceInfo();
+            if (info == null) {
+                return;
+            }
+            int flag = AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE;
+            if ((info.flags & flag) == 0) {
+                info.flags |= flag;
+                setServiceInfo(info);
+            }
+        } catch (Throwable error) {
+            Log.e(LOG_TAG, "Could not restore touch exploration", error);
+        }
     }
 
     private void speakStable(String text) {
@@ -407,7 +458,8 @@ public class StableTraversalAccessibilityService extends LifecycleSafeTalkBackSe
                 ((TextToSpeech) engine).speak(text, TextToSpeech.QUEUE_FLUSH, null,
                         "stable-" + SystemClock.uptimeMillis());
             }
-        } catch (Exception ignored) {
+        } catch (Exception error) {
+            Log.e(LOG_TAG, "Speech failed", error);
         }
     }
 }
