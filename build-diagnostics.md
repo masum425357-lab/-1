@@ -1,48 +1,19 @@
 # Build diagnostics
 
-- checked (UTC): 2027-01-01T00:31:26Z
-- latest commit: 40692ad Trigger safety timer removal (2027-01-01T06:30:56+06:00)
-- latest build run: 53062606691 (40692adfe140f82be0764cab8851f8fc06aefee7)
+- checked (UTC): 2027-01-01T00:32:52Z
+- latest commit: 881bedf Remove safety timer before build (2027-01-01T06:32:38+06:00)
+- latest build run: 53062804339 (881bedfb13b7afeaaf71ecc2264a691bcbd012cc)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
 
 ## Latest build run steps
-- build / Set up job: completed/success
-- build / Run actions/checkout@v4: completed/success
-- build / Apply Bengali TTS and focus fixes: completed/success
-- build / Prefer Indian Bengali female voice: completed/success
-- build / Announce item type and state: completed/success
-- build / Recover missing button labels: completed/success
-- build / Repair malformed newline literal: completed/success
-- build / Prepare status tracking: completed/success
-- build / Initialize build status: completed/success
-- build / Set app version from run number: completed/success
-- build / Set up Java: completed/success
-- build / Install Java 17: completed/success
-- build / Set up Gradle: completed/success
-- build / Install Gradle: completed/success
-- build / Verify Android SDK: completed/success
-- build / Build release APK: in_progress/null
-- build / Upload APK: pending/null
-- build / Upload artifact: pending/null
-- build / Upload build log on failure: pending/null
-- build / Publish GitHub Release: pending/null
-- build / Create release: pending/null
-- build / Delete older releases: pending/null
-- build / Mark build succeeded: pending/null
-- build / Mark build failed: pending/null
-- build / Post Install Java 17: pending/null
-- build / Post Run actions/checkout@v4: pending/null
+No build steps have started yet.
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Build release APK**
-- Runner assigned: yes (GitHub Actions 1000001408)
-- Current step: Build release APK
-- Running for: 0 minutes
+- Diagnosis: **UNKNOWN** (status: pending/none)
 
 ## Last failed run analysis
 - Failed run: #53058081710 (3f16325e92669a4a7e0ca07f1a690bfe493d43fc)
@@ -177,8 +148,8 @@ build	Build release APK	2026-12-31T23:52:36.7916728Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
-2027-01-01T00:31:05Z in_progress/ 40692ad #53062606691
+2027-01-01T00:32:47Z in_progress/ 881bedf #53062804339
+2027-01-01T00:31:05Z completed/cancelled 40692ad #53062606691
 2027-01-01T00:27:37Z completed/success 1fb0b27 #53062190790
 2027-01-01T00:14:15Z completed/success 982ef39 #53060623028
 2026-12-31T23:57:57Z completed/success a150551 #53058744013
-2026-12-31T23:51:43Z completed/failure 3f16325 #53058081710
