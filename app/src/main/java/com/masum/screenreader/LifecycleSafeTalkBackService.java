@@ -23,15 +23,38 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
     private static final long ANCHOR_CONTINUITY_MS = 900L;
     private static final int MAX_LOGICAL_NODES = 500;
     private static final float MAX_LOGICAL_HEIGHT_RATIO = 0.45f;
+    private static final long SCROLL_SETTLE_MS = 110L;
+    private static final long SCROLL_FALLBACK_MS = 600L;
 
     private int logicalAnchorIndex = -1;
     private String logicalAnchorKey = "";
     private long lastLogicalMoveAt;
     private boolean rapidFocusMove;
+    private boolean awaitingScroll;
     private ToneGenerator tickGenerator;
+    private final Handler scrollHandler = new Handler(Looper.getMainLooper());
+    private final Runnable scrollSettle = () -> {
+        if (awaitingScroll) {
+            awaitingScroll = false;
+            moveRapidLogicalFocus(true);
+        }
+    };
+    private final Runnable scrollFallback = () -> {
+        if (awaitingScroll) {
+            awaitingScroll = false;
+            moveRapidLogicalFocus(true);
+        }
+    };
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        if (awaitingScroll && event != null
+                && event.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
+            scrollHandler.removeCallbacks(scrollFallback);
+            scrollHandler.removeCallbacks(scrollSettle);
+            scrollHandler.postDelayed(scrollSettle, SCROLL_SETTLE_MS);
+            return;
+        }
         if (rapidFocusMove && event != null
                 && event.getEventType() == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
             rapidFocusMove = false;
@@ -125,8 +148,10 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
         int targetIndex = forward ? current + 1 : current - 1;
         if (targetIndex < 0 || targetIndex >= nodes.size()) {
             if (forward && scrollForward(root)) {
-                new Handler(Looper.getMainLooper()).postDelayed(
-                        () -> moveRapidLogicalFocus(true), 350L);
+                awaitingScroll = true;
+                scrollHandler.removeCallbacks(scrollSettle);
+                scrollHandler.removeCallbacks(scrollFallback);
+                scrollHandler.postDelayed(scrollFallback, SCROLL_FALLBACK_MS);
                 return true;
             }
             speak(forward ? "শেষ আইটেম" : "প্রথম আইটেম");
@@ -381,6 +406,7 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
     public void onDestroy() {
         clearPendingWork();
         shutdownTts();
+        scrollHandler.removeCallbacksAndMessages(null);
         if (tickGenerator != null) {
             tickGenerator.release();
             tickGenerator = null;
