@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | State | running |
-| Current step | Setting up Gradle 9.3.1 |
+| Current step | Downloading Gradle 9.3.1 |
 | Commit | `c2f968828c31f339a123e85b53ccf13e94606654` |
 | Ref | `main` |
-| Updated (UTC) | 2027-01-01T06:15:27Z |
+| Updated (UTC) | 2027-01-01T06:15:28Z |
 | Run | https://github.com/masum425357-lab/-1/actions/runs/53099281872 |
 
 ## What is happening
-Now running: **Setting up Gradle 9.3.1**
+Now running: **Downloading Gradle 9.3.1**
