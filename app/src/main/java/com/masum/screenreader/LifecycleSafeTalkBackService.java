@@ -2,6 +2,8 @@ package com.masum.screenreader;
 
 import android.content.SharedPreferences;
 import android.graphics.Rect;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -26,6 +28,7 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
     private String logicalAnchorKey = "";
     private long lastLogicalMoveAt;
     private boolean rapidFocusMove;
+    private ToneGenerator tickGenerator;
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -58,6 +61,17 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
             }
         }
         return super.onKeyEvent(event);
+    }
+
+    @Override
+    public boolean onGesture(int gestureId) {
+        if (gestureId == 4) {
+            return moveRapidLogicalFocus(true);
+        }
+        if (gestureId == 3) {
+            return moveRapidLogicalFocus(false);
+        }
+        return super.onGesture(gestureId);
     }
 
     private boolean moveRapidLogicalFocus(boolean forward) {
@@ -110,7 +124,13 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
         }
         int targetIndex = forward ? current + 1 : current - 1;
         if (targetIndex < 0 || targetIndex >= nodes.size()) {
+            if (forward && scrollForward(root)) {
+                new Handler(Looper.getMainLooper()).postDelayed(
+                        () -> moveRapidLogicalFocus(true), 350L);
+                return true;
+            }
             speak(forward ? "শেষ আইটেম" : "প্রথম আইটেম");
+            playTick();
             return false;
         }
 
@@ -121,10 +141,46 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
         logicalAnchorIndex = targetIndex;
         logicalAnchorKey = stableKey(target);
         lastLogicalMoveAt = now;
+        playTick();
         speak(logicalLabel(target));
         new Handler(Looper.getMainLooper()).postDelayed(
                 () -> rapidFocusMove = false, 700L);
-        return moved || true;
+        return moved;
+    }
+
+    private boolean scrollForward(AccessibilityNodeInfo root) {
+        AccessibilityNodeInfo scrollable = findScrollable(root);
+        if (scrollable == null) {
+            return false;
+        }
+        return scrollable.performAction(
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);
+    }
+
+    private AccessibilityNodeInfo findScrollable(AccessibilityNodeInfo node) {
+        if (node == null) {
+            return null;
+        }
+        if (node.isScrollable()) {
+            return node;
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            AccessibilityNodeInfo found = findScrollable(node.getChild(i));
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    private void playTick() {
+        try {
+            if (tickGenerator == null) {
+                tickGenerator = new ToneGenerator(AudioManager.STREAM_MUSIC, 60);
+            }
+            tickGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, 30);
+        } catch (Exception ignored) {
+        }
     }
 
     private void resetLogicalAnchor() {
@@ -325,6 +381,10 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
     public void onDestroy() {
         clearPendingWork();
         shutdownTts();
+        if (tickGenerator != null) {
+            tickGenerator.release();
+            tickGenerator = null;
+        }
         super.onDestroy();
     }
 
