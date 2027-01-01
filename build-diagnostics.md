@@ -1,23 +1,46 @@
 # Build diagnostics
 
-- checked (UTC): 2026-12-31T23:58:02Z
-- latest commit: a150551 Fix reading mode build errors (2027-01-01T05:57:48+06:00)
+- checked (UTC): 2026-12-31T23:59:53Z
+- latest commit: 96b003d ci: status -> Build completed [skip ci] (2026-12-31T23:59:41Z)
 - latest build run: 53058744013 (a1505512907179f21a7f580834b9ed0dc17949b1)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - in_progress/
+job: build - completed/success
 
 ## Latest build run steps
-- build / Set up job: in_progress/null
+- build / Set up job: completed/success
+- build / Run actions/checkout@v4: completed/success
+- build / Apply Bengali TTS and focus fixes: completed/success
+- build / Prefer Indian Bengali female voice: completed/success
+- build / Announce item type and state: completed/success
+- build / Recover missing button labels: completed/success
+- build / Repair malformed newline literal: completed/success
+- build / Prepare status tracking: completed/success
+- build / Initialize build status: completed/success
+- build / Set app version from run number: completed/success
+- build / Set up Java: completed/success
+- build / Install Java 17: completed/success
+- build / Set up Gradle: completed/success
+- build / Install Gradle: completed/success
+- build / Verify Android SDK: completed/success
+- build / Build release APK: completed/success
+- build / Upload APK: completed/success
+- build / Upload artifact: completed/success
+- build / Upload build log on failure: completed/skipped
+- build / Publish GitHub Release: completed/success
+- build / Create release: completed/success
+- build / Delete older releases: completed/success
+- build / Mark build succeeded: completed/success
+- build / Mark build failed: completed/skipped
+- build / Post Install Java 17: completed/success
+- build / Post Run actions/checkout@v4: completed/success
+- build / Complete job: completed/success
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD STUCK AT STEP — Set app version from run number**
-- Runner assigned: yes (GitHub Actions 1000001397)
-- Current step: Set app version from run number
-- Running for: 0 minutes
+- Diagnosis: **BUILD SUCCEEDED**
 
 ## Last failed run analysis
 - Failed run: #53058081710 (3f16325e92669a4a7e0ca07f1a690bfe493d43fc)
@@ -152,7 +175,7 @@ build	Build release APK	2026-12-31T23:52:36.7916728Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
-2026-12-31T23:57:57Z in_progress/ a150551 #53058744013
+2026-12-31T23:57:57Z completed/success a150551 #53058744013
 2026-12-31T23:51:43Z completed/failure 3f16325 #53058081710
 2026-12-31T23:45:32Z completed/success 18d18e0 #53057404585
 2026-12-31T23:28:48Z completed/success a8ce5c3 #53055532614
