@@ -1,74 +1,23 @@
 # Build diagnostics
 
-- checked (UTC): 2027-01-01T00:33:46Z
-- latest commit: 797838d ci: update build diagnostics [skip ci] (2027-01-01T00:33:00Z)
-- latest build run: 53062804339 (881bedfb13b7afeaaf71ecc2264a691bcbd012cc)
+- checked (UTC): 2027-01-01T00:36:22Z
+- latest commit: 6fc96a1 Fix safety timer removal (2027-01-01T06:36:07+06:00)
+- latest build run: 53063218492 (6fc96a18d3fc57236307151f4ca2a7895dc5c6f1)
 
 ## build-apk.yml state
 state: active
 
 ## Latest build run jobs
-job: build - completed/failure
+job: build - in_progress/
 
 ## Latest build run steps
-- build / Set up job: completed/success
-- build / Run actions/checkout@v4: completed/success
-- build / Apply Bengali TTS and focus fixes: completed/success
-- build / Prefer Indian Bengali female voice: completed/success
-- build / Announce item type and state: completed/success
-- build / Recover missing button labels: completed/success
-- build / Repair malformed newline literal: completed/success
-- build / Remove safety timer: completed/failure
-- build / Prepare status tracking: completed/skipped
-- build / Initialize build status: completed/skipped
-- build / Set app version from run number: completed/skipped
-- build / Set up Java: completed/skipped
-- build / Install Java 17: completed/skipped
-- build / Set up Gradle: completed/skipped
-- build / Install Gradle: completed/skipped
-- build / Verify Android SDK: completed/skipped
-- build / Build release APK: completed/skipped
-- build / Upload APK: completed/skipped
-- build / Upload artifact: completed/skipped
-- build / Upload build log on failure: completed/success
-- build / Publish GitHub Release: completed/skipped
-- build / Create release: completed/skipped
-- build / Delete older releases: completed/skipped
-- build / Mark build succeeded: completed/skipped
-- build / Persist safety timer removal: completed/skipped
-- build / Mark build failed: completed/failure
-- build / Post Run actions/checkout@v4: completed/success
-- build / Complete job: completed/success
+- build / Set up job: in_progress/null
 
 ## Where and why it is stuck
-- Diagnosis: **BUILD FAILED**
-- Failed at: build / Remove safety timer
-- Error lines:
-```text
-build	Remove safety timer	2027-01-01T00:32:59.5029481Z ^[[36;1m    '    private static final long SAFETY_TIMEOUT_MS = 3 * 60 * 1000L;\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5031932Z ^[[36;1m    '    private static final long SAFETY_WARNING_MS = SAFETY_TIMEOUT_MS - 10 * 1000L;\n',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5065794Z ^[[36;1mfor token in ['SAFETY_TIMEOUT_MS', 'SAFETY_WARNING_MS', 'safetyHandler', 'safetyWarning', 'safetyShutdown', 'scheduleSafetyShutdown']:^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5087415Z ^[[36;1m    '- Re-add a timeout only if a future development build needs one.',^[[0m
-build	Remove safety timer	2027-01-01T00:32:59.5422446Z ##[error]Process completed with exit code 1.
-build	Mark build failed	﻿2027-01-01T00:32:59.7362737Z ##[group]Run bash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed
-build	Mark build failed	2027-01-01T00:32:59.7365109Z ^[[36;1mbash scripts/ci-status.sh "$(cat .ci-step 2>/dev/null || echo unknown)" failed^[[0m
-build	Mark build failed	2027-01-01T00:32:59.7418136Z shell: /usr/bin/bash -e {0}
-build	Mark build failed	2027-01-01T00:32:59.7419481Z ##[endgroup]
-build	Mark build failed	2027-01-01T00:32:59.7703084Z Author identity unknown
-build	Mark build failed	2027-01-01T00:32:59.7704161Z 
-build	Mark build failed	2027-01-01T00:32:59.7704641Z *** Please tell me who you are.
-build	Mark build failed	2027-01-01T00:32:59.7705257Z 
-build	Mark build failed	2027-01-01T00:32:59.7705539Z Run
-build	Mark build failed	2027-01-01T00:32:59.7705889Z 
-build	Mark build failed	2027-01-01T00:32:59.7706402Z   git config --global user.email "you@example.com"
-build	Mark build failed	2027-01-01T00:32:59.7707513Z   git config --global user.name "Your Name"
-build	Mark build failed	2027-01-01T00:32:59.7708236Z 
-build	Mark build failed	2027-01-01T00:32:59.7709299Z to set your account's default identity.
-build	Mark build failed	2027-01-01T00:32:59.7711176Z Omit --global to set the identity only in this repository.
-build	Mark build failed	2027-01-01T00:32:59.7712245Z 
-build	Mark build failed	2027-01-01T00:32:59.7713612Z fatal: empty ident name (for <runner@runnervmtxfie.ynhfsyjgpapuzn53rqkdcwwgpe.cx.internal.cloudapp.net>) not allowed
-build	Mark build failed	2027-01-01T00:32:59.7717258Z ##[error]Process completed with exit code 128.
-```
+- Diagnosis: **BUILD STUCK AT STEP — Set app version from run number**
+- Runner assigned: yes (GitHub Actions 1000001417)
+- Current step: Set app version from run number
+- Running for: 0 minutes
 
 ## Last failed run analysis
 - Failed run: #53062804339 (881bedfb13b7afeaaf71ecc2264a691bcbd012cc)
@@ -176,8 +125,8 @@ build	Mark build failed	2027-01-01T00:32:59.7717258Z ##[error]Process completed 
 ```
 
 ## Recent Build APK runs
+2027-01-01T00:36:16Z in_progress/ 6fc96a1 #53063218492
 2027-01-01T00:32:47Z completed/failure 881bedf #53062804339
 2027-01-01T00:31:05Z completed/cancelled 40692ad #53062606691
 2027-01-01T00:27:37Z completed/success 1fb0b27 #53062190790
 2027-01-01T00:14:15Z completed/success 982ef39 #53060623028
-2026-12-31T23:57:57Z completed/success a150551 #53058744013
