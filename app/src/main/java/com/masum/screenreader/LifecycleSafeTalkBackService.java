@@ -1,11 +1,326 @@
 package com.masum.screenreader;
 
+import android.content.SharedPreferences;
+import android.graphics.Rect;
 import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
+import android.view.KeyEvent;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilityService {
+    private static final long ANCHOR_CONTINUITY_MS = 900L;
+    private static final int MAX_LOGICAL_NODES = 500;
+    private static final float MAX_LOGICAL_HEIGHT_RATIO = 0.45f;
+
+    private int logicalAnchorIndex = -1;
+    private String logicalAnchorKey = "";
+    private long lastLogicalMoveAt;
+    private boolean rapidFocusMove;
+
+    @Override
+    public void onAccessibilityEvent(AccessibilityEvent event) {
+        if (rapidFocusMove && event != null
+                && event.getEventType() == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+            rapidFocusMove = false;
+            return;
+        }
+        if (event != null
+                && event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            resetLogicalAnchor();
+        }
+        super.onAccessibilityEvent(event);
+    }
+
+    @Override
+    public boolean onKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN
+                && event.getRepeatCount() == 0) {
+            SharedPreferences prefs =
+                    getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE);
+            int keyCode = event.getKeyCode();
+            int nextKey = prefs.getInt(SettingsActivity.KEY_SHORTCUT_NEXT, -1);
+            if (nextKey != -1 && keyCode == nextKey) {
+                return moveRapidLogicalFocus(true);
+            }
+            int previousKey = prefs.getInt(SettingsActivity.KEY_SHORTCUT_PREVIOUS, -1);
+            if (previousKey != -1 && keyCode == previousKey) {
+                return moveRapidLogicalFocus(false);
+            }
+        }
+        return super.onKeyEvent(event);
+    }
+
+    private boolean moveRapidLogicalFocus(boolean forward) {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) {
+            return false;
+        }
+
+        List<AccessibilityNodeInfo> nodes = new ArrayList<>();
+        collectLogicalNodes(root, nodes);
+        if (nodes.isEmpty()) {
+            speak("পড়ার মতো কিছু পাওয়া যায়নি");
+            return false;
+        }
+        nodes.sort((first, second) -> {
+            Rect a = new Rect();
+            Rect b = new Rect();
+            first.getBoundsInScreen(a);
+            second.getBoundsInScreen(b);
+            if (a.top != b.top) {
+                return Integer.compare(a.top, b.top);
+            }
+            return Integer.compare(a.left, b.left);
+        });
+
+        long now = SystemClock.uptimeMillis();
+        AccessibilityNodeInfo focused = root.findFocus(
+                AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
+        int focusedIndex = findLogicalIndex(nodes, focused);
+        int current = focusedIndex;
+
+        boolean continuing = now - lastLogicalMoveAt <= ANCHOR_CONTINUITY_MS
+                && logicalAnchorIndex >= 0;
+        if (continuing) {
+            int anchor = Math.min(logicalAnchorIndex, nodes.size() - 1);
+            if (focusedIndex < 0 || focusedIndex <= anchor) {
+                current = anchor;
+            }
+        } else if (current < 0 && !logicalAnchorKey.isEmpty()) {
+            for (int i = 0; i < nodes.size(); i++) {
+                if (logicalAnchorKey.equals(stableKey(nodes.get(i)))) {
+                    current = i;
+                    break;
+                }
+            }
+        }
+
+        if (current < 0) {
+            current = forward ? -1 : nodes.size();
+        }
+        int targetIndex = forward ? current + 1 : current - 1;
+        if (targetIndex < 0 || targetIndex >= nodes.size()) {
+            speak(forward ? "শেষ আইটেম" : "প্রথম আইটেম");
+            return false;
+        }
+
+        AccessibilityNodeInfo target = nodes.get(targetIndex);
+        rapidFocusMove = true;
+        boolean moved = target.performAction(
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
+        logicalAnchorIndex = targetIndex;
+        logicalAnchorKey = stableKey(target);
+        lastLogicalMoveAt = now;
+        speak(logicalLabel(target));
+        new Handler(Looper.getMainLooper()).postDelayed(
+                () -> rapidFocusMove = false, 700L);
+        return moved || true;
+    }
+
+    private void resetLogicalAnchor() {
+        logicalAnchorIndex = -1;
+        logicalAnchorKey = "";
+        lastLogicalMoveAt = 0L;
+    }
+
+    private int findLogicalIndex(List<AccessibilityNodeInfo> nodes,
+                                 AccessibilityNodeInfo focused) {
+        if (focused == null) {
+            return -1;
+        }
+        String focusedKey = stableKey(focused);
+        for (int i = 0; i < nodes.size(); i++) {
+            AccessibilityNodeInfo node = nodes.get(i);
+            if (sameNode(node, focused)) {
+                return i;
+            }
+            if (!focusedKey.isEmpty() && focusedKey.equals(stableKey(node))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private String stableKey(AccessibilityNodeInfo node) {
+        String viewId = node.getViewIdResourceName();
+        CharSequence className = node.getClassName();
+        String label = logicalLabel(node);
+        return (viewId == null ? "" : viewId)
+                + "|" + (className == null ? "" : className.toString())
+                + "|" + (label == null ? "" : label.toLowerCase(Locale.US));
+    }
+
+    private void collectLogicalNodes(AccessibilityNodeInfo node,
+                                     List<AccessibilityNodeInfo> nodes) {
+        if (node == null || !node.isVisibleToUser()
+                || nodes.size() >= MAX_LOGICAL_NODES) {
+            return;
+        }
+
+        AccessibilityNodeInfo logical = nearestCompactClickable(node);
+        if (logical != null && hasReadableLabel(logical)) {
+            addUniqueNode(nodes, logical);
+            return;
+        }
+        if (isActionable(node) && hasReadableLabel(node)) {
+            addUniqueNode(nodes, node);
+            return;
+        }
+        if (node.getChildCount() == 0 && hasReadableLabel(node)) {
+            addUniqueNode(nodes, node);
+        }
+
+        for (int i = 0; i < node.getChildCount(); i++) {
+            collectLogicalNodes(node.getChild(i), nodes);
+        }
+    }
+
+    private AccessibilityNodeInfo nearestCompactClickable(AccessibilityNodeInfo node) {
+        int screenHeight = getResources().getDisplayMetrics().heightPixels;
+        AccessibilityNodeInfo current = node;
+        int depth = 0;
+        while (current != null && depth < 4) {
+            if (current.isClickable()) {
+                Rect bounds = new Rect();
+                current.getBoundsInScreen(bounds);
+                if (bounds.width() > 0 && bounds.height() > 0
+                        && bounds.height() <= screenHeight * MAX_LOGICAL_HEIGHT_RATIO) {
+                    return current;
+                }
+                return null;
+            }
+            current = current.getParent();
+            depth++;
+        }
+        return null;
+    }
+
+    private boolean isActionable(AccessibilityNodeInfo node) {
+        if (node.isEditable() || node.isCheckable()) {
+            return true;
+        }
+        CharSequence className = node.getClassName();
+        if (className == null) {
+            return false;
+        }
+        String name = className.toString();
+        return name.contains("Button")
+                || name.contains("EditText")
+                || name.contains("CheckBox")
+                || name.contains("Switch")
+                || name.contains("Spinner")
+                || name.contains("AutoComplete")
+                || name.contains("SeekBar")
+                || name.contains("RadioButton");
+    }
+
+    private void addUniqueNode(List<AccessibilityNodeInfo> nodes,
+                               AccessibilityNodeInfo candidate) {
+        for (AccessibilityNodeInfo existing : nodes) {
+            if (sameNode(existing, candidate)) {
+                return;
+            }
+        }
+        nodes.add(candidate);
+    }
+
+    private boolean sameNode(AccessibilityNodeInfo first,
+                             AccessibilityNodeInfo second) {
+        if (first == null || second == null) {
+            return false;
+        }
+        Rect a = new Rect();
+        Rect b = new Rect();
+        first.getBoundsInScreen(a);
+        second.getBoundsInScreen(b);
+        return a.equals(b);
+    }
+
+    private boolean hasReadableLabel(AccessibilityNodeInfo node) {
+        return logicalLabel(node) != null;
+    }
+
+    private String logicalLabel(AccessibilityNodeInfo node) {
+        Set<String> values = new LinkedHashSet<>();
+        collectLabels(node, 0, values);
+        if (values.isEmpty()) {
+            return null;
+        }
+        StringBuilder result = new StringBuilder();
+        for (String value : values) {
+            if (result.length() > 0) {
+                result.append(", ");
+            }
+            result.append(value);
+        }
+        return result.toString();
+    }
+
+    private void collectLabels(AccessibilityNodeInfo node, int depth,
+                               Set<String> values) {
+        if (node == null || depth > 4) {
+            return;
+        }
+        addLabel(values, node.getText());
+        addLabel(values, node.getContentDescription());
+        for (int i = 0; i < node.getChildCount(); i++) {
+            collectLabels(node.getChild(i), depth + 1, values);
+        }
+    }
+
+    private void addLabel(Set<String> values, CharSequence raw) {
+        if (raw == null) {
+            return;
+        }
+        String value = raw.toString().trim().replaceAll("\\s+", " ");
+        if (value.isEmpty()) {
+            return;
+        }
+        String lower = value.toLowerCase(Locale.US);
+        String replace = null;
+        for (String existing : values) {
+            String existingLower = existing.toLowerCase(Locale.US);
+            if (existingLower.equals(lower) || existingLower.contains(lower)) {
+                return;
+            }
+            if (lower.contains(existingLower)) {
+                replace = existing;
+                break;
+            }
+        }
+        if (replace != null) {
+            values.remove(replace);
+        }
+        values.add(value);
+    }
+
+    private void speak(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return;
+        }
+        try {
+            Field field = MasumAccessibilityService.class.getDeclaredField("tts");
+            field.setAccessible(true);
+            Object engine = field.get(this);
+            if (engine instanceof TextToSpeech) {
+                TextToSpeech tts = (TextToSpeech) engine;
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null,
+                        "masum-rapid-" + SystemClock.uptimeMillis());
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     @Override
     public void onDestroy() {
         clearPendingWork();
@@ -34,7 +349,6 @@ public class LifecycleSafeTalkBackService extends TalkBackSettledAccessibilitySe
             }
             type = type.getSuperclass();
         }
-
         try {
             Field focus = MasumAccessibilityService.class.getDeclaredField("currentFocus");
             focus.setAccessible(true);
